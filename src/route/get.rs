@@ -25,7 +25,7 @@ pub struct RouteGetRequest {
 /// IPv4 and IPv6 for the operations using this type; a future protocol
 /// version would be added with a new method instead of a new variant, so
 /// exhaustive matching on this enum is safe.
-#[derive(Debug, Clone, Eq, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum IpVersion {
     /// IPv4
     V4,
