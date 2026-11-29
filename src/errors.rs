@@ -49,7 +49,7 @@ impl fmt::Display for Error {
             Self::InvalidHardwareAddress(addr) => write!(
                 f,
                 "Received a link message (RTM_GETLINK, RTM_NEWLINK, \
-                 RTM_SETLINK or RTM_GETLINK) with an invalid hardware address \
+                 RTM_SETLINK or RTM_DELLINK) with an invalid hardware address \
                  attribute: {addr:?}."
             ),
             Self::InvalidIp(addr) => {
@@ -91,7 +91,7 @@ mod tests {
         assert_eq!(
             Error::InvalidHardwareAddress(vec![1]).to_string(),
             "Received a link message (RTM_GETLINK, RTM_NEWLINK, RTM_SETLINK \
-             or RTM_GETLINK) with an invalid hardware address attribute: [1]."
+             or RTM_DELLINK) with an invalid hardware address attribute: [1]."
         );
     }
 
