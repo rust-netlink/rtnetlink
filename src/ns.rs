@@ -55,6 +55,31 @@ pub const NETNS_PATH: &str = "/run/netns/";
 pub const SELF_NS_PATH: &str = "/proc/self/ns/net";
 pub const NONE_FS: &str = "none";
 
+const NETNS_NAME_MAX: usize = 255;
+
+pub(crate) fn validate_netns_name(name: &str) -> Result<(), Error> {
+    let problem = if name.is_empty() {
+        Some("name is empty")
+    } else if name.len() > NETNS_NAME_MAX {
+        Some("name is too long")
+    } else if name.contains('/') {
+        Some("name contains '/'")
+    } else if name == "." || name == ".." {
+        Some("name is a relative path component")
+    } else if name.contains('\0') {
+        Some("name contains a null byte")
+    } else {
+        None
+    };
+
+    match problem {
+        Some(problem) => Err(Error::NamespaceError(format!(
+            "Invalid network namespace name {name:?}: {problem}"
+        ))),
+        None => Ok(()),
+    }
+}
+
 #[non_exhaustive]
 pub struct NetworkNamespace();
 
@@ -62,6 +87,9 @@ impl NetworkNamespace {
     /// Add a new network namespace.
     /// This is equivalent to `ip netns add NS_NAME`.
     pub async fn add(ns_name: impl AsRef<str>) -> Result<(), Error> {
+        let ns_name = ns_name.as_ref();
+        validate_netns_name(ns_name)?;
+
         // Forking process to avoid moving caller into new namespace
         NetworkNamespace::prep_for_fork()?;
         log::trace!("Forking...");
@@ -70,7 +98,7 @@ impl NetworkNamespace {
                 NetworkNamespace::parent_process(child)
             }
             Ok(ForkResult::Child) => {
-                NetworkNamespace::child_process(ns_name.as_ref());
+                NetworkNamespace::child_process(ns_name);
             }
             Err(e) => {
                 let err_msg = format!("Fork failed: {e}");
@@ -82,7 +110,9 @@ impl NetworkNamespace {
     /// Remove a network namespace
     /// This is equivalent to `ip netns del NS_NAME`.
     pub async fn del(ns_name: impl AsRef<str>) -> Result<(), Error> {
-        let netns_path = Path::new(NETNS_PATH).join(ns_name.as_ref());
+        let ns_name = ns_name.as_ref();
+        validate_netns_name(ns_name)?;
+        let netns_path = Path::new(NETNS_PATH).join(ns_name);
 
         try_spawn_blocking(move || {
             if nix::mount::umount2(
@@ -180,7 +210,9 @@ impl NetworkNamespace {
     ) -> Result<String, Error> {
         log::trace!("child_process will create the namespace");
 
-        let netns_path = format!("{NETNS_PATH}{}", ns_name.into());
+        let ns_name = ns_name.into();
+        validate_netns_name(&ns_name)?;
+        let netns_path = format!("{NETNS_PATH}{ns_name}");
 
         let dir_path = Path::new(NETNS_PATH);
         let mut mkdir_mode = Mode::empty();
@@ -339,5 +371,25 @@ impl NetworkNamespace {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_netns_name;
+
+    #[test]
+    fn validates_network_namespace_names() {
+        assert!(validate_netns_name("test-ns").is_ok());
+        assert!(validate_netns_name(&"a".repeat(255)).is_ok());
+
+        for name in ["", "/absolute", "../escape", "a/b", ".", ".."] {
+            assert!(
+                validate_netns_name(name).is_err(),
+                "accepted invalid namespace name {name:?}"
+            );
+        }
+        assert!(validate_netns_name(&"a".repeat(256)).is_err());
+        assert!(validate_netns_name("nul\0byte").is_err());
     }
 }

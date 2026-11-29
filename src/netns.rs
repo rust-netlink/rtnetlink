@@ -11,7 +11,10 @@ use netlink_packet_route::{
     RouteNetlinkMessage,
 };
 
-use crate::{ns::NETNS_PATH, Error, Handle};
+use crate::{
+    ns::{validate_netns_name, NETNS_PATH},
+    Error, Handle,
+};
 
 /// How the kernel should choose an nsid for a network namespace.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -175,6 +178,7 @@ impl NetnsAssignNsidRequest {
 }
 
 fn open_named_netns(name: &str) -> Result<std::fs::File, Error> {
+    validate_netns_name(name)?;
     let path = Path::new(NETNS_PATH).join(name);
     std::fs::File::open(&path).map_err(|e| {
         Error::NamespaceError(format!(
