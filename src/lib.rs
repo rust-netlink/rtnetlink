@@ -27,6 +27,8 @@ mod macros;
 mod multicast;
 mod neighbour;
 #[cfg(not(target_os = "freebsd"))]
+mod netns;
+#[cfg(not(target_os = "freebsd"))]
 mod ns;
 mod route;
 mod rule;
@@ -43,6 +45,10 @@ pub use crate::connection::{
     target_os = "android"
 ))]
 pub use crate::link::LinkBridgeVlan;
+#[cfg(not(target_os = "freebsd"))]
+pub use crate::netns::{
+    NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle, NsidAssignment,
+};
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::ns::{NetworkNamespace, NETNS_PATH, NONE_FS, SELF_NS_PATH};
 #[cfg(not(target_os = "freebsd"))]
@@ -68,17 +74,16 @@ pub use crate::{
     errors::Error,
     handle::Handle,
     link::{
-        AfstatsRequest, LinkAddRequest, LinkAmt, LinkAssignNsidHandle,
-        LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,
-        LinkBridgePort, LinkCan, LinkDelPropRequest, LinkDelRequest, LinkDsa,
-        LinkDummy, LinkGeneve, LinkGetNsidHandle, LinkGetRequest, LinkGre,
-        LinkGre6, LinkGtp, LinkHandle, LinkHsr, LinkIfb, LinkIp6Tnl, LinkIpIp,
-        LinkIpVlan, LinkIpVtap, LinkIpoib, LinkMacSec, LinkMacVlan,
-        LinkMacVtap, LinkMessageBuilder, LinkNetdevsim, LinkNetkit,
-        LinkNewPropRequest, LinkNlmon, LinkPfcp, LinkRmNet, LinkSetRequest,
-        LinkSit, LinkTeam, LinkTun, LinkUnspec, LinkVcan, LinkVeth,
-        LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6, LinkVxcan,
-        LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm, QosMapping,
+        AfstatsRequest, LinkAddRequest, LinkAmt, LinkBareudp, LinkBatAdv,
+        LinkBond, LinkBondPort, LinkBridge, LinkBridgePort, LinkCan,
+        LinkDelPropRequest, LinkDelRequest, LinkDsa, LinkDummy, LinkGeneve,
+        LinkGetRequest, LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr,
+        LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib,
+        LinkMacSec, LinkMacVlan, LinkMacVtap, LinkMessageBuilder,
+        LinkNetdevsim, LinkNetkit, LinkNewPropRequest, LinkNlmon, LinkPfcp,
+        LinkRmNet, LinkSetRequest, LinkSit, LinkTeam, LinkTun, LinkUnspec,
+        LinkVcan, LinkVeth, LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6,
+        LinkVxcan, LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm, QosMapping,
     },
     multicast::MulticastGroup,
     neighbour::{
