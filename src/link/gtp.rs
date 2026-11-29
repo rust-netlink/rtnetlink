@@ -28,7 +28,7 @@ use crate::{
 /// ```
 ///
 /// Please check `LinkMessageBuilder::<LinkGtp>` for more detail.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkGtp;
 

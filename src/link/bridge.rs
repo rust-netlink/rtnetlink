@@ -29,7 +29,7 @@ use crate::{
 /// ```
 ///
 /// Please check `LinkMessageBuilder::<LinkBridge>` for more detail.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 pub struct LinkBridge {
     boolopt: Option<BridgeBooleanOptions>,
 }

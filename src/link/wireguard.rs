@@ -21,7 +21,7 @@ use crate::{link::LinkMessageBuilder, packet_route::link::InfoKind};
 /// ```
 ///
 /// Please check `LinkMessageBuilder::<LinkWireguard>` for more detail.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkWireguard;
 

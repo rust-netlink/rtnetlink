@@ -19,7 +19,7 @@ use crate::{link::LinkMessageBuilder, packet_route::link::InfoKind};
 ///         .map_err(|e| format!("{e}"))
 /// }
 /// ```
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkNlmon;
 

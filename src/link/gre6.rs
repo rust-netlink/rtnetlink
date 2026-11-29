@@ -11,7 +11,7 @@ use crate::{
 };
 
 /// Represent IP6GRE/IP6Gretap interface (IPv6).
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkGre6;
 

@@ -7,7 +7,7 @@ use crate::{
     LinkMessageBuilder, LinkUnspec,
 };
 
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 /// Represent netkit virtual interface.
 /// Netkit devices are used for container networking and BPF programs.
 ///

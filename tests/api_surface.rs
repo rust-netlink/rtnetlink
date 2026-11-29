@@ -63,6 +63,83 @@ fn ip_version_is_copy_hash_and_ordered() {
     assert_traits::<rtnetlink::IpVersion>();
 }
 
+#[test]
+fn link_message_builders_are_clone() {
+    use rtnetlink::{
+        LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,
+        LinkBridgePort, LinkCan, LinkDsa, LinkDummy, LinkGeneve, LinkGre,
+        LinkGre6, LinkGtp, LinkHsr, LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan,
+        LinkIpVtap, LinkIpoib, LinkMacSec, LinkMacVlan, LinkMacVtap,
+        LinkMessageBuilder, LinkNetdevsim, LinkNetkit, LinkNlmon, LinkPfcp,
+        LinkRmNet, LinkSit, LinkTeam, LinkTun, LinkUnspec, LinkVcan, LinkVeth,
+        LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6, LinkVxcan,
+        LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm,
+    };
+
+    fn assert_clone<T: Clone>() {}
+
+    macro_rules! assert_clone_builders {
+        ($($marker:ty),* $(,)?) => {
+            $(assert_clone::<LinkMessageBuilder<$marker>>();)*
+        };
+    }
+
+    assert_clone_builders!(
+        LinkAmt,
+        LinkBareudp,
+        LinkBatAdv,
+        LinkBond,
+        LinkBondPort,
+        LinkBridge,
+        LinkBridgePort,
+        LinkCan,
+        LinkDsa,
+        LinkDummy,
+        LinkGeneve,
+        LinkGre,
+        LinkGre6,
+        LinkGtp,
+        LinkHsr,
+        LinkIfb,
+        LinkIp6Tnl,
+        LinkIpIp,
+        LinkIpVlan,
+        LinkIpVtap,
+        LinkIpoib,
+        LinkMacSec,
+        LinkMacVlan,
+        LinkMacVtap,
+        LinkNetdevsim,
+        LinkNetkit,
+        LinkNlmon,
+        LinkPfcp,
+        LinkRmNet,
+        LinkSit,
+        LinkTeam,
+        LinkTun,
+        LinkUnspec,
+        LinkVcan,
+        LinkVeth,
+        LinkVirtWifi,
+        LinkVlan,
+        LinkVrf,
+        LinkVti,
+        LinkVti6,
+        LinkVxcan,
+        LinkVxlan,
+        LinkWireguard,
+        LinkWwan,
+        LinkXfrm,
+    );
+
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "fuchsia",
+        target_os = "android"
+    ))]
+    assert_clone::<LinkMessageBuilder<rtnetlink::LinkBridgeVlan>>();
+}
+
 fn rust_sources() -> Vec<(std::path::PathBuf, String)> {
     fn collect(dir: &std::path::Path, paths: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).expect("read source directory") {

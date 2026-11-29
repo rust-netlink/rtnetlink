@@ -58,7 +58,7 @@ impl From<QosMapping> for VlanQosMapping {
 /// ```
 ///
 /// Please check `LinkMessageBuilder::<LinkVlan>` for more detail.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkVlan;
 
