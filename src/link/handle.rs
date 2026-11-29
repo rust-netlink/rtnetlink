@@ -18,10 +18,10 @@ impl LinkHandle {
         LinkHandle(handle)
     }
 
-    /// Using `RTM_SETLINK`. Currently this is only used for bridge commands
-    /// like `bridge vlan` and `bridge vlan`.
-    /// For changing existing network interface, please use
-    /// [LinkHandle::add()]
+    /// Build an `RTM_SETLINK` request for operations such as bridge VLAN or
+    /// link-property changes.
+    ///
+    /// To change an existing network interface, use [`LinkHandle::change()`].
     pub fn set(&self, message: LinkMessage) -> LinkSetRequest {
         LinkSetRequest::new(self.0.clone(), message)
     }
