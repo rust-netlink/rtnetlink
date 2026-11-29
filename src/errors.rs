@@ -44,12 +44,12 @@ impl fmt::Display for Error {
             }
             Self::RequestFailed => write!(f, "A netlink request failed"),
             Self::NamespaceError(err) => {
-                write!(f, "Namespace error {err}")
+                write!(f, "Namespace error: {err}")
             }
             Self::InvalidHardwareAddress(addr) => write!(
                 f,
                 "Received a link message (RTM_GETLINK, RTM_NEWLINK, \
-                 RTM_SETLINK or RTMGETLINK) with an invalid hardware address \
+                 RTM_SETLINK or RTM_GETLINK) with an invalid hardware address \
                  attribute: {addr:?}."
             ),
             Self::InvalidIp(addr) => {
@@ -60,7 +60,7 @@ impl fmt::Display for Error {
                 "Failed to parse a network address (IP and mask): {ip:?}/{mask:?}"
             ),
             Self::InvalidNla(nla) => {
-                write!(f, "Attempting to set and Invalid NLA: {nla}")
+                write!(f, "Attempting to set an invalid NLA: {nla}")
             }
             Self::InvalidNsid(nsid) => {
                 write!(
@@ -79,5 +79,27 @@ impl std::error::Error for Error {
             Self::NetlinkProtoError(err) => Some(err),
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Error;
+
+    #[test]
+    fn display_names_invalid_link_messages_correctly() {
+        assert_eq!(
+            Error::InvalidHardwareAddress(vec![1]).to_string(),
+            "Received a link message (RTM_GETLINK, RTM_NEWLINK, RTM_SETLINK \
+             or RTM_GETLINK) with an invalid hardware address attribute: [1]."
+        );
+    }
+
+    #[test]
+    fn display_names_invalid_nla_correctly() {
+        assert_eq!(
+            Error::InvalidNla("bad attribute".to_string()).to_string(),
+            "Attempting to set an invalid NLA: bad attribute"
+        );
     }
 }
