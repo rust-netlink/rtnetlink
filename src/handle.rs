@@ -7,6 +7,8 @@ use netlink_packet_core::NetlinkMessage;
 use netlink_packet_route::RouteNetlinkMessage;
 use netlink_proto::{sys::SocketAddr, ConnectionHandle, NetlinkProtoError};
 
+#[cfg(not(target_os = "freebsd"))]
+use crate::NetnsHandle;
 use crate::{
     AddrLabelHandle, AddressHandle, Error, LinkHandle, NeighbourHandle,
     RouteHandle, RuleHandle,
@@ -72,6 +74,12 @@ impl Handle {
     /// link` commands)
     pub fn link(&self) -> LinkHandle {
         LinkHandle::new(self.clone())
+    }
+
+    /// Create a new handle for network namespace requests.
+    #[cfg(not(target_os = "freebsd"))]
+    pub fn netns(&self) -> NetnsHandle {
+        NetnsHandle::new(self.clone())
     }
 
     /// Create a new handle, specifically for address requests (equivalent to

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //
 // This example demonstrates how to resolve a network namespace name to its nsid
-// using `LinkHandle::get_netns_id()`. It is equivalent to iproute2's:
+// using `NetnsHandle::get_netns_id()`. It is equivalent to iproute2's:
 //
-//   ip link set DEV link-netns NAME
+//   ip netns list-id
 //
 // Usage: cargo run --example resolve_netns_id -- <netns-name>
 //
@@ -11,8 +11,13 @@
 //   sudo ip netns add test-ns
 //   sudo cargo run --example resolve_netns_id -- test-ns
 
+#[cfg(not(target_os = "freebsd"))]
 use rtnetlink::new_connection;
 
+#[cfg(target_os = "freebsd")]
+fn main() -> () {}
+
+#[cfg(not(target_os = "freebsd"))]
 #[tokio::main]
 async fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
@@ -26,7 +31,7 @@ async fn main() -> Result<(), String> {
     tokio::spawn(connection);
 
     let maybe_nsid = handle
-        .link()
+        .netns()
         .get_netns_id(ns_name.as_str())
         .execute()
         .await

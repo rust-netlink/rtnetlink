@@ -26,6 +26,8 @@ pub enum Error {
     InvalidAddress(Vec<u8>, Vec<u8>),
 
     InvalidNla(String),
+
+    InvalidNsid(u32),
 }
 
 impl fmt::Display for Error {
@@ -59,6 +61,13 @@ impl fmt::Display for Error {
             ),
             Self::InvalidNla(nla) => {
                 write!(f, "Attempting to set and Invalid NLA: {nla}")
+            }
+            Self::InvalidNsid(nsid) => {
+                write!(
+                    f,
+                    "Invalid network namespace ID {nsid}: maximum is {}",
+                    i32::MAX
+                )
             }
         }
     }
