@@ -32,7 +32,7 @@ use crate::{
 /// ```
 ///
 /// Please check `LinkMessageBuilder::<LinkCan>` for more detail.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkCan;
 

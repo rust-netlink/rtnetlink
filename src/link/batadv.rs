@@ -6,7 +6,7 @@ use crate::{
 };
 
 /// Represent batadv interface.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkBatAdv;
 

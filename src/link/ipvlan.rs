@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Represent IPVLAN interface.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkIpVlan;
 
@@ -53,7 +53,7 @@ impl LinkMessageBuilder<LinkIpVlan> {
 }
 
 /// Represent IPVTAP interface.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkIpVtap;
 

@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Represent BareUDP interface.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkBareudp;
 

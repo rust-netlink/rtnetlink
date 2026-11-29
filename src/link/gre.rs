@@ -11,7 +11,7 @@ use crate::{
 };
 
 /// Represent GRE/Gretap interface (IPv4).
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkGre;
 

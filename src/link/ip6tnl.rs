@@ -41,7 +41,7 @@ const IP6_FLOWINFO_FLOWLABEL_MASK: u32 = 0x000fffff;
 /// ```
 ///
 /// Please check `LinkMessageBuilder::<LinkIp6Tnl>` for more detail.
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 pub struct LinkIp6Tnl {
     flags: Option<Ip6TunnelFlags>,
     flowinfo: Option<u32>,

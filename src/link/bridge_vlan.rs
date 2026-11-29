@@ -11,7 +11,7 @@ use crate::{
     LinkMessageBuilder,
 };
 
-#[derive(Default, Debug)]
+#[derive(Clone, Default, Debug)]
 #[non_exhaustive]
 pub struct LinkBridgeVlan;
 
