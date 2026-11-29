@@ -34,8 +34,7 @@ impl LinkAddRequest {
     /// Replace existing matching link.
     pub fn replace(self) -> Self {
         let mut ret = self;
-        ret.flags -= NLM_F_EXCL;
-        ret.flags |= NLM_F_REPLACE;
+        ret.flags = replacement_flags(ret.flags);
         ret
     }
 
@@ -67,5 +66,28 @@ impl LinkAddRequest {
             try_nl!(message);
         }
         Ok(())
+    }
+}
+
+fn replacement_flags(flags: u16) -> u16 {
+    (flags & !NLM_F_EXCL) | NLM_F_REPLACE
+}
+
+#[cfg(test)]
+mod tests {
+    use netlink_packet_core::{
+        NLM_F_ACK, NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE, NLM_F_REQUEST,
+    };
+
+    use super::replacement_flags;
+
+    #[test]
+    fn replacement_flags_are_idempotent() {
+        let base = NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE;
+        let expected = base | NLM_F_REPLACE;
+
+        assert_eq!(replacement_flags(base | NLM_F_EXCL), expected);
+        assert_eq!(replacement_flags(base), expected);
+        assert_eq!(replacement_flags(expected), expected);
     }
 }
