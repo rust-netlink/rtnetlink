@@ -3,7 +3,7 @@
 use futures_util::stream::StreamExt;
 
 use crate::{
-    packet_core::{NetlinkMessage, NLM_F_ACK, NLM_F_REQUEST},
+    packet_core::{NetlinkMessage, NLM_F_ACK, NLM_F_CREATE, NLM_F_REQUEST},
     packet_route::{
         tc::{
             TcAction, TcActionAttribute, TcActionGeneric, TcActionMirror,
@@ -17,6 +17,8 @@ use crate::{
     try_nl, Error, Handle,
 };
 
+const ETH_P_ALL: u16 = 0x0003;
+
 #[derive(Debug, Clone)]
 pub struct TrafficFilterNewRequest {
     handle: Handle,
@@ -25,7 +27,14 @@ pub struct TrafficFilterNewRequest {
 }
 
 impl TrafficFilterNewRequest {
-    pub(crate) fn new(handle: Handle, message: TcMessage, flags: u16) -> Self {
+    pub(crate) fn new(
+        handle: Handle,
+        mut message: TcMessage,
+        flags: u16,
+    ) -> Self {
+        if (flags & NLM_F_CREATE != 0) && (message.header.info & 0xffff == 0) {
+            message.header.info = u32::from(ETH_P_ALL.to_be());
+        }
         Self {
             handle,
             message,
@@ -59,7 +68,7 @@ impl TrafficFilterNewRequest {
     }
 
     /// Set interface index.
-    /// Equivalent to `dev STRING`, dev and block are mutually exlusive.
+    /// Equivalent to `dev STRING`, dev and block are mutually exclusive.
     pub fn index(mut self, index: i32) -> Self {
         self.message.header.index = index;
         self
@@ -104,18 +113,19 @@ impl TrafficFilterNewRequest {
     /// Set priority.
     /// Equivalent to `priority PRIO` or `pref PRIO`.
     pub fn priority(mut self, priority: u16) -> Self {
-        self.message.header.info = u32::from(TcHandle::new(priority, priority));
+        self.message.header.info =
+            (u32::from(priority) << 16) | (self.message.header.info & 0xffff);
         self
     }
 
     /// Set protocol.
     /// Equivalent to `protocol PROT`.
+    ///
+    /// The protocol is converted to network byte order.
     /// Default: ETH_P_ALL 0x0003, see llproto_names at iproute2/lib/ll_proto.c.
     pub fn protocol(mut self, protocol: u16) -> Self {
-        self.message.header.info = u32::from(TcHandle::new(
-            (self.message.header.info >> 16) as u16,
-            protocol,
-        ));
+        self.message.header.info = (self.message.header.info & 0xffff_0000)
+            | u32::from(protocol.to_be());
         self
     }
 
@@ -147,7 +157,8 @@ impl TrafficFilterNewRequest {
     /// Equivalent to
     /// `tc filter add [dev source] [parent ffff:] [protocol all] \
     ///     u32 match u8 0 0 action mirred egress redirect dev dest`
-    /// You need to set the `parent` and `protocol` before call redirect.
+    /// The caller must set a compatible `parent`; the protocol defaults to
+    /// `ETH_P_ALL` for create requests.
     pub fn redirect(self, dst_index: u32) -> Result<Self, Error> {
         let mut sel_na = TcU32Selector::default();
         sel_na.flags = TcU32SelectorFlags::Terminal;
@@ -196,6 +207,10 @@ mod test {
     const TEST_NS: &str = "netlink_test_filter_ns";
     const TEST_VETH_1: &str = "test_veth_1";
     const TEST_VETH_2: &str = "test_veth_2";
+    const ETH_P_ALL: u16 = 0x0003;
+    const ETH_P_IP: u16 = 0x0800;
+    const ETH_P_IPV6: u16 = 0x86dd;
+    const TEST_PARENT: u32 = 0xffff0000;
 
     struct Netns {
         path: String,
@@ -289,8 +304,32 @@ mod test {
         handle
             .traffic_filter(test1.header.index as i32)
             .add_iface()
-            .parent(0xffff0000)
-            .protocol(0x0003)
+            .parent(TEST_PARENT)
+            .priority(0x1234)
+            .protocol(ETH_P_IP)
+            .redirect(test2.header.index)
+            .unwrap()
+            .execute()
+            .await
+            .unwrap();
+
+        handle
+            .traffic_filter(test1.header.index as i32)
+            .add_iface()
+            .parent(TEST_PARENT)
+            .protocol(ETH_P_IPV6)
+            .priority(0x5678)
+            .redirect(test2.header.index)
+            .unwrap()
+            .execute()
+            .await
+            .unwrap();
+
+        // Creating a filter defaults to ETH_P_ALL.
+        handle
+            .traffic_filter(test1.header.index as i32)
+            .add_iface()
+            .parent(TEST_PARENT)
             .redirect(test2.header.index)
             .unwrap()
             .execute()
@@ -301,7 +340,7 @@ mod test {
         assert!(handle
             .traffic_filter(test1.header.index as i32)
             .add_iface()
-            .parent(0xffff0000)
+            .parent(TEST_PARENT)
             .protocol(0x0003)
             .redirect(test2.header.index)
             .unwrap()
@@ -314,47 +353,68 @@ mod test {
             .root()
             .execute();
 
+        let expected_first =
+            (u32::from(0x1234_u16) << 16) | u32::from(ETH_P_IP.to_be());
+        let expected_second =
+            (u32::from(0x5678_u16) << 16) | u32::from(ETH_P_IPV6.to_be());
         let mut found = false;
+        let mut found_second = false;
+        let mut found_default_protocol = false;
         while let Some(nl_msg) = filters_iter.try_next().await.unwrap() {
-            //filters.push(nl_msg.clone());
-            if nl_msg.header.handle == 0x80000800.into() {
-                let mut iter = nl_msg.attributes.iter();
-                assert_eq!(
-                    iter.next().unwrap(),
-                    &TcAttribute::Kind(TcFilterU32::KIND.to_string()),
-                );
-                assert!(matches!(iter.next().unwrap(), &TcAttribute::Chain(_)));
-                // TCA_OPTIONS
-                let nla = iter.next().unwrap();
-                let filter = if let TcAttribute::Options(f) = nla {
-                    f
-                } else {
-                    panic!("expect options nla");
+            let Some(selector) = nl_msg.attributes.iter().find_map(|attr| {
+                let TcAttribute::Options(options) = attr else {
+                    return None;
                 };
-                let mut fi = filter.iter();
-                let fa = fi.next().unwrap();
-                let ua = if let TcOption::U32(u) = fa {
-                    u
-                } else {
-                    panic!("expect u32 nla");
-                };
-                // TCA_U32_SEL
-                let sel = if let TcFilterU32Option::Selector(s) = ua {
-                    s
-                } else {
-                    panic!("expect sel nla");
-                };
-                assert_eq!(sel.flags, TcU32SelectorFlags::Terminal);
-                assert_eq!(sel.nkeys, 1);
-                assert_eq!(sel.keys.len(), 1);
-                assert_eq!(sel.keys[0], TcU32Key::default());
+                options.iter().find_map(|option| match option {
+                    TcOption::U32(TcFilterU32Option::Selector(selector)) => {
+                        Some(selector)
+                    }
+                    _ => None,
+                })
+            }) else {
+                continue;
+            };
+            let info = nl_msg.header.info;
+            if info == expected_second {
+                found_second = true;
+            }
+            if u16::from_be(info as u16) == ETH_P_ALL {
+                found_default_protocol = true;
+            }
+            if info == expected_first {
+                let mut attrs = nl_msg.attributes.iter();
+                assert!(attrs.any(|attr| {
+                    matches!(
+                        attr,
+                        TcAttribute::Kind(kind) if kind == TcFilterU32::KIND
+                    )
+                }));
+                assert!(nl_msg
+                    .attributes
+                    .iter()
+                    .any(|attr| matches!(attr, TcAttribute::Chain(_))));
+                assert_eq!(selector.flags, TcU32SelectorFlags::Terminal);
+                assert_eq!(selector.nkeys, 1);
+                assert_eq!(selector.keys.len(), 1);
+                assert_eq!(selector.keys[0], TcU32Key::default());
                 found = true;
-                break;
             }
         }
         if !found {
-            panic!("not found :{} filter.", test1.header.index);
+            panic!(
+                "not found filter with priority 0x1234 and protocol \
+                 ETH_P_IP on interface {}",
+                test1.header.index
+            );
         }
+        assert!(
+            found_second,
+            "protocol was overwritten when priority was set after it"
+        );
+        assert!(
+            found_default_protocol,
+            "created filter did not default to ETH_P_ALL"
+        );
     }
 
     #[test]
