@@ -56,6 +56,13 @@ fn netlink_message_stream_is_send_and_unpin() {
     assert_send_unpin::<rtnetlink::NetlinkMessageStream>();
 }
 
+#[test]
+fn ip_version_is_copy_hash_and_ordered() {
+    fn assert_traits<T: Copy + std::hash::Hash + Ord>() {}
+
+    assert_traits::<rtnetlink::IpVersion>();
+}
+
 fn rust_sources() -> Vec<(std::path::PathBuf, String)> {
     fn collect(dir: &std::path::Path, paths: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).expect("read source directory") {
