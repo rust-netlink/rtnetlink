@@ -4,20 +4,26 @@ use std::{marker::PhantomData, net::IpAddr};
 
 use futures_util::stream::StreamExt;
 use netlink_packet_core::{
-    NetlinkMessage, NLM_F_ACK, NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE,
-    NLM_F_REQUEST,
+    NetlinkMessage, NLM_F_ACK, NLM_F_APPEND, NLM_F_CREATE, NLM_F_EXCL,
+    NLM_F_REPLACE, NLM_F_REQUEST,
 };
 use netlink_packet_route::{route::RouteMessage, RouteNetlinkMessage};
 
 use crate::{try_nl, Error, Handle};
 
+const DEFAULT_FLAGS: u16 =
+    NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE | NLM_F_EXCL;
+
 /// A request to create a new route. This is equivalent to the `ip route add`
-/// commands.
+/// command.
+///
+/// Use [`RouteAddRequest::replace`] for `ip route replace`, or
+/// [`RouteAddRequest::append`] for `ip route append`.
 #[derive(Debug, Clone)]
 pub struct RouteAddRequest<T = IpAddr> {
     handle: Handle,
     message: RouteMessage,
-    replace: bool,
+    flags: u16,
     _phantom: PhantomData<T>,
 }
 
@@ -26,7 +32,7 @@ impl<T> RouteAddRequest<T> {
         RouteAddRequest {
             handle,
             message,
-            replace: false,
+            flags: DEFAULT_FLAGS,
             _phantom: Default::default(),
         }
     }
@@ -35,12 +41,20 @@ impl<T> RouteAddRequest<T> {
         &mut self.message
     }
 
-    /// Replace existing matching route.
+    /// Replace the existing matching route, or create it if none exists.
     pub fn replace(self) -> Self {
-        Self {
-            replace: true,
-            ..self
-        }
+        let mut ret = self;
+        ret.flags = replacement_flags(ret.flags);
+        ret
+    }
+
+    /// Append a route after existing routes with the same prefix and priority.
+    ///
+    /// This is equivalent to `ip route append`.
+    pub fn append(self) -> Self {
+        let mut ret = self;
+        ret.flags = append_flags(ret.flags);
+        ret
     }
 
     /// Execute the request.
@@ -48,18 +62,64 @@ impl<T> RouteAddRequest<T> {
         let RouteAddRequest {
             mut handle,
             message,
-            replace,
+            flags,
             ..
         } = self;
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::NewRoute(message));
-        let replace = if replace { NLM_F_REPLACE } else { NLM_F_EXCL };
-        req.header.flags = NLM_F_REQUEST | NLM_F_ACK | replace | NLM_F_CREATE;
+        req.header.flags = flags;
 
         let mut response = handle.request(req)?;
         while let Some(message) = response.next().await {
             try_nl!(message);
         }
         Ok(())
+    }
+}
+
+fn replacement_flags(flags: u16) -> u16 {
+    (flags & !(NLM_F_EXCL | NLM_F_APPEND)) | NLM_F_REPLACE
+}
+
+fn append_flags(flags: u16) -> u16 {
+    (flags & !(NLM_F_EXCL | NLM_F_REPLACE)) | NLM_F_APPEND
+}
+
+#[cfg(test)]
+mod tests {
+    use netlink_packet_core::{
+        NLM_F_ACK, NLM_F_APPEND, NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE,
+        NLM_F_REQUEST,
+    };
+
+    use super::{append_flags, replacement_flags, DEFAULT_FLAGS};
+
+    const COMMON_FLAGS: u16 = NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE;
+
+    #[test]
+    fn replace_flags_match_ip_route_replace() {
+        assert_eq!(
+            replacement_flags(DEFAULT_FLAGS),
+            COMMON_FLAGS | NLM_F_REPLACE
+        );
+    }
+
+    #[test]
+    fn append_flags_match_ip_route_append() {
+        assert_eq!(append_flags(DEFAULT_FLAGS), COMMON_FLAGS | NLM_F_APPEND);
+    }
+
+    #[test]
+    fn operation_flags_are_idempotent_and_exclusive() {
+        let replaced = COMMON_FLAGS | NLM_F_REPLACE;
+        let appended = COMMON_FLAGS | NLM_F_APPEND;
+
+        assert_eq!(replacement_flags(replaced), replaced);
+        assert_eq!(replacement_flags(appended), replaced);
+        assert_eq!(append_flags(appended), appended);
+        assert_eq!(append_flags(replaced), appended);
+
+        assert_eq!(replacement_flags(DEFAULT_FLAGS) & NLM_F_EXCL, 0);
+        assert_eq!(append_flags(DEFAULT_FLAGS) & NLM_F_EXCL, 0);
     }
 }
