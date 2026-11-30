@@ -22,8 +22,11 @@ impl RouteHandle {
         RouteGetRequest::new(self.0.clone(), route)
     }
 
-    /// Add an routing table entry (equivalent to `ip route add`)
+    /// Add a routing table entry (equivalent to `ip route add`).
+    ///
     /// The `RouteMessage` could be built by [crate::RouteMessageBuilder].
+    /// Use [`RouteAddRequest::replace`] for `ip route replace`, or
+    /// [`RouteAddRequest::append`] for `ip route append`.
     pub fn add(&self, route: RouteMessage) -> RouteAddRequest {
         RouteAddRequest::new(self.0.clone(), route)
     }
