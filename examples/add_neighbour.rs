@@ -58,7 +58,7 @@ async fn add_neighbour(
         .execute();
     if let Some(link) = links.try_next().await? {
         handle
-            .neighbours()
+            .neighbour()
             .add_neigh(link.header.index, ip)
             .link_layer_address(&link_layer_address)
             .execute()

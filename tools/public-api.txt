@@ -246,7 +246,7 @@ pub fn rtnetlink::Handle::address(&self) -> rtnetlink::AddressHandle
 pub fn rtnetlink::Handle::addrlabel(&self) -> rtnetlink::AddrLabelHandle
 pub fn rtnetlink::Handle::closed(&self) -> impl core::future::future::Future<Output = core::option::Option<alloc::sync::Arc<netlink_proto::errors::NetlinkProtoError>>> + core::marker::Send + use<>
 pub fn rtnetlink::Handle::link(&self) -> rtnetlink::LinkHandle
-pub fn rtnetlink::Handle::neighbours(&self) -> rtnetlink::NeighbourHandle
+pub fn rtnetlink::Handle::neighbour(&self) -> rtnetlink::NeighbourHandle
 pub fn rtnetlink::Handle::netns(&self) -> rtnetlink::NetnsHandle
 pub fn rtnetlink::Handle::notify(&mut self, netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::Handle::qdisc(&self) -> rtnetlink::QDiscHandle
