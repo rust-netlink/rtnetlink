@@ -25,7 +25,7 @@ async fn main() -> Result<(), ()> {
 
 async fn dump_neighbours(handle: Handle) -> Result<(), Error> {
     let mut neighbours = handle
-        .neighbours()
+        .neighbour()
         .get()
         .set_address_family(AddressFamily::Inet)
         .execute();
@@ -37,7 +37,7 @@ async fn dump_neighbours(handle: Handle) -> Result<(), Error> {
 
 async fn dump_neighbours_bridge(handle: Handle) -> Result<(), Error> {
     let mut neighbours = handle
-        .neighbours()
+        .neighbour()
         .get()
         .set_address_family(AddressFamily::Bridge)
         .set_flags(NeighbourFlags::Own)
