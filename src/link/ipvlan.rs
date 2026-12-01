@@ -16,7 +16,7 @@ pub struct LinkIpVlan;
 impl LinkIpVlan {
     /// Wrapper of `LinkMessageBuilder::<LinkIpVlan>::new().link().mode()`
     pub fn new(
-        name: &str,
+        name: impl Into<String>,
         base_iface_index: u32,
         mode: IpVlanMode,
     ) -> LinkMessageBuilder<Self> {
@@ -28,9 +28,9 @@ impl LinkIpVlan {
 
 impl LinkMessageBuilder<LinkIpVlan> {
     /// Create [LinkMessageBuilder] for IPVLAN interface
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkIpVlan>::new_with_info_kind(InfoKind::IpVlan)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoIpVlan) -> Self {
@@ -60,7 +60,7 @@ pub struct LinkIpVtap;
 impl LinkIpVtap {
     /// Wrapper of `LinkMessageBuilder::<LinkIpVtap>::new().link().mode()`
     pub fn new(
-        name: &str,
+        name: impl Into<String>,
         base_iface_index: u32,
         mode: IpVtapMode,
     ) -> LinkMessageBuilder<Self> {
@@ -72,9 +72,9 @@ impl LinkIpVtap {
 
 impl LinkMessageBuilder<LinkIpVtap> {
     /// Create [LinkMessageBuilder] for IPVTAP interface
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkIpVtap>::new_with_info_kind(InfoKind::IpVtap)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoIpVtap) -> Self {

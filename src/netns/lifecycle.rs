@@ -73,10 +73,9 @@ impl NetworkNamespace {
     ///
     /// Dropping the returned future does not cancel namespace creation. The
     /// operation may still complete, and the namespace must then be deleted.
-    pub async fn add(ns_name: impl AsRef<str>) -> Result<(), Error> {
-        let ns_name = ns_name.as_ref();
-        validate_netns_name(ns_name)?;
-        let ns_name = ns_name.to_owned();
+    pub async fn add(ns_name: impl Into<String>) -> Result<(), Error> {
+        let ns_name = ns_name.into();
+        validate_netns_name(&ns_name)?;
         let (tx, rx) = oneshot::channel();
 
         std::thread::Builder::new()
@@ -103,9 +102,9 @@ impl NetworkNamespace {
     ///
     /// Unlike iproute2, this method returns an error if unmounting the
     /// namespace fails and does not attempt to unlink its file.
-    pub async fn del(ns_name: impl AsRef<str>) -> Result<(), Error> {
-        let ns_name = ns_name.as_ref();
-        validate_netns_name(ns_name)?;
+    pub async fn del(ns_name: impl Into<String>) -> Result<(), Error> {
+        let ns_name = ns_name.into();
+        validate_netns_name(&ns_name)?;
         let netns_path = Path::new(NETNS_PATH).join(ns_name);
 
         try_spawn_blocking(move || {

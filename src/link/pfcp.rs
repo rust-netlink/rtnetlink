@@ -25,15 +25,15 @@ pub struct LinkPfcp;
 
 impl LinkPfcp {
     /// Equal to `LinkMessageBuilder::<LinkPfcp>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkPfcp>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkPfcp> {
     /// Create [LinkMessageBuilder] for PFCP interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkPfcp>::new_with_info_kind(InfoKind::Pfcp)
-            .name(name.to_string())
+            .name(name)
     }
 }

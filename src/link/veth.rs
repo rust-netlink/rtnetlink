@@ -30,23 +30,25 @@ pub struct LinkVeth;
 
 impl LinkVeth {
     /// Equal to `LinkMessageBuilder::<LinkVeth>::new(name, peer)`
-    pub fn new(name: &str, peer: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(
+        name: impl Into<String>,
+        peer: impl Into<String>,
+    ) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkVeth>::new(name, peer)
     }
 }
 
 impl LinkMessageBuilder<LinkVeth> {
     /// Create [LinkMessageBuilder] for VETH
-    pub fn new(name: &str, peer: &str) -> Self {
+    pub fn new(name: impl Into<String>, peer: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkVeth>::new_with_info_kind(InfoKind::Veth)
-            .name(name.to_string())
+            .name(name)
             .peer(peer)
     }
 
-    pub fn peer(mut self, peer: &str) -> Self {
-        let peer_msg = LinkMessageBuilder::<LinkUnspec>::new()
-            .name(peer.to_string())
-            .build();
+    pub fn peer(mut self, peer: impl Into<String>) -> Self {
+        let peer_msg =
+            LinkMessageBuilder::<LinkUnspec>::new().name(peer).build();
 
         self.info_data = Some(InfoData::Veth(InfoVeth::Peer(peer_msg)));
         self

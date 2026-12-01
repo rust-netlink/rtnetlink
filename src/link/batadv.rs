@@ -11,15 +11,15 @@ use crate::{
 pub struct LinkBatAdv;
 
 impl LinkBatAdv {
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkBatAdv>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkBatAdv> {
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkBatAdv>::new_with_info_kind(InfoKind::BatAdv)
-            .name(name.to_string())
+            .name(name)
     }
 
     fn append_info_data(self, info: InfoBatAdv) -> Self {
@@ -34,7 +34,7 @@ impl LinkMessageBuilder<LinkBatAdv> {
     }
 
     /// Set routing algorithm (`ra` in ip command).
-    pub fn algo_name(self, name: String) -> Self {
-        self.append_info_data(InfoBatAdv::AlgoName(name))
+    pub fn algo_name(self, name: impl Into<String>) -> Self {
+        self.append_info_data(InfoBatAdv::AlgoName(name.into()))
     }
 }

@@ -38,16 +38,16 @@ pub struct LinkHsr;
 
 impl LinkHsr {
     /// Equal to `LinkMessageBuilder::<LinkHsr>::new(name)`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkHsr>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkHsr> {
     /// Create [LinkMessageBuilder] for HSR
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkHsr>::new_with_info_kind(InfoKind::Hsr)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoHsr) -> Self {

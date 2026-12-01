@@ -27,17 +27,17 @@ pub struct LinkVirtWifi;
 
 impl LinkVirtWifi {
     /// Equal to `LinkMessageBuilder::<LinkVirtWifi>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkVirtWifi>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkVirtWifi> {
     /// Create [LinkMessageBuilder] for virt_wifi interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkVirtWifi>::new_with_info_kind(
             InfoKind::VirtWifi,
         )
-        .name(name.to_string())
+        .name(name)
     }
 }

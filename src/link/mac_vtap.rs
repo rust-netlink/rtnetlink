@@ -37,7 +37,7 @@ pub struct LinkMacVtap;
 impl LinkMacVtap {
     /// Wrapper of `LinkMessageBuilder::<LinkMacVtap>::new().link().mode()`
     pub fn new(
-        name: &str,
+        name: impl Into<String>,
         base_iface_index: u32,
         mode: MacVtapMode,
     ) -> LinkMessageBuilder<Self> {
@@ -49,9 +49,9 @@ impl LinkMacVtap {
 
 impl LinkMessageBuilder<LinkMacVtap> {
     /// Create [LinkMessageBuilder] for Mac VTAP interface
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkMacVtap>::new_with_info_kind(InfoKind::MacVtap)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoMacVtap) -> Self {

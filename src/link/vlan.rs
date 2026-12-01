@@ -65,7 +65,7 @@ pub struct LinkVlan;
 impl LinkVlan {
     /// Wrapper of `LinkMessageBuilder::<LinkVlan>::new().id().dev()`
     pub fn new(
-        name: &str,
+        name: impl Into<String>,
         base_iface_index: u32,
         vlan_id: u16,
     ) -> LinkMessageBuilder<Self> {
@@ -77,9 +77,9 @@ impl LinkVlan {
 
 impl LinkMessageBuilder<LinkVlan> {
     /// Create [LinkMessageBuilder] for VLAN
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkVlan>::new_with_info_kind(InfoKind::Vlan)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoVlan) -> Self {

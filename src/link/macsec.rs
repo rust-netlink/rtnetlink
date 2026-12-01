@@ -40,16 +40,19 @@ pub struct LinkMacSec;
 
 impl LinkMacSec {
     /// Wrapper of `LinkMessageBuilder::<LinkMacSec>::new().link().mode()`
-    pub fn new(name: &str, base_iface_index: u32) -> LinkMessageBuilder<Self> {
+    pub fn new(
+        name: impl Into<String>,
+        base_iface_index: u32,
+    ) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkMacSec>::new(name).link(base_iface_index)
     }
 }
 
 impl LinkMessageBuilder<LinkMacSec> {
     /// Create [LinkMessageBuilder] for MACSEC
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkMacSec>::new_with_info_kind(InfoKind::MacSec)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoMacSec) -> Self {

@@ -37,7 +37,7 @@ pub struct LinkMacVlan;
 impl LinkMacVlan {
     /// Wrapper of `LinkMessageBuilder::<LinkMacVlan>::new().link().mode()`
     pub fn new(
-        name: &str,
+        name: impl Into<String>,
         base_iface_index: u32,
         mode: MacVlanMode,
     ) -> LinkMessageBuilder<Self> {
@@ -49,9 +49,9 @@ impl LinkMacVlan {
 
 impl LinkMessageBuilder<LinkMacVlan> {
     /// Create [LinkMessageBuilder] for MAC VLAN
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkMacVlan>::new_with_info_kind(InfoKind::MacVlan)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoMacVlan) -> Self {

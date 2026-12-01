@@ -48,16 +48,16 @@ pub struct LinkBond;
 
 impl LinkBond {
     /// Equal to `LinkMessageBuilder::<LinkBond>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkBond>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkBond> {
     /// Create [LinkMessageBuilder] for bond
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkBond>::new_with_info_kind(InfoKind::Bond)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(self, info: InfoBond) -> Self {

@@ -92,6 +92,43 @@ fn namespace_error_variants_are_nameable() {
 }
 
 #[test]
+fn link_name_arguments_accept_owned_strings() {
+    use rtnetlink::{
+        packet_route::link::NetkitMode, LinkBatAdv, LinkGre, LinkGre6,
+        LinkMessageBuilder, LinkNetkit, LinkUnspec, LinkVeth, LinkVxcan,
+    };
+
+    let name = String::from("test0");
+    let peer = String::from("test0-peer");
+
+    let _ = LinkBatAdv::new(name.clone()).algo_name(name.clone());
+    let _ = LinkGre::new_gretap(name.clone());
+    let _ = LinkGre::new_erspan(name.clone());
+    let _ = LinkGre6::new_gretap6(name.clone());
+    let _ = LinkGre6::new_ip6erspan(name.clone());
+    let _ = LinkMessageBuilder::<LinkVeth>::new(name.clone(), peer.clone())
+        .peer(name.clone());
+    let _ = LinkMessageBuilder::<LinkVxcan>::new(name.clone(), peer.clone())
+        .peer(name.clone());
+    let _ = LinkMessageBuilder::<LinkNetkit>::new(
+        name.clone(),
+        peer.clone(),
+        NetkitMode::L3,
+    )
+    .peer(peer.clone());
+    let _ = LinkUnspec::new_with_name(name);
+}
+
+#[cfg(not(target_os = "freebsd"))]
+#[test]
+fn namespace_name_arguments_accept_owned_strings() {
+    use rtnetlink::NetworkNamespace;
+
+    std::mem::drop(NetworkNamespace::add(String::from("test-ns")));
+    std::mem::drop(NetworkNamespace::del(String::from("test-ns")));
+}
+
+#[test]
 fn link_message_builders_are_clone() {
     use rtnetlink::{
         LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,

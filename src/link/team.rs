@@ -27,15 +27,15 @@ pub struct LinkTeam;
 
 impl LinkTeam {
     /// Equal to `LinkMessageBuilder::<LinkTeam>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkTeam>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkTeam> {
     /// Create [LinkMessageBuilder] for team interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkTeam>::new_with_info_kind(InfoKind::Team)
-            .name(name.to_string())
+            .name(name)
     }
 }

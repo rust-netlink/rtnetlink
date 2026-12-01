@@ -46,8 +46,8 @@ impl LinkUnspec {
     }
 
     /// Equal to `LinkMessageBuilder::<LinkUnspec>::default().name()`
-    pub fn new_with_name(name: &str) -> LinkMessageBuilder<Self> {
-        LinkMessageBuilder::<LinkUnspec>::default().name(name.to_string())
+    pub fn new_with_name(name: impl Into<String>) -> LinkMessageBuilder<Self> {
+        LinkMessageBuilder::<LinkUnspec>::default().name(name)
     }
 }
 

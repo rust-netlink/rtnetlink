@@ -34,17 +34,17 @@ pub struct LinkGtp;
 
 impl LinkGtp {
     /// Equal to `LinkMessageBuilder::<LinkGtp>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGtp>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkGtp> {
     /// Create [LinkMessageBuilder] for GTP interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         let mut builder =
             LinkMessageBuilder::<LinkGtp>::new_with_info_kind(InfoKind::Gtp)
-                .name(name.to_string());
+                .name(name);
         // iproute2 always sets create_sockets to true
         builder = builder.create_sockets(true);
         builder

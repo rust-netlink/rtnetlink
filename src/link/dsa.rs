@@ -34,16 +34,16 @@ pub struct LinkDsa;
 
 impl LinkDsa {
     /// Equal to `LinkMessageBuilder::<LinkDsa>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkDsa>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkDsa> {
     /// Create [LinkMessageBuilder] for DSA interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkDsa>::new_with_info_kind(InfoKind::Dsa)
-            .name(name.to_string())
+            .name(name)
     }
 
     fn append_info_data(self, info: InfoDsa) -> Self {

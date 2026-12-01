@@ -25,15 +25,15 @@ pub struct LinkNlmon;
 
 impl LinkNlmon {
     /// Equal to `LinkMessageBuilder::<LinkNlmon>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkNlmon>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkNlmon> {
     /// Create [LinkMessageBuilder] for nlmon interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkNlmon>::new_with_info_kind(InfoKind::Nlmon)
-            .name(name.to_string())
+            .name(name)
     }
 }

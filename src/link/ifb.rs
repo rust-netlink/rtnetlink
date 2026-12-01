@@ -27,15 +27,15 @@ pub struct LinkIfb;
 
 impl LinkIfb {
     /// Equal to `LinkMessageBuilder::<LinkIfb>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkIfb>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkIfb> {
     /// Create [LinkMessageBuilder] for ifb interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkIfb>::new_with_info_kind(InfoKind::Ifb)
-            .name(name.to_string())
+            .name(name)
     }
 }

@@ -30,23 +30,25 @@ pub struct LinkVxcan;
 
 impl LinkVxcan {
     /// Equal to `LinkMessageBuilder::<LinkVxcan>::new(name, peer)`
-    pub fn new(name: &str, peer: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(
+        name: impl Into<String>,
+        peer: impl Into<String>,
+    ) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkVxcan>::new(name, peer)
     }
 }
 
 impl LinkMessageBuilder<LinkVxcan> {
     /// Create [LinkMessageBuilder] for Vxcan
-    pub fn new(name: &str, peer: &str) -> Self {
+    pub fn new(name: impl Into<String>, peer: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkVxcan>::new_with_info_kind(InfoKind::Vxcan)
-            .name(name.to_string())
+            .name(name)
             .peer(peer)
     }
 
-    pub fn peer(mut self, peer: &str) -> Self {
-        let peer_msg = LinkMessageBuilder::<LinkUnspec>::new()
-            .name(peer.to_string())
-            .build();
+    pub fn peer(mut self, peer: impl Into<String>) -> Self {
+        let peer_msg =
+            LinkMessageBuilder::<LinkUnspec>::new().name(peer).build();
 
         self.info_data = Some(InfoData::Vxcan(InfoVxcan::Peer(peer_msg)));
         self

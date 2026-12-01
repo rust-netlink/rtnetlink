@@ -36,16 +36,16 @@ pub struct LinkVxlan;
 
 impl LinkVxlan {
     /// Wrapper of `LinkMessageBuilder::<LinkVxlan>::new().id()`
-    pub fn new(name: &str, vni: u32) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>, vni: u32) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkVxlan>::new(name).id(vni)
     }
 }
 
 impl LinkMessageBuilder<LinkVxlan> {
     /// Create [LinkMessageBuilder] for VLAN
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkVxlan>::new_with_info_kind(InfoKind::Vxlan)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(self, info: InfoVxlan) -> Self {

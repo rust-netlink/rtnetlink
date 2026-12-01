@@ -14,15 +14,15 @@ use crate::{
 pub struct LinkBareudp;
 
 impl LinkBareudp {
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkBareudp>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkBareudp> {
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkBareudp>::new_with_info_kind(InfoKind::BareUdp)
-            .name(name.to_string())
+            .name(name)
     }
 
     fn append_info_data(self, info: InfoBareUdp) -> Self {
