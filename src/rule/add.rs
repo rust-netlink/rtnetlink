@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
 use futures_util::stream::StreamExt;
-use netlink_packet_core::{
-    NetlinkMessage, NLM_F_ACK, NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE,
-    NLM_F_REQUEST,
-};
+use netlink_packet_core::NetlinkMessage;
 use netlink_packet_route::{rule::RuleMessage, RouteNetlinkMessage};
 
-use crate::{try_nl, Error, Handle};
+use crate::{
+    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
+    try_nl, Error, Handle,
+};
 
 /// A request to create a new rule. This is equivalent to the `ip rule add`
 /// command.
@@ -15,7 +15,7 @@ use crate::{try_nl, Error, Handle};
 pub struct RuleAddRequest {
     handle: Handle,
     message: RuleMessage,
-    replace: bool,
+    flags: u16,
 }
 
 impl RuleAddRequest {
@@ -23,16 +23,25 @@ impl RuleAddRequest {
         RuleAddRequest {
             handle,
             message,
-            replace: false,
+            flags: DEFAULT_NEW_FLAGS,
         }
     }
 
     /// Replace existing matching rule.
     pub fn replace(self) -> Self {
-        Self {
-            replace: true,
-            ..self
-        }
+        let mut ret = self;
+        ret.flags = replacement_flags(ret.flags);
+        ret
+    }
+
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags and any operation flags selected by
+    /// [`Self::replace`].
+    pub fn set_flags(self, flags: u16) -> Self {
+        let mut ret = self;
+        ret.flags = flags;
+        ret
     }
 
     /// Execute the request.
@@ -40,12 +49,11 @@ impl RuleAddRequest {
         let RuleAddRequest {
             mut handle,
             message,
-            replace,
+            flags,
         } = self;
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::NewRule(message));
-        let replace = if replace { NLM_F_REPLACE } else { NLM_F_EXCL };
-        req.header.flags = NLM_F_REQUEST | NLM_F_ACK | replace | NLM_F_CREATE;
+        req.header.flags = flags;
 
         let mut response = handle.request(req)?;
         while let Some(message) = response.next().await {

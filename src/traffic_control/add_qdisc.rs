@@ -23,8 +23,19 @@ impl QDiscNewRequest {
         Self {
             handle,
             message,
-            flags: NLM_F_REQUEST | flags,
+            flags: NLM_F_REQUEST | NLM_F_ACK | flags,
         }
+    }
+
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags and any operation flags selected by
+    /// the [`QDiscHandle`](crate::QDiscHandle) method that created this
+    /// request.
+    pub fn set_flags(self, flags: u16) -> Self {
+        let mut ret = self;
+        ret.flags = flags;
+        ret
     }
 
     /// Return a mutable reference to the request message.
@@ -43,7 +54,7 @@ impl QDiscNewRequest {
         let mut req = NetlinkMessage::from(
             RouteNetlinkMessage::NewQueueDiscipline(message),
         );
-        req.header.flags = NLM_F_ACK | flags;
+        req.header.flags = flags;
 
         let mut response = handle.request(req)?;
         while let Some(message) = response.next().await {

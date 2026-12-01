@@ -3,10 +3,7 @@
 use std::net::IpAddr;
 
 use futures_util::stream::StreamExt;
-use netlink_packet_core::{
-    NetlinkMessage, NetlinkPayload, NLM_F_ACK, NLM_F_CREATE, NLM_F_EXCL,
-    NLM_F_REPLACE, NLM_F_REQUEST,
-};
+use netlink_packet_core::{NetlinkMessage, NetlinkPayload};
 use netlink_packet_route::{
     neighbour::{
         NeighbourAddress, NeighbourAttribute, NeighbourFlags, NeighbourMessage,
@@ -16,13 +13,16 @@ use netlink_packet_route::{
     RouteNetlinkMessage,
 };
 
-use crate::{Error, Handle};
+use crate::{
+    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
+    Error, Handle,
+};
 
 #[derive(Debug, Clone)]
 pub struct NeighbourAddRequest {
     handle: Handle,
     message: NeighbourMessage,
-    replace: bool,
+    flags: u16,
 }
 
 impl NeighbourAddRequest {
@@ -30,7 +30,7 @@ impl NeighbourAddRequest {
         NeighbourAddRequest {
             handle,
             message,
-            replace: false,
+            flags: DEFAULT_NEW_FLAGS,
         }
     }
 
@@ -107,10 +107,19 @@ impl NeighbourAddRequest {
 
     /// Replace existing matching neighbor.
     pub fn replace(self) -> Self {
-        Self {
-            replace: true,
-            ..self
-        }
+        let mut ret = self;
+        ret.flags = replacement_flags(ret.flags);
+        ret
+    }
+
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags and any operation flags selected by
+    /// [`Self::replace`].
+    pub fn set_flags(self, flags: u16) -> Self {
+        let mut ret = self;
+        ret.flags = flags;
+        ret
     }
 
     /// Execute the request.
@@ -118,13 +127,12 @@ impl NeighbourAddRequest {
         let NeighbourAddRequest {
             mut handle,
             message,
-            replace,
+            flags,
         } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::NewNeighbour(message));
-        let replace = if replace { NLM_F_REPLACE } else { NLM_F_EXCL };
-        req.header.flags = NLM_F_REQUEST | NLM_F_ACK | replace | NLM_F_CREATE;
+        req.header.flags = flags;
 
         let mut response = handle.request(req)?;
         while let Some(message) = response.next().await {

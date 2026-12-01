@@ -14,6 +14,8 @@ use netlink_packet_route::{
 use super::named::open_named_netns;
 use crate::{Error, Handle};
 
+const ASSIGN_NSID_FLAGS: u16 = NLM_F_REQUEST | NLM_F_ACK | NLM_F_ECHO;
+
 /// How the kernel should choose an nsid for a network namespace.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
@@ -123,6 +125,7 @@ pub struct NetnsAssignNsidRequest {
     handle: Handle,
     name: String,
     assignment: NsidAssignment,
+    flags: u16,
 }
 
 impl NetnsAssignNsidRequest {
@@ -131,13 +134,29 @@ impl NetnsAssignNsidRequest {
             handle,
             name,
             assignment,
+            flags: ASSIGN_NSID_FLAGS,
         }
     }
 
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags.
+    pub fn set_flags(self, flags: u16) -> Self {
+        let mut ret = self;
+        ret.flags = flags;
+        ret
+    }
+
     /// Execute the request and return the assigned nsid.
-    pub async fn execute(mut self) -> Result<u32, Error> {
-        let requested_nsid = self.assignment.requested_nsid()?;
-        let file = open_named_netns(&self.name)?;
+    pub async fn execute(self) -> Result<u32, Error> {
+        let Self {
+            mut handle,
+            name,
+            assignment,
+            flags,
+        } = self;
+        let requested_nsid = assignment.requested_nsid()?;
+        let file = open_named_netns(&name)?;
         let fd = file.as_raw_fd();
 
         let mut msg = NsidMessage::default();
@@ -150,8 +169,8 @@ impl NetnsAssignNsidRequest {
         let mut req = netlink_packet_core::NetlinkMessage::from(
             RouteNetlinkMessage::NewNsId(msg),
         );
-        req.header.flags = NLM_F_REQUEST | NLM_F_ACK | NLM_F_ECHO;
-        let mut resp_stream = self.handle.request(req)?;
+        req.header.flags = flags;
+        let mut resp_stream = handle.request(req)?;
 
         let mut assigned_nsid = None;
         while let Some(resp) = resp_stream.next().await {
@@ -167,7 +186,7 @@ impl NetnsAssignNsidRequest {
             }
         }
 
-        match (assigned_nsid, self.assignment) {
+        match (assigned_nsid, assignment) {
             (Some(nsid), _) => Ok(nsid),
             (None, NsidAssignment::Explicit(nsid)) => Ok(nsid),
             (None, NsidAssignment::Auto) => Err(Error::RequestFailed),

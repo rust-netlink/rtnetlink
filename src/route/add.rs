@@ -2,15 +2,14 @@
 
 use futures_util::stream::StreamExt;
 use netlink_packet_core::{
-    NetlinkMessage, NLM_F_ACK, NLM_F_APPEND, NLM_F_CREATE, NLM_F_EXCL,
-    NLM_F_REPLACE, NLM_F_REQUEST,
+    NetlinkMessage, NLM_F_APPEND, NLM_F_EXCL, NLM_F_REPLACE,
 };
 use netlink_packet_route::{route::RouteMessage, RouteNetlinkMessage};
 
-use crate::{try_nl, Error, Handle};
-
-const DEFAULT_FLAGS: u16 =
-    NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE | NLM_F_EXCL;
+use crate::{
+    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
+    try_nl, Error, Handle,
+};
 
 /// A request to create a new route. This is equivalent to the `ip route add`
 /// command.
@@ -29,7 +28,7 @@ impl RouteAddRequest {
         RouteAddRequest {
             handle,
             message,
-            flags: DEFAULT_FLAGS,
+            flags: DEFAULT_NEW_FLAGS,
         }
     }
 
@@ -53,6 +52,16 @@ impl RouteAddRequest {
         ret
     }
 
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags and any operation flags selected by
+    /// [`Self::replace`] or [`Self::append`].
+    pub fn set_flags(self, flags: u16) -> Self {
+        let mut ret = self;
+        ret.flags = flags;
+        ret
+    }
+
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
         let RouteAddRequest {
@@ -72,10 +81,6 @@ impl RouteAddRequest {
     }
 }
 
-fn replacement_flags(flags: u16) -> u16 {
-    (flags & !(NLM_F_EXCL | NLM_F_APPEND)) | NLM_F_REPLACE
-}
-
 fn append_flags(flags: u16) -> u16 {
     (flags & !(NLM_F_EXCL | NLM_F_REPLACE)) | NLM_F_APPEND
 }
@@ -87,21 +92,25 @@ mod tests {
         NLM_F_REQUEST,
     };
 
-    use super::{append_flags, replacement_flags, DEFAULT_FLAGS};
+    use super::append_flags;
+    use crate::flags::{replacement_flags, DEFAULT_NEW_FLAGS};
 
     const COMMON_FLAGS: u16 = NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE;
 
     #[test]
     fn replace_flags_match_ip_route_replace() {
         assert_eq!(
-            replacement_flags(DEFAULT_FLAGS),
+            replacement_flags(DEFAULT_NEW_FLAGS),
             COMMON_FLAGS | NLM_F_REPLACE
         );
     }
 
     #[test]
     fn append_flags_match_ip_route_append() {
-        assert_eq!(append_flags(DEFAULT_FLAGS), COMMON_FLAGS | NLM_F_APPEND);
+        assert_eq!(
+            append_flags(DEFAULT_NEW_FLAGS),
+            COMMON_FLAGS | NLM_F_APPEND
+        );
     }
 
     #[test]
@@ -114,7 +123,7 @@ mod tests {
         assert_eq!(append_flags(appended), appended);
         assert_eq!(append_flags(replaced), appended);
 
-        assert_eq!(replacement_flags(DEFAULT_FLAGS) & NLM_F_EXCL, 0);
-        assert_eq!(append_flags(DEFAULT_FLAGS) & NLM_F_EXCL, 0);
+        assert_eq!(replacement_flags(DEFAULT_NEW_FLAGS) & NLM_F_EXCL, 0);
+        assert_eq!(append_flags(DEFAULT_NEW_FLAGS) & NLM_F_EXCL, 0);
     }
 }
