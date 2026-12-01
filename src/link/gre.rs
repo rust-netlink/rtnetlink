@@ -16,33 +16,33 @@ use crate::{
 pub struct LinkGre;
 
 impl LinkGre {
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGre>::new_gre(name)
     }
 
-    pub fn new_gretap(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new_gretap(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGre>::new_gretap(name)
     }
 
-    pub fn new_erspan(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new_erspan(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGre>::new_erspan(name)
     }
 }
 
 impl LinkMessageBuilder<LinkGre> {
-    pub fn new_gre(name: &str) -> Self {
+    pub fn new_gre(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkGre>::new_with_info_kind(InfoKind::GreTun)
-            .name(name.to_string())
+            .name(name)
     }
 
-    pub fn new_gretap(name: &str) -> Self {
+    pub fn new_gretap(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkGre>::new_with_info_kind(InfoKind::GreTap)
-            .name(name.to_string())
+            .name(name)
     }
 
-    pub fn new_erspan(name: &str) -> Self {
+    pub fn new_erspan(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkGre>::new_with_info_kind(InfoKind::ErSpan)
-            .name(name.to_string())
+            .name(name)
     }
 
     fn append_info_data(self, info: InfoGre) -> Self {

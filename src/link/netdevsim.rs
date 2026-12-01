@@ -25,17 +25,17 @@ pub struct LinkNetdevsim;
 
 impl LinkNetdevsim {
     /// Equal to `LinkMessageBuilder::<LinkNetdevsim>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkNetdevsim>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkNetdevsim> {
     /// Create [LinkMessageBuilder] for netdevsim interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkNetdevsim>::new_with_info_kind(
             InfoKind::Netdevsim,
         )
-        .name(name.to_string())
+        .name(name)
     }
 }

@@ -16,31 +16,25 @@ async fn main() -> Result<(), ()> {
 
     let link_name = &args[1];
     let action = &args[2];
-    let alt_ifnames: Vec<&str> = args[3..].iter().map(String::as_str).collect();
+    let alt_ifnames: Vec<String> = args[3..].to_vec();
 
     let (connection, handle, _) = new_connection().unwrap();
     tokio::spawn(connection);
 
     match action.as_str() {
         "add" => {
-            if let Err(e) = add_property_alt_ifnames(
-                link_name,
-                alt_ifnames.clone(),
-                handle.clone(),
-            )
-            .await
+            if let Err(e) =
+                add_property_alt_ifnames(link_name, alt_ifnames, handle.clone())
+                    .await
             {
                 eprintln!("{e}");
             }
         }
 
         "del" => {
-            if let Err(e) = del_property_alt_ifnames(
-                link_name,
-                alt_ifnames.clone(),
-                handle.clone(),
-            )
-            .await
+            if let Err(e) =
+                del_property_alt_ifnames(link_name, alt_ifnames, handle.clone())
+                    .await
             {
                 eprintln!("{e}");
             }
@@ -79,7 +73,7 @@ async fn show_property_alt_ifnames(
 
 async fn add_property_alt_ifnames(
     link_name: &str,
-    alt_ifnames: Vec<&str>,
+    alt_ifnames: Vec<String>,
     handle: Handle,
 ) -> Result<(), Error> {
     let link_index = get_link_index(link_name, handle.clone()).await?;
@@ -87,7 +81,7 @@ async fn add_property_alt_ifnames(
     handle
         .link()
         .property_add_iface(link_index)
-        .alt_ifname(&alt_ifnames)
+        .alt_ifname(alt_ifnames)
         .execute()
         .await?;
 
@@ -96,7 +90,7 @@ async fn add_property_alt_ifnames(
 
 async fn del_property_alt_ifnames(
     link_name: &str,
-    alt_ifnames: Vec<&str>,
+    alt_ifnames: Vec<String>,
     handle: Handle,
 ) -> Result<(), Error> {
     let link_index = get_link_index(link_name, handle.clone()).await?;
@@ -104,7 +98,7 @@ async fn del_property_alt_ifnames(
     handle
         .link()
         .property_del_iface(link_index)
-        .alt_ifname(&alt_ifnames)
+        .alt_ifname(alt_ifnames)
         .execute()
         .await?;
 

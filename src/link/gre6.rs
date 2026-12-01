@@ -16,33 +16,33 @@ use crate::{
 pub struct LinkGre6;
 
 impl LinkGre6 {
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGre6>::new_gre6(name)
     }
 
-    pub fn new_gretap6(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new_gretap6(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGre6>::new_gretap6(name)
     }
 
-    pub fn new_ip6erspan(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new_ip6erspan(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkGre6>::new_ip6erspan(name)
     }
 }
 
 impl LinkMessageBuilder<LinkGre6> {
-    pub fn new_gre6(name: &str) -> Self {
+    pub fn new_gre6(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkGre6>::new_with_info_kind(InfoKind::GreTun6)
-            .name(name.to_string())
+            .name(name)
     }
 
-    pub fn new_gretap6(name: &str) -> Self {
+    pub fn new_gretap6(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkGre6>::new_with_info_kind(InfoKind::GreTap6)
-            .name(name.to_string())
+            .name(name)
     }
 
-    pub fn new_ip6erspan(name: &str) -> Self {
+    pub fn new_ip6erspan(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkGre6>::new_with_info_kind(InfoKind::Ip6ErSpan)
-            .name(name.to_string())
+            .name(name)
     }
 
     fn append_info_data(self, info: InfoGre6) -> Self {

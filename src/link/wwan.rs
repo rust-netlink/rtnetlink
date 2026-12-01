@@ -37,16 +37,16 @@ pub struct LinkWwan;
 
 impl LinkWwan {
     /// Equal to `LinkMessageBuilder::<LinkWwan>::new()`
-    pub fn new(name: &str) -> LinkMessageBuilder<Self> {
+    pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkWwan>::new(name)
     }
 }
 
 impl LinkMessageBuilder<LinkWwan> {
     /// Create [LinkMessageBuilder] for wwan interface type
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkWwan>::new_with_info_kind(InfoKind::Wwan)
-            .name(name.to_string())
+            .name(name)
     }
 
     fn append_info_data(self, info: InfoWwan) -> Self {

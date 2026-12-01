@@ -54,11 +54,14 @@ impl LinkNewPropRequest {
 
     /// Add alternative name to the link. This is equivalent to `ip link
     /// property add altname ALT_IFNAME dev LINK`.
-    pub fn alt_ifname(mut self, alt_ifnames: &[&str]) -> Self {
-        let mut props = Vec::new();
-        for alt_ifname in alt_ifnames {
-            props.push(Prop::AltIfName(alt_ifname.to_string()));
-        }
+    pub fn alt_ifname(
+        mut self,
+        alt_ifnames: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        let props = alt_ifnames
+            .into_iter()
+            .map(|alt_ifname| Prop::AltIfName(alt_ifname.into()))
+            .collect();
 
         self.message.attributes.push(LinkAttribute::PropList(props));
         self

@@ -34,16 +34,19 @@ pub struct LinkVrf;
 
 impl LinkVrf {
     /// Wrapper of `LinkMessageBuilder::<LinkVrf>::new().table_id()`
-    pub fn new(name: &str, table_id: u32) -> LinkMessageBuilder<Self> {
+    pub fn new(
+        name: impl Into<String>,
+        table_id: u32,
+    ) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkVrf>::new(name).table_id(table_id)
     }
 }
 
 impl LinkMessageBuilder<LinkVrf> {
     /// Create [LinkMessageBuilder] for VRF
-    pub fn new(name: &str) -> Self {
+    pub fn new(name: impl Into<String>) -> Self {
         LinkMessageBuilder::<LinkVrf>::new_with_info_kind(InfoKind::Vrf)
-            .name(name.to_string())
+            .name(name)
     }
 
     pub fn append_info_data(mut self, info: InfoVrf) -> Self {
