@@ -1412,16 +1412,16 @@ impl core::fmt::Debug for rtnetlink::QosMapping
 pub fn rtnetlink::QosMapping::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for rtnetlink::QosMapping
 impl core::marker::StructuralPartialEq for rtnetlink::QosMapping
-pub struct rtnetlink::RouteAddRequest<T>
-impl<T> rtnetlink::RouteAddRequest<T>
-pub fn rtnetlink::RouteAddRequest<T>::append(self) -> Self
-pub async fn rtnetlink::RouteAddRequest<T>::execute(self) -> core::result::Result<(), rtnetlink::Error>
-pub fn rtnetlink::RouteAddRequest<T>::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
-pub fn rtnetlink::RouteAddRequest<T>::replace(self) -> Self
-impl<T: core::clone::Clone> core::clone::Clone for rtnetlink::RouteAddRequest<T>
-pub fn rtnetlink::RouteAddRequest<T>::clone(&self) -> rtnetlink::RouteAddRequest<T>
-impl<T: core::fmt::Debug> core::fmt::Debug for rtnetlink::RouteAddRequest<T>
-pub fn rtnetlink::RouteAddRequest<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct rtnetlink::RouteAddRequest
+impl rtnetlink::RouteAddRequest
+pub fn rtnetlink::RouteAddRequest::append(self) -> Self
+pub async fn rtnetlink::RouteAddRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
+pub fn rtnetlink::RouteAddRequest::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
+pub fn rtnetlink::RouteAddRequest::replace(self) -> Self
+impl core::clone::Clone for rtnetlink::RouteAddRequest
+pub fn rtnetlink::RouteAddRequest::clone(&self) -> rtnetlink::RouteAddRequest
+impl core::fmt::Debug for rtnetlink::RouteAddRequest
+pub fn rtnetlink::RouteAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteDelRequest
 impl rtnetlink::RouteDelRequest
 pub async fn rtnetlink::RouteDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
