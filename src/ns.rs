@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: MIT
 
-use std::{path::Path, process::exit};
+use std::{
+    fs::File,
+    os::fd::OwnedFd,
+    path::{Path, PathBuf},
+};
 
+use futures_channel::oneshot;
 use nix::{
-    fcntl::OFlag,
+    errno::Errno,
+    fcntl::{Flock, FlockArg, OFlag},
     sched::CloneFlags,
-    sys::{
-        stat::Mode,
-        wait::{waitpid, WaitStatus},
-    },
-    unistd::{fork, ForkResult},
+    sys::stat::Mode,
+    unistd::gettid,
 };
 
 use crate::Error;
@@ -55,6 +58,7 @@ pub const NETNS_PATH: &str = "/run/netns/";
 pub const SELF_NS_PATH: &str = "/proc/self/ns/net";
 pub const NONE_FS: &str = "none";
 
+const THREAD_SELF_NS_PATH: &str = "/proc/thread-self/ns/net";
 const NETNS_NAME_MAX: usize = 255;
 
 pub(crate) fn validate_netns_name(name: &str) -> Result<(), Error> {
@@ -85,26 +89,40 @@ pub struct NetworkNamespace();
 
 impl NetworkNamespace {
     /// Add a new network namespace.
-    /// This is equivalent to `ip netns add NS_NAME`.
+    ///
+    /// This is equivalent to `ip netns add NS_NAME`. It requires
+    /// `CAP_SYS_ADMIN` in the relevant user namespace.
+    ///
+    /// The namespace is created by a one-shot dedicated OS thread, so this
+    /// method is safe to call from a multithreaded async runtime. The
+    /// namespace is bind-mounted at `/run/netns/<name>` and persists until
+    /// [`NetworkNamespace::del()`] is called.
+    ///
+    /// Dropping the returned future does not cancel namespace creation. The
+    /// operation may still complete, and the namespace must then be deleted.
     pub async fn add(ns_name: impl AsRef<str>) -> Result<(), Error> {
         let ns_name = ns_name.as_ref();
         validate_netns_name(ns_name)?;
+        let ns_name = ns_name.to_owned();
+        let (tx, rx) = oneshot::channel();
 
-        // Forking process to avoid moving caller into new namespace
-        NetworkNamespace::prep_for_fork()?;
-        log::trace!("Forking...");
-        match unsafe { fork() } {
-            Ok(ForkResult::Parent { child, .. }) => {
-                NetworkNamespace::parent_process(child)
-            }
-            Ok(ForkResult::Child) => {
-                NetworkNamespace::child_process(ns_name);
-            }
-            Err(e) => {
-                let err_msg = format!("Fork failed: {e}");
-                Err(Error::NamespaceError(err_msg))
-            }
-        }
+        std::thread::Builder::new()
+            .name("rtnetlink-netns".to_string())
+            .spawn(move || {
+                let result = NetworkNamespace::create_namespace(ns_name);
+                let _ = tx.send(result);
+            })
+            .map_err(|e| {
+                Error::NamespaceError(format!(
+                    "Failed to spawn namespace creation thread: {e}"
+                ))
+            })?;
+
+        rx.await.map_err(|e| {
+            Error::NamespaceError(format!(
+                "Namespace creation thread exited without reporting a result: {e}"
+            ))
+        })?
     }
 
     /// Remove a network namespace
@@ -139,244 +157,242 @@ impl NetworkNamespace {
         .await
     }
 
-    fn prep_for_fork() -> Result<(), Error> {
-        // Placeholder function, nothing to do here.
+    fn create_namespace(ns_name: String) -> Result<(), Error> {
+        validate_netns_name(&ns_name)?;
+        let netns_path = Path::new(NETNS_PATH).join(ns_name);
+
+        NetworkNamespace::prepare_netns_dir()?;
+
+        let open_flags =
+            OFlag::O_RDONLY | OFlag::O_CREAT | OFlag::O_EXCL | OFlag::O_CLOEXEC;
+        let _netns_file =
+            nix::fcntl::open(&netns_path, open_flags, Mode::empty()).map_err(
+                |e| {
+                    Error::NamespaceError(format!(
+                        "Failed to create namespace file {}: {e}",
+                        netns_path.display()
+                    ))
+                },
+            )?;
+        let mut cleanup = NamespaceFileCleanup::new(netns_path.clone());
+
+        if let Err(e) = nix::sched::unshare(CloneFlags::CLONE_NEWNET) {
+            return Err(Error::NamespaceError(format!(
+                "Failed to create network namespace: {e}"
+            )));
+        }
+
+        let (_thread_netns, thread_netns_path) =
+            NetworkNamespace::open_thread_netns()?;
+
+        if let Err(e) = nix::mount::mount(
+            Some(&thread_netns_path),
+            &netns_path,
+            Some(Path::new(NONE_FS)),
+            nix::mount::MsFlags::MS_BIND,
+            None::<&Path>,
+        ) {
+            return Err(Error::NamespaceError(format!(
+                "Failed to bind thread network namespace to {}: {e}",
+                netns_path.display()
+            )));
+        }
+
+        cleanup.mark_mounted();
+        cleanup.persist();
         Ok(())
     }
 
-    /// This is the parent process form the fork, it waits for the
-    /// child to exit properly
-    fn parent_process(child: nix::unistd::Pid) -> Result<(), Error> {
-        log::trace!("parent_process child PID: {}", child);
-        log::trace!("Waiting for child to finish...");
-        match waitpid(child, None) {
-            Ok(wait_status) => match wait_status {
-                WaitStatus::Exited(_, res) => {
-                    log::trace!("Child exited with: {}", res);
-                    if res == 0 {
-                        return Ok(());
-                    }
-                    log::error!("Error child result: {}", res);
-                    let err_msg = format!("Error child result: {res}");
-                    Err(Error::NamespaceError(err_msg))
-                }
-                WaitStatus::Signaled(_, signal, has_dump) => {
-                    log::error!("Error child killed by signal: {}", signal);
-                    let err_msg = format!(
-                        "Error child process was killed by signal: {signal} with core dump {has_dump}"
-                    );
-                    Err(Error::NamespaceError(err_msg))
-                }
-                _ => {
-                    log::error!("Unknown child process status");
-                    let err_msg = String::from("Unknown child process status");
-                    Err(Error::NamespaceError(err_msg))
-                }
-            },
-            Err(e) => {
-                log::error!("wait error: {}", e);
-                let err_msg = format!("wait error: {e}");
-                Err(Error::NamespaceError(err_msg))
-            }
-        }
-    }
-
-    fn child_process(ns_name: &str) -> ! {
-        let res = std::panic::catch_unwind(|| -> Result<(), Error> {
-            let netns_path =
-                NetworkNamespace::child_process_create_ns(ns_name)?;
-            NetworkNamespace::unshare_processing(netns_path)?;
-            Ok(())
-        });
-        match res {
-            Err(_panic) => {
-                // panic should have already been printed by the handler
-                log::error!("child process crashed");
-                std::process::abort()
-            }
-            Ok(Err(fail)) => {
-                log::error!("child process failed: {}", fail);
-                exit(1)
-            }
-            Ok(Ok(())) => exit(0),
-        }
-    }
-
-    /// This is the child process, it will actually create the namespace
-    /// resources. It creates the folder and namespace file.
-    /// Returns the namespace file path
-    fn child_process_create_ns(
-        ns_name: impl Into<String>,
-    ) -> Result<String, Error> {
-        log::trace!("child_process will create the namespace");
-
-        let ns_name = ns_name.into();
-        validate_netns_name(&ns_name)?;
-        let netns_path = format!("{NETNS_PATH}{ns_name}");
-
+    fn prepare_netns_dir() -> Result<(), Error> {
         let dir_path = Path::new(NETNS_PATH);
         let mut mkdir_mode = Mode::empty();
-        let mut open_flags = OFlag::empty();
-        let mut mount_flags = nix::mount::MsFlags::empty();
-        let none_fs = Path::new(&NONE_FS);
-        let none_p4: Option<&Path> = None;
 
-        // flags in mkdir
         mkdir_mode.insert(Mode::S_IRWXU);
         mkdir_mode.insert(Mode::S_IRGRP);
         mkdir_mode.insert(Mode::S_IXGRP);
         mkdir_mode.insert(Mode::S_IROTH);
         mkdir_mode.insert(Mode::S_IXOTH);
 
-        open_flags.insert(OFlag::O_RDONLY);
-        open_flags.insert(OFlag::O_CREAT);
-        open_flags.insert(OFlag::O_EXCL);
-
-        // creating namespaces folder if not exists
-        #[allow(clippy::collapsible_if)]
-        if nix::sys::stat::stat(dir_path).is_err() {
-            if let Err(e) = nix::unistd::mkdir(dir_path, mkdir_mode) {
+        if let Err(e) = nix::unistd::mkdir(dir_path, mkdir_mode) {
+            if e != Errno::EEXIST {
                 log::error!("mkdir error: {}", e);
-                let err_msg = format!("mkdir error: {e}");
-                return Err(Error::NamespaceError(err_msg));
+                return Err(Error::NamespaceError(format!(
+                    "Failed to create {}: {e}",
+                    dir_path.display()
+                )));
             }
         }
 
-        // Try to mount /run/netns, with MS_REC | MS_SHARED
-        // If it fails, creates the mount with MS_BIND | MS_REC
-        // This is the same strategy used by `ip netns add NS`
-        mount_flags.insert(nix::mount::MsFlags::MS_REC);
-        mount_flags.insert(nix::mount::MsFlags::MS_SHARED);
-        if nix::mount::mount(
-            Some(Path::new("")),
-            dir_path,
-            Some(none_fs),
-            mount_flags,
-            none_p4,
-        )
-        .is_err()
-        {
-            mount_flags = nix::mount::MsFlags::empty();
-            mount_flags.insert(nix::mount::MsFlags::MS_BIND);
-            mount_flags.insert(nix::mount::MsFlags::MS_REC);
-
-            if let Err(e) = nix::mount::mount(
-                Some(Path::new(dir_path)),
-                dir_path,
-                Some(none_fs),
-                mount_flags,
-                none_p4,
-            ) {
-                log::error!("mount error: {}", e);
-                let err_msg = format!("mount error: {e}");
-                return Err(Error::NamespaceError(err_msg));
-            }
-        }
-
-        mount_flags = nix::mount::MsFlags::empty();
-        mount_flags.insert(nix::mount::MsFlags::MS_REC);
-        mount_flags.insert(nix::mount::MsFlags::MS_SHARED);
-        if let Err(e) = nix::mount::mount(
-            Some(Path::new("")),
-            dir_path,
-            Some(none_fs),
-            mount_flags,
-            none_p4,
-        ) {
-            log::error!("mount error: {}", e);
-            let err_msg = format!("mount error: {e}");
-            return Err(Error::NamespaceError(err_msg));
-        }
-
-        let ns_path = Path::new(&netns_path);
-
-        // creating the netns file
-        let fd = match nix::fcntl::open(ns_path, open_flags, Mode::empty()) {
-            Ok(raw_fd) => raw_fd,
+        let lock_file = File::open(dir_path).map_err(|e| {
+            Error::NamespaceError(format!(
+                "Failed to open {} for locking: {e}",
+                dir_path.display()
+            ))
+        })?;
+        let _lock = match Flock::lock(lock_file, FlockArg::LockExclusive) {
+            Ok(lock) => Some(lock),
             Err(e) => {
-                log::error!("open error: {}", e);
-                let err_msg = format!("open error: {e}");
-                return Err(Error::NamespaceError(err_msg));
+                log::warn!(
+                    "Could not lock {}; continuing without serialized mount \
+                     setup: {}",
+                    dir_path.display(),
+                    e.1
+                );
+                None
             }
         };
 
-        if let Err(e) = nix::unistd::close(fd) {
-            log::error!("close error: {}", e);
-            let err_msg = format!("close error: {e}");
-            let _ = nix::unistd::unlink(ns_path);
-            return Err(Error::NamespaceError(err_msg));
-        }
-
-        Ok(netns_path)
+        NetworkNamespace::prepare_mount_propagation(dir_path)
     }
 
-    /// This function unshare the calling process and move into
-    /// the given network namespace
-    #[allow(unused)]
-    fn unshare_processing(netns_path: impl AsRef<Path>) -> Result<(), Error> {
-        let mut setns_flags = CloneFlags::empty();
-        let mut open_flags = OFlag::empty();
-        let ns_path = netns_path.as_ref();
-
+    fn prepare_mount_propagation(dir_path: &Path) -> Result<(), Error> {
         let none_fs = Path::new(&NONE_FS);
-        let none_p4: Option<&Path> = None;
+        let empty_path = Path::new("");
+        let mut made_netns_run_dir_mount = false;
 
-        // unshare to the new network namespace
-        if let Err(e) = nix::sched::unshare(CloneFlags::CLONE_NEWNET) {
-            log::error!("unshare error: {}", e);
-            let err_msg = format!("unshare error: {e}");
-            let _ = nix::unistd::unlink(ns_path);
-            return Err(Error::NamespaceError(err_msg));
-        }
+        loop {
+            match nix::mount::mount(
+                Some(empty_path),
+                dir_path,
+                Some(none_fs),
+                nix::mount::MsFlags::MS_SHARED | nix::mount::MsFlags::MS_REC,
+                None::<&Path>,
+            ) {
+                Ok(()) => return Ok(()),
+                Err(Errno::EINVAL) if !made_netns_run_dir_mount => {
+                    if let Err(e) = nix::mount::mount(
+                        Some(dir_path),
+                        dir_path,
+                        Some(none_fs),
+                        nix::mount::MsFlags::MS_BIND
+                            | nix::mount::MsFlags::MS_REC,
+                        None::<&Path>,
+                    ) {
+                        return Err(Error::NamespaceError(format!(
+                            "Failed to bind mount {}: {e}",
+                            dir_path.display()
+                        )));
+                    }
 
-        open_flags = OFlag::empty();
-        open_flags.insert(OFlag::O_RDONLY);
-        open_flags.insert(OFlag::O_CLOEXEC);
+                    if let Err(e) = nix::mount::mount(
+                        Some(dir_path),
+                        dir_path,
+                        Some(none_fs),
+                        nix::mount::MsFlags::MS_PRIVATE
+                            | nix::mount::MsFlags::MS_REC,
+                        None::<&Path>,
+                    ) {
+                        return Err(Error::NamespaceError(format!(
+                            "Failed to make {} private: {e}",
+                            dir_path.display()
+                        )));
+                    }
 
-        let fd = match nix::fcntl::open(
-            Path::new(&SELF_NS_PATH),
-            open_flags,
-            Mode::empty(),
-        ) {
-            Ok(raw_fd) => raw_fd,
-            Err(e) => {
-                log::error!("open error: {}", e);
-                let err_msg = format!("open error: {e}");
-                return Err(Error::NamespaceError(err_msg));
+                    made_netns_run_dir_mount = true;
+                }
+                Err(e) => {
+                    return Err(Error::NamespaceError(format!(
+                        "Failed to make {} shared: {e}",
+                        dir_path.display()
+                    )));
+                }
             }
-        };
+        }
+    }
 
-        let self_path = Path::new(&SELF_NS_PATH);
+    fn open_thread_netns() -> Result<(OwnedFd, PathBuf), Error> {
+        let open_flags = OFlag::O_RDONLY | OFlag::O_CLOEXEC;
+        let thread_self_path = PathBuf::from(THREAD_SELF_NS_PATH);
 
-        // bind to the netns
-        if let Err(e) = nix::mount::mount(
-            Some(self_path),
-            ns_path,
-            Some(none_fs),
-            nix::mount::MsFlags::MS_BIND,
-            none_p4,
-        ) {
-            log::error!("mount error: {}", e);
-            let err_msg = format!("mount error: {e}");
-            let _ = nix::unistd::unlink(ns_path);
-            return Err(Error::NamespaceError(err_msg));
+        match nix::fcntl::open(&thread_self_path, open_flags, Mode::empty()) {
+            Ok(fd) => Ok((fd, thread_self_path)),
+            Err(thread_self_error) => {
+                let fallback_path = PathBuf::from(format!(
+                    "/proc/self/task/{}/ns/net",
+                    gettid()
+                ));
+                match nix::fcntl::open(
+                    &fallback_path,
+                    open_flags,
+                    Mode::empty(),
+                ) {
+                    Ok(fd) => Ok((fd, fallback_path)),
+                    Err(fallback_error) => Err(Error::NamespaceError(format!(
+                        "Failed to open current thread's network \
+                             namespace: {thread_self_path:?}: \
+                             {thread_self_error}; {fallback_path:?}: \
+                             {fallback_error}"
+                    ))),
+                }
+            }
+        }
+    }
+}
+
+struct NamespaceFileCleanup {
+    path: PathBuf,
+    mounted: bool,
+    active: bool,
+}
+
+impl NamespaceFileCleanup {
+    fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            mounted: false,
+            active: true,
+        }
+    }
+
+    fn mark_mounted(&mut self) {
+        self.mounted = true;
+    }
+
+    fn persist(mut self) {
+        self.active = false;
+    }
+}
+
+impl Drop for NamespaceFileCleanup {
+    fn drop(&mut self) {
+        if !self.active {
+            return;
         }
 
-        setns_flags.insert(CloneFlags::CLONE_NEWNET);
-        if let Err(e) = nix::sched::setns(fd, setns_flags) {
-            log::error!("setns error: {}", e);
-            let err_msg = format!("setns error: {e}");
-            let _ = nix::unistd::unlink(ns_path);
-            return Err(Error::NamespaceError(err_msg));
+        if self.mounted {
+            if let Err(e) = nix::mount::umount2(
+                &self.path,
+                nix::mount::MntFlags::MNT_DETACH,
+            ) {
+                log::error!(
+                    "Failed to unmount namespace file {} during cleanup: {}",
+                    self.path.display(),
+                    e
+                );
+            }
         }
 
-        Ok(())
+        if let Err(e) = nix::unistd::unlink(&self.path) {
+            log::error!(
+                "Failed to remove namespace file {} during cleanup: {}",
+                self.path.display(),
+                e
+            );
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::validate_netns_name;
+    use std::{
+        fs::metadata,
+        os::unix::fs::MetadataExt,
+        path::{Path, PathBuf},
+    };
+
+    use super::{
+        validate_netns_name, NetworkNamespace, NETNS_PATH, THREAD_SELF_NS_PATH,
+    };
 
     #[test]
     fn validates_network_namespace_names() {
@@ -391,5 +407,83 @@ mod tests {
         }
         assert!(validate_netns_name(&"a".repeat(256)).is_err());
         assert!(validate_netns_name("nul\0byte").is_err());
+    }
+
+    fn namespace_id(path: &Path) -> (u64, u64) {
+        let metadata = metadata(path).unwrap();
+        (metadata.dev(), metadata.ino())
+    }
+
+    struct TestNamespace {
+        path: PathBuf,
+    }
+
+    impl Drop for TestNamespace {
+        fn drop(&mut self) {
+            let _ = nix::mount::umount2(
+                &self.path,
+                nix::mount::MntFlags::MNT_DETACH,
+            );
+            let _ = nix::unistd::unlink(&self.path);
+        }
+    }
+
+    #[cfg_attr(not(feature = "test_as_root"), ignore)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn add_is_safe_in_multithreaded_runtime() {
+        let ns_name = format!("rtnetlink-ns-test-{}", std::process::id());
+        let netns_path = Path::new(NETNS_PATH).join(&ns_name);
+        let _cleanup = TestNamespace {
+            path: netns_path.clone(),
+        };
+        let caller_namespace = namespace_id(Path::new(THREAD_SELF_NS_PATH));
+
+        NetworkNamespace::add(&ns_name).await.unwrap();
+
+        assert_eq!(
+            caller_namespace,
+            namespace_id(Path::new(THREAD_SELF_NS_PATH))
+        );
+        assert_ne!(caller_namespace, namespace_id(&netns_path));
+
+        assert!(NetworkNamespace::add(&ns_name).await.is_err());
+        assert_ne!(caller_namespace, namespace_id(&netns_path));
+
+        NetworkNamespace::del(&ns_name).await.unwrap();
+        assert!(!netns_path.exists());
+    }
+
+    #[cfg_attr(not(feature = "test_as_root"), ignore)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn concurrent_namespace_add_is_safe() {
+        let suffix = std::process::id();
+        let first_name = format!("rtnetlink-ns-concurrent-{suffix}-1");
+        let second_name = format!("rtnetlink-ns-concurrent-{suffix}-2");
+        let first_path = Path::new(NETNS_PATH).join(&first_name);
+        let second_path = Path::new(NETNS_PATH).join(&second_name);
+        let _first_cleanup = TestNamespace {
+            path: first_path.clone(),
+        };
+        let _second_cleanup = TestNamespace {
+            path: second_path.clone(),
+        };
+        let caller_namespace = namespace_id(Path::new(THREAD_SELF_NS_PATH));
+
+        let (first_result, second_result) = tokio::join!(
+            NetworkNamespace::add(&first_name),
+            NetworkNamespace::add(&second_name)
+        );
+        first_result.unwrap();
+        second_result.unwrap();
+
+        assert_eq!(
+            caller_namespace,
+            namespace_id(Path::new(THREAD_SELF_NS_PATH))
+        );
+        let first_namespace = namespace_id(&first_path);
+        let second_namespace = namespace_id(&second_path);
+        assert_ne!(caller_namespace, first_namespace);
+        assert_ne!(caller_namespace, second_namespace);
+        assert_ne!(first_namespace, second_namespace);
     }
 }
