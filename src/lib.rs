@@ -28,8 +28,6 @@ mod multicast;
 mod neighbour;
 #[cfg(not(target_os = "freebsd"))]
 mod netns;
-#[cfg(not(target_os = "freebsd"))]
-mod ns;
 mod route;
 mod rule;
 #[cfg(not(target_os = "freebsd"))]
@@ -47,10 +45,9 @@ pub use crate::connection::{
 pub use crate::link::LinkBridgeVlan;
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::netns::{
-    NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle, NsidAssignment,
+    NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle, NetworkNamespace,
+    NsidAssignment, NETNS_PATH, NONE_FS, SELF_NS_PATH,
 };
-#[cfg(not(target_os = "freebsd"))]
-pub use crate::ns::{NetworkNamespace, NETNS_PATH, NONE_FS, SELF_NS_PATH};
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::traffic_control::{
     QDiscDelRequest, QDiscGetRequest, QDiscHandle, QDiscNewRequest,

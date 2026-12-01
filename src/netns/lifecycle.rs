@@ -15,6 +15,9 @@ use nix::{
     unistd::gettid,
 };
 
+use super::named::{
+    validate_netns_name, NETNS_PATH, NONE_FS, THREAD_SELF_NS_PATH,
+};
 use crate::Error;
 
 // if "only" smol or smol+tokio were enabled, we use smol because
@@ -52,36 +55,6 @@ where
     R: Send + 'static,
 {
     fut()
-}
-
-pub const NETNS_PATH: &str = "/run/netns/";
-pub const SELF_NS_PATH: &str = "/proc/self/ns/net";
-pub const NONE_FS: &str = "none";
-
-const THREAD_SELF_NS_PATH: &str = "/proc/thread-self/ns/net";
-const NETNS_NAME_MAX: usize = 255;
-
-pub(crate) fn validate_netns_name(name: &str) -> Result<(), Error> {
-    let problem = if name.is_empty() {
-        Some("name is empty")
-    } else if name.len() > NETNS_NAME_MAX {
-        Some("name is too long")
-    } else if name.contains('/') {
-        Some("name contains '/'")
-    } else if name == "." || name == ".." {
-        Some("name is a relative path component")
-    } else if name.contains('\0') {
-        Some("name contains a null byte")
-    } else {
-        None
-    };
-
-    match problem {
-        Some(problem) => Err(Error::NamespaceError(format!(
-            "Invalid network namespace name {name:?}: {problem}"
-        ))),
-        None => Ok(()),
-    }
 }
 
 #[non_exhaustive]
@@ -390,24 +363,7 @@ mod tests {
         path::{Path, PathBuf},
     };
 
-    use super::{
-        validate_netns_name, NetworkNamespace, NETNS_PATH, THREAD_SELF_NS_PATH,
-    };
-
-    #[test]
-    fn validates_network_namespace_names() {
-        assert!(validate_netns_name("test-ns").is_ok());
-        assert!(validate_netns_name(&"a".repeat(255)).is_ok());
-
-        for name in ["", "/absolute", "../escape", "a/b", ".", ".."] {
-            assert!(
-                validate_netns_name(name).is_err(),
-                "accepted invalid namespace name {name:?}"
-            );
-        }
-        assert!(validate_netns_name(&"a".repeat(256)).is_err());
-        assert!(validate_netns_name("nul\0byte").is_err());
-    }
+    use super::{NetworkNamespace, NETNS_PATH, THREAD_SELF_NS_PATH};
 
     fn namespace_id(path: &Path) -> (u64, u64) {
         let metadata = metadata(path).unwrap();

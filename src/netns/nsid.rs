@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::{os::fd::AsRawFd, path::Path};
+use std::os::fd::AsRawFd;
 
 use futures_util::StreamExt;
 use netlink_packet_core::{
@@ -11,10 +11,8 @@ use netlink_packet_route::{
     RouteNetlinkMessage,
 };
 
-use crate::{
-    ns::{validate_netns_name, NETNS_PATH},
-    Error, Handle,
-};
+use super::named::open_named_netns;
+use crate::{Error, Handle};
 
 /// How the kernel should choose an nsid for a network namespace.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -175,17 +173,6 @@ impl NetnsAssignNsidRequest {
             (None, NsidAssignment::Auto) => Err(Error::RequestFailed),
         }
     }
-}
-
-fn open_named_netns(name: &str) -> Result<std::fs::File, Error> {
-    validate_netns_name(name)?;
-    let path = Path::new(NETNS_PATH).join(name);
-    std::fs::File::open(&path).map_err(|e| {
-        Error::NamespaceError(format!(
-            "failed to open network namespace {}: {e}",
-            path.display()
-        ))
-    })
 }
 
 fn nsid_from_message(msg: NsidMessage) -> Option<u32> {
