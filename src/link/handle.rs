@@ -18,10 +18,17 @@ impl LinkHandle {
         LinkHandle(handle)
     }
 
-    /// Build an `RTM_SETLINK` request for operations such as bridge VLAN or
-    /// link-property changes.
+    /// Build an `RTM_SETLINK` request.
     ///
-    /// To change an existing network interface, use [`LinkHandle::change()`].
+    /// `RTM_SETLINK` is not the message used by `ip link set`; iproute2 sends
+    /// `RTM_NEWLINK` for both `ip link set` and `ip link change`. Use
+    /// [`LinkHandle::change()`] for ordinary interface changes.
+    ///
+    /// The kernel handles `RTM_SETLINK` through `rtnl_setlink()`, which applies
+    /// common link attributes but does not invoke link-kind or slave-kind
+    /// `changelink` callbacks. This narrower path is still required for some
+    /// operations, such as bridge VLAN configuration. Use
+    /// [`LinkHandle::set_port()`] for bridge or bond port configuration.
     pub fn set(&self, message: LinkMessage) -> LinkSetRequest {
         LinkSetRequest::new(self.0.clone(), message)
     }
@@ -30,7 +37,15 @@ impl LinkHandle {
         LinkAddRequest::new(self.0.clone(), message)
     }
 
-    /// Equal to `ip link set` command.
+    /// Build an `RTM_NEWLINK` request equivalent to `ip link set`.
+    ///
+    /// The request does not set `NLM_F_CREATE` or `NLM_F_REPLACE`, so the
+    /// kernel uses its existing-link change path and invokes kind-specific
+    /// `changelink` callbacks. This is the canonical method for changing an
+    /// existing interface.
+    ///
+    /// Use [`LinkHandle::set()`] for operations that specifically require
+    /// `RTM_SETLINK`.
     pub fn change(&self, message: LinkMessage) -> LinkAddRequest {
         LinkAddRequest::new(self.0.clone(), message)
             .set_flags(NLM_F_REQUEST | NLM_F_ACK)
@@ -77,9 +92,14 @@ impl LinkHandle {
         AfstatsRequest::new(self.0.clone())
     }
 
-    /// The `LinkHandle::set()` cannot be used for setting bond or bridge port
-    /// configuration, `RTM_NEWLINK` and `NLM_F_REQUEST|NLM_F_ACK` are required,
-    /// Equal to `LinkAddRequest::new().set_flags(NLM_F_REQUEST | NLM_F_ACK)`
+    /// Build an `RTM_NEWLINK` request for bridge or bond port configuration.
+    ///
+    /// This sends `NLM_F_REQUEST | NLM_F_ACK` without create or replace flags,
+    /// allowing the kernel to invoke the link kind's `changelink` callback.
+    /// It is equivalent to [`LinkHandle::change()`] but states the bridge or
+    /// bond port intent explicitly.
+    ///
+    /// [`LinkHandle::set()`] cannot perform these kind-specific changes.
     pub fn set_port(&self, message: LinkMessage) -> LinkAddRequest {
         LinkAddRequest::new(self.0.clone(), message)
             .set_flags(NLM_F_REQUEST | NLM_F_ACK)

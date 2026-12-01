@@ -49,7 +49,7 @@ async fn create_dummy_and_attach_to_bridge(
 
     handle
         .link()
-        .set(
+        .change(
             LinkUnspec::new_with_name("my-dummy0")
                 .controller(bridge_index)
                 .down()
@@ -81,6 +81,7 @@ async fn set_bridge_vlan(
         .vlan_range_end(30, BridgeVlanInfoFlags::empty())
         .build();
 
+    // Bridge VLAN configuration requires RTM_SETLINK.
     handle.link().set(message).execute().await?;
 
     let message = LinkBridgeVlan::new(bridge_index)
