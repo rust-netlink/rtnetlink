@@ -1024,7 +1024,6 @@ pub fn rtnetlink::LinkMessageBuilder<T>::set_header(self, netlink_packet_route::
 pub fn rtnetlink::LinkMessageBuilder<T>::set_info_data(self, netlink_packet_route::link::link_info::info_data::InfoData) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::set_port_data(self, netlink_packet_route::link::link_info::info_port::InfoPortData) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::set_port_kind(self, netlink_packet_route::link::link_info::info_port::InfoPortKind) -> Self
-pub fn rtnetlink::LinkMessageBuilder<T>::set_pre_build_info_data_func(&mut self, fn(&T, &mut core::option::Option<netlink_packet_route::link::link_info::info_data::InfoData>))
 pub fn rtnetlink::LinkMessageBuilder<T>::setns_by_fd(self, std::os::fd::raw::RawFd) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::setns_by_pid(self, u32) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::txqueuelen(self, u32) -> Self

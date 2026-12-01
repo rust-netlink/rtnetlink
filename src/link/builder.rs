@@ -91,7 +91,7 @@ impl<T: Default> LinkMessageBuilder<T> {
 }
 
 impl<T> LinkMessageBuilder<T> {
-    pub fn set_pre_build_info_data_func(
+    pub(crate) fn set_pre_build_info_data_func(
         &mut self,
         f: fn(&T, &mut Option<InfoData>),
     ) {
