@@ -55,17 +55,6 @@ impl NeighbourAddRequest {
         self
     }
 
-    #[deprecated(
-        since = "0.21.0",
-        note = "please use `link_layer_address` instead"
-    )]
-    /// Set a neighbor cache link layer address (see `NDA_LLADDR` for details).
-    /// Deprecated. Please use [NeighbourAddRequest::link_layer_address()]
-    /// instead.
-    pub fn link_local_address(self, addr: &[u8]) -> Self {
-        self.link_layer_address(addr)
-    }
-
     /// Set a neighbor cache link layer address (see `NDA_LLADDR` for details).
     pub fn link_layer_address(mut self, addr: &[u8]) -> Self {
         let lla =

@@ -13,7 +13,7 @@ use netlink_packet_route::{
     AddressFamily, RouteNetlinkMessage,
 };
 
-use crate::{Error, Handle, IpVersion};
+use crate::{Error, Handle};
 
 #[derive(Debug, Clone)]
 pub struct NeighbourGetRequest {
@@ -31,15 +31,6 @@ impl NeighbourGetRequest {
     /// proxy`).
     pub fn proxies(mut self) -> Self {
         self.message.header.flags |= NeighbourFlags::Proxy;
-        self
-    }
-
-    #[deprecated(
-        since = "0.22.0",
-        note = "please use `set_address_family` instead"
-    )]
-    pub fn set_family(mut self, ip_version: IpVersion) -> Self {
-        self.message.header.family = ip_version.family();
         self
     }
 

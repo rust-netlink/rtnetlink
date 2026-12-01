@@ -49,15 +49,6 @@ impl<T> RuleMessageBuilder<T> {
         self
     }
 
-    /// Sets the rule table.
-    ///
-    /// Default is main rule table.
-    #[deprecated(note = "Please use `table_id` instead")]
-    pub fn table(mut self, table: u8) -> Self {
-        self.message.header.table = table;
-        self
-    }
-
     /// Sets the rule table ID.
     ///
     /// Default is main rule table.
