@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-use std::{marker::PhantomData, net::IpAddr};
-
 use futures_util::stream::StreamExt;
 use netlink_packet_core::{
     NetlinkMessage, NLM_F_ACK, NLM_F_APPEND, NLM_F_CREATE, NLM_F_EXCL,
@@ -20,20 +18,18 @@ const DEFAULT_FLAGS: u16 =
 /// Use [`RouteAddRequest::replace`] for `ip route replace`, or
 /// [`RouteAddRequest::append`] for `ip route append`.
 #[derive(Debug, Clone)]
-pub struct RouteAddRequest<T = IpAddr> {
+pub struct RouteAddRequest {
     handle: Handle,
     message: RouteMessage,
     flags: u16,
-    _phantom: PhantomData<T>,
 }
 
-impl<T> RouteAddRequest<T> {
+impl RouteAddRequest {
     pub(crate) fn new(handle: Handle, message: RouteMessage) -> Self {
         RouteAddRequest {
             handle,
             message,
             flags: DEFAULT_FLAGS,
-            _phantom: Default::default(),
         }
     }
 
@@ -63,7 +59,6 @@ impl<T> RouteAddRequest<T> {
             mut handle,
             message,
             flags,
-            ..
         } = self;
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::NewRoute(message));
