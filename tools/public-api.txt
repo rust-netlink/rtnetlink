@@ -1248,7 +1248,6 @@ pub async fn rtnetlink::NeighbourAddRequest::execute(self) -> core::result::Resu
 pub fn rtnetlink::NeighbourAddRequest::flags(self, netlink_packet_route::neighbour::flags::NeighbourFlags) -> Self
 pub fn rtnetlink::NeighbourAddRequest::kind(self, netlink_packet_route::route::header::RouteType) -> Self
 pub fn rtnetlink::NeighbourAddRequest::link_layer_address(self, &[u8]) -> Self
-pub fn rtnetlink::NeighbourAddRequest::link_local_address(self, &[u8]) -> Self
 pub fn rtnetlink::NeighbourAddRequest::message_mut(&mut self) -> &mut netlink_packet_route::neighbour::message::NeighbourMessage
 pub fn rtnetlink::NeighbourAddRequest::replace(self) -> Self
 pub fn rtnetlink::NeighbourAddRequest::state(self, netlink_packet_route::neighbour::state::NeighbourState) -> Self
@@ -1270,7 +1269,6 @@ pub fn rtnetlink::NeighbourGetRequest::execute(self) -> impl futures_core::strea
 pub fn rtnetlink::NeighbourGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::neighbour::message::NeighbourMessage
 pub fn rtnetlink::NeighbourGetRequest::proxies(self) -> Self
 pub fn rtnetlink::NeighbourGetRequest::set_address_family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
-pub fn rtnetlink::NeighbourGetRequest::set_family(self, rtnetlink::IpVersion) -> Self
 pub fn rtnetlink::NeighbourGetRequest::set_flags(self, netlink_packet_route::neighbour::flags::NeighbourFlags) -> Self
 impl core::clone::Clone for rtnetlink::NeighbourGetRequest
 pub fn rtnetlink::NeighbourGetRequest::clone(&self) -> rtnetlink::NeighbourGetRequest
@@ -1587,7 +1585,6 @@ pub fn rtnetlink::RuleMessageBuilder<T>::get_mut(&mut self) -> &mut netlink_pack
 pub fn rtnetlink::RuleMessageBuilder<T>::input_interface(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::output_interface(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::priority(self, u32) -> Self
-pub fn rtnetlink::RuleMessageBuilder<T>::table(self, u8) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::table_id(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::tos(self, u8) -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<()>
