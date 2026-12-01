@@ -86,13 +86,13 @@ impl NetworkNamespace {
                 let _ = tx.send(result);
             })
             .map_err(|e| {
-                Error::NamespaceError(format!(
+                Error::NamespaceThreadError(format!(
                     "Failed to spawn namespace creation thread: {e}"
                 ))
             })?;
 
         rx.await.map_err(|e| {
-            Error::NamespaceError(format!(
+            Error::NamespaceThreadError(format!(
                 "Namespace creation thread exited without reporting a result: {e}"
             ))
         })?
@@ -100,29 +100,30 @@ impl NetworkNamespace {
 
     /// Remove a network namespace
     /// This is equivalent to `ip netns del NS_NAME`.
+    ///
+    /// Unlike iproute2, this method returns an error if unmounting the
+    /// namespace fails and does not attempt to unlink its file.
     pub async fn del(ns_name: impl AsRef<str>) -> Result<(), Error> {
         let ns_name = ns_name.as_ref();
         validate_netns_name(ns_name)?;
         let netns_path = Path::new(NETNS_PATH).join(ns_name);
 
         try_spawn_blocking(move || {
-            if nix::mount::umount2(
+            if let Err(error) = nix::mount::umount2(
                 &netns_path,
                 nix::mount::MntFlags::MNT_DETACH,
-            )
-            .is_err()
-            {
-                let err_msg = String::from(
-                    "Namespace unmount failed (are you running as root?)",
-                );
-                return Err(Error::NamespaceError(err_msg));
+            ) {
+                return Err(Error::NamespaceIoError(format!(
+                    "Failed to unmount namespace file {}: {error}",
+                    netns_path.display()
+                )));
             }
 
-            if nix::unistd::unlink(&netns_path).is_err() {
-                let err_msg = String::from(
-                    "Namespace file remove failed (are you running as root?)",
-                );
-                return Err(Error::NamespaceError(err_msg));
+            if let Err(error) = nix::unistd::unlink(&netns_path) {
+                return Err(Error::NamespaceIoError(format!(
+                    "Failed to remove namespace file {}: {error}",
+                    netns_path.display()
+                )));
             }
 
             Ok(())
@@ -140,33 +141,33 @@ impl NetworkNamespace {
             OFlag::O_RDONLY | OFlag::O_CREAT | OFlag::O_EXCL | OFlag::O_CLOEXEC;
         let _netns_file =
             nix::fcntl::open(&netns_path, open_flags, Mode::empty()).map_err(
-                |e| {
-                    Error::NamespaceError(format!(
-                        "Failed to create namespace file {}: {e}",
+                |error| {
+                    Error::NamespaceIoError(format!(
+                        "Failed to create namespace file {}: {error}",
                         netns_path.display()
                     ))
                 },
             )?;
         let mut cleanup = NamespaceFileCleanup::new(netns_path.clone());
 
-        if let Err(e) = nix::sched::unshare(CloneFlags::CLONE_NEWNET) {
-            return Err(Error::NamespaceError(format!(
-                "Failed to create network namespace: {e}"
+        if let Err(error) = nix::sched::unshare(CloneFlags::CLONE_NEWNET) {
+            return Err(Error::NamespaceIoError(format!(
+                "Failed to create network namespace: {error}"
             )));
         }
 
         let (_thread_netns, thread_netns_path) =
             NetworkNamespace::open_thread_netns()?;
 
-        if let Err(e) = nix::mount::mount(
+        if let Err(error) = nix::mount::mount(
             Some(&thread_netns_path),
             &netns_path,
             Some(Path::new(NONE_FS)),
             nix::mount::MsFlags::MS_BIND,
             None::<&Path>,
         ) {
-            return Err(Error::NamespaceError(format!(
-                "Failed to bind thread network namespace to {}: {e}",
+            return Err(Error::NamespaceIoError(format!(
+                "Failed to bind thread network namespace to {}: {error}",
                 netns_path.display()
             )));
         }
@@ -186,18 +187,18 @@ impl NetworkNamespace {
         mkdir_mode.insert(Mode::S_IROTH);
         mkdir_mode.insert(Mode::S_IXOTH);
 
-        if let Err(e) = nix::unistd::mkdir(dir_path, mkdir_mode) {
-            if e != Errno::EEXIST {
-                log::error!("mkdir error: {}", e);
-                return Err(Error::NamespaceError(format!(
-                    "Failed to create {}: {e}",
+        if let Err(error) = nix::unistd::mkdir(dir_path, mkdir_mode) {
+            if error != Errno::EEXIST {
+                log::error!("mkdir error: {}", error);
+                return Err(Error::NamespaceIoError(format!(
+                    "Failed to create {}: {error}",
                     dir_path.display()
                 )));
             }
         }
 
         let lock_file = File::open(dir_path).map_err(|e| {
-            Error::NamespaceError(format!(
+            Error::NamespaceIoError(format!(
                 "Failed to open {} for locking: {e}",
                 dir_path.display()
             ))
@@ -233,7 +234,7 @@ impl NetworkNamespace {
             ) {
                 Ok(()) => return Ok(()),
                 Err(Errno::EINVAL) if !made_netns_run_dir_mount => {
-                    if let Err(e) = nix::mount::mount(
+                    if let Err(error) = nix::mount::mount(
                         Some(dir_path),
                         dir_path,
                         Some(none_fs),
@@ -241,13 +242,13 @@ impl NetworkNamespace {
                             | nix::mount::MsFlags::MS_REC,
                         None::<&Path>,
                     ) {
-                        return Err(Error::NamespaceError(format!(
-                            "Failed to bind mount {}: {e}",
+                        return Err(Error::NamespaceIoError(format!(
+                            "Failed to bind mount {}: {error}",
                             dir_path.display()
                         )));
                     }
 
-                    if let Err(e) = nix::mount::mount(
+                    if let Err(error) = nix::mount::mount(
                         Some(dir_path),
                         dir_path,
                         Some(none_fs),
@@ -255,17 +256,17 @@ impl NetworkNamespace {
                             | nix::mount::MsFlags::MS_REC,
                         None::<&Path>,
                     ) {
-                        return Err(Error::NamespaceError(format!(
-                            "Failed to make {} private: {e}",
+                        return Err(Error::NamespaceIoError(format!(
+                            "Failed to make {} private: {error}",
                             dir_path.display()
                         )));
                     }
 
                     made_netns_run_dir_mount = true;
                 }
-                Err(e) => {
-                    return Err(Error::NamespaceError(format!(
-                        "Failed to make {} shared: {e}",
+                Err(error) => {
+                    return Err(Error::NamespaceIoError(format!(
+                        "Failed to make {} shared: {error}",
                         dir_path.display()
                     )));
                 }
@@ -290,12 +291,14 @@ impl NetworkNamespace {
                     Mode::empty(),
                 ) {
                     Ok(fd) => Ok((fd, fallback_path)),
-                    Err(fallback_error) => Err(Error::NamespaceError(format!(
-                        "Failed to open current thread's network \
+                    Err(fallback_error) => {
+                        Err(Error::NamespaceIoError(format!(
+                            "Failed to open current thread's network \
                              namespace: {thread_self_path:?}: \
                              {thread_self_error}; {fallback_path:?}: \
                              {fallback_error}"
-                    ))),
+                        )))
+                    }
                 }
             }
         }
@@ -364,6 +367,7 @@ mod tests {
     };
 
     use super::{NetworkNamespace, NETNS_PATH, THREAD_SELF_NS_PATH};
+    use crate::Error;
 
     fn namespace_id(path: &Path) -> (u64, u64) {
         let metadata = metadata(path).unwrap();
@@ -402,7 +406,15 @@ mod tests {
         );
         assert_ne!(caller_namespace, namespace_id(&netns_path));
 
-        assert!(NetworkNamespace::add(&ns_name).await.is_err());
+        let duplicate_error =
+            NetworkNamespace::add(&ns_name).await.unwrap_err();
+        match duplicate_error {
+            Error::NamespaceIoError(message) => {
+                assert!(message.contains(&netns_path.display().to_string()));
+                assert!(message.contains("EEXIST"));
+            }
+            other => panic!("unexpected error: {other:?}"),
+        }
         assert_ne!(caller_namespace, namespace_id(&netns_path));
 
         NetworkNamespace::del(&ns_name).await.unwrap();
