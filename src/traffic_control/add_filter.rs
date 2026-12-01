@@ -27,18 +27,32 @@ pub struct TrafficFilterNewRequest {
 }
 
 impl TrafficFilterNewRequest {
-    pub(crate) fn new(
-        handle: Handle,
-        mut message: TcMessage,
-        flags: u16,
-    ) -> Self {
-        if (flags & NLM_F_CREATE != 0) && (message.header.info & 0xffff == 0) {
-            message.header.info = u32::from(ETH_P_ALL.to_be());
-        }
-        Self {
+    pub(crate) fn new(handle: Handle, message: TcMessage, flags: u16) -> Self {
+        let mut ret = Self {
             handle,
             message,
-            flags: NLM_F_REQUEST | flags,
+            flags: NLM_F_REQUEST | NLM_F_ACK | flags,
+        };
+        ret.apply_default_protocol();
+        ret
+    }
+
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags and any operation flags selected by
+    /// the [`TrafficFilterHandle`](crate::TrafficFilterHandle) method that
+    /// created this request.
+    pub fn set_flags(mut self, flags: u16) -> Self {
+        self.flags = flags;
+        self.apply_default_protocol();
+        self
+    }
+
+    fn apply_default_protocol(&mut self) {
+        if (self.flags & NLM_F_CREATE != 0)
+            && (self.message.header.info & 0xffff == 0)
+        {
+            self.message.header.info = u32::from(ETH_P_ALL.to_be());
         }
     }
 
@@ -58,7 +72,7 @@ impl TrafficFilterNewRequest {
         let mut req = NetlinkMessage::from(
             RouteNetlinkMessage::NewTrafficFilter(message),
         );
-        req.header.flags = NLM_F_ACK | flags;
+        req.header.flags = flags;
 
         let mut response = handle.request(req)?;
         while let Some(message) = response.next().await {

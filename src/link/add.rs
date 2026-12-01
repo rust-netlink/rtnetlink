@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
 use futures_util::stream::StreamExt;
-use netlink_packet_core::{
-    NetlinkMessage, NLM_F_ACK, NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE,
-    NLM_F_REQUEST,
-};
+use netlink_packet_core::NetlinkMessage;
 use netlink_packet_route::{link::LinkMessage, RouteNetlinkMessage};
 
-use crate::{try_nl, Error, Handle};
+use crate::{
+    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
+    try_nl, Error, Handle,
+};
 
 /// A request to create a new link. This is equivalent to the `ip link add`
 /// commands.
@@ -27,7 +27,7 @@ impl LinkAddRequest {
         LinkAddRequest {
             handle,
             message,
-            flags: NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE | NLM_F_EXCL,
+            flags: DEFAULT_NEW_FLAGS,
         }
     }
 
@@ -38,7 +38,10 @@ impl LinkAddRequest {
         ret
     }
 
-    /// Setting arbitrary [netlink_packet_core::NetlinkHeader] flags
+    /// Override the netlink header flags for this request.
+    ///
+    /// This replaces the default flags and any operation flags selected by
+    /// [`Self::replace`].
     pub fn set_flags(self, flags: u16) -> Self {
         let mut ret = self;
         ret.flags = flags;
@@ -66,28 +69,5 @@ impl LinkAddRequest {
             try_nl!(message);
         }
         Ok(())
-    }
-}
-
-fn replacement_flags(flags: u16) -> u16 {
-    (flags & !NLM_F_EXCL) | NLM_F_REPLACE
-}
-
-#[cfg(test)]
-mod tests {
-    use netlink_packet_core::{
-        NLM_F_ACK, NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE, NLM_F_REQUEST,
-    };
-
-    use super::replacement_flags;
-
-    #[test]
-    fn replacement_flags_are_idempotent() {
-        let base = NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE;
-        let expected = base | NLM_F_REPLACE;
-
-        assert_eq!(replacement_flags(base | NLM_F_EXCL), expected);
-        assert_eq!(replacement_flags(base), expected);
-        assert_eq!(replacement_flags(expected), expected);
     }
 }

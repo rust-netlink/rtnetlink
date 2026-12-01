@@ -21,6 +21,7 @@ mod addr;
 mod addrlabel;
 mod connection;
 mod errors;
+mod flags;
 mod handle;
 mod link;
 mod macros;
