@@ -64,6 +64,34 @@ fn ip_version_is_copy_hash_and_ordered() {
 }
 
 #[test]
+fn namespace_error_variants_are_nameable() {
+    use rtnetlink::Error;
+
+    for (error, expected) in [
+        (
+            Error::NamespaceError("invalid name".to_string()),
+            "Namespace error: invalid name",
+        ),
+        (
+            Error::NamespaceIoError("open failed".to_string()),
+            "Namespace I/O error: open failed",
+        ),
+        (
+            Error::NamespaceThreadError("thread failed".to_string()),
+            "Namespace thread error: thread failed",
+        ),
+    ] {
+        match &error {
+            Error::NamespaceError(_)
+            | Error::NamespaceIoError(_)
+            | Error::NamespaceThreadError(_) => {}
+            other => panic!("unexpected error: {other:?}"),
+        }
+        assert_eq!(error.to_string(), expected);
+    }
+}
+
+#[test]
 fn link_message_builders_are_clone() {
     use rtnetlink::{
         LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,

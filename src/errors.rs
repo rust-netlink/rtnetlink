@@ -19,6 +19,10 @@ pub enum Error {
 
     NamespaceError(String),
 
+    NamespaceIoError(String),
+
+    NamespaceThreadError(String),
+
     InvalidHardwareAddress(Vec<u8>),
 
     InvalidIp(Vec<u8>),
@@ -45,6 +49,12 @@ impl fmt::Display for Error {
             Self::RequestFailed => write!(f, "A netlink request failed"),
             Self::NamespaceError(err) => {
                 write!(f, "Namespace error: {err}")
+            }
+            Self::NamespaceIoError(err) => {
+                write!(f, "Namespace I/O error: {err}")
+            }
+            Self::NamespaceThreadError(err) => {
+                write!(f, "Namespace thread error: {err}")
             }
             Self::InvalidHardwareAddress(addr) => write!(
                 f,
@@ -100,6 +110,31 @@ mod tests {
         assert_eq!(
             Error::InvalidNla("bad attribute".to_string()).to_string(),
             "Attempting to set an invalid NLA: bad attribute"
+        );
+    }
+
+    #[test]
+    fn display_names_namespace_errors_correctly() {
+        assert_eq!(
+            Error::NamespaceError(
+                "invalid namespace name \"../test\"".to_string()
+            )
+            .to_string(),
+            "Namespace error: invalid namespace name \"../test\""
+        );
+        assert_eq!(
+            Error::NamespaceIoError(
+                "failed to create /run/netns/test: EEXIST".to_string()
+            )
+            .to_string(),
+            "Namespace I/O error: failed to create /run/netns/test: EEXIST"
+        );
+        assert_eq!(
+            Error::NamespaceThreadError(
+                "namespace creation thread panicked".to_string()
+            )
+            .to_string(),
+            "Namespace thread error: namespace creation thread panicked"
         );
     }
 }

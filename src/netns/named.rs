@@ -40,7 +40,7 @@ pub(super) fn open_named_netns(name: &str) -> Result<File, Error> {
     validate_netns_name(name)?;
     let path = Path::new(NETNS_PATH).join(name);
     File::open(&path).map_err(|e| {
-        Error::NamespaceError(format!(
+        Error::NamespaceIoError(format!(
             "failed to open network namespace {}: {e}",
             path.display()
         ))
@@ -49,7 +49,10 @@ pub(super) fn open_named_netns(name: &str) -> Result<File, Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::validate_netns_name;
+    use std::path::Path;
+
+    use super::{open_named_netns, validate_netns_name};
+    use crate::Error;
 
     #[test]
     fn validates_network_namespace_names() {
@@ -64,5 +67,33 @@ mod tests {
         }
         assert!(validate_netns_name(&"a".repeat(256)).is_err());
         assert!(validate_netns_name("nul\0byte").is_err());
+    }
+
+    #[test]
+    fn invalid_names_expose_the_reason() {
+        let error = validate_netns_name("/absolute").unwrap_err();
+        match error {
+            Error::NamespaceError(message) => {
+                assert!(message.contains("\"/absolute\""));
+                assert!(message.contains("contains '/'"));
+            }
+            other => panic!("unexpected error: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn opening_a_missing_namespace_reports_path_and_errno() {
+        let name = format!("rtnetlink-missing-{}", std::process::id());
+        let path = Path::new(super::NETNS_PATH).join(&name);
+
+        let error = open_named_netns(&name).unwrap_err();
+        match error {
+            Error::NamespaceIoError(message) => {
+                assert!(message.contains(&path.display().to_string()));
+                assert!(message.contains("No such file or directory"));
+                assert!(message.contains("os error 2"));
+            }
+            other => panic!("unexpected error: {other:?}"),
+        }
     }
 }

@@ -12,6 +12,8 @@ pub rtnetlink::Error::InvalidIp(alloc::vec::Vec<u8>)
 pub rtnetlink::Error::InvalidNla(alloc::string::String)
 pub rtnetlink::Error::InvalidNsid(u32)
 pub rtnetlink::Error::NamespaceError(alloc::string::String)
+pub rtnetlink::Error::NamespaceIoError(alloc::string::String)
+pub rtnetlink::Error::NamespaceThreadError(alloc::string::String)
 pub rtnetlink::Error::NetlinkError(netlink_packet_core::error::ErrorMessage)
 pub rtnetlink::Error::NetlinkProtoError(netlink_proto::errors::NetlinkProtoError)
 pub rtnetlink::Error::RequestFailed
@@ -1412,6 +1414,7 @@ impl core::marker::Copy for rtnetlink::QosMapping
 impl core::marker::StructuralPartialEq for rtnetlink::QosMapping
 pub struct rtnetlink::RouteAddRequest<T>
 impl<T> rtnetlink::RouteAddRequest<T>
+pub fn rtnetlink::RouteAddRequest<T>::append(self) -> Self
 pub async fn rtnetlink::RouteAddRequest<T>::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::RouteAddRequest<T>::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
 pub fn rtnetlink::RouteAddRequest<T>::replace(self) -> Self
