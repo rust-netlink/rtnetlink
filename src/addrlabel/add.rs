@@ -6,19 +6,20 @@ use netlink_packet_route::{addrlabel::AddrLabelMessage, RouteNetlinkMessage};
 
 use crate::{flags::DEFAULT_NEW_FLAGS, try_nl, Error, Handle};
 
-/// A request to create a new address label. This is equivalent to the
-/// `ip addrlabel add` command.
+/// A request using `RTM_NEWADDRLABEL`.
+///
+/// This is equivalent to the `ip addrlabel add` command.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct AddrLabelAddRequest {
+pub struct AddrLabelNewRequest {
     handle: Handle,
     message: AddrLabelMessage,
     flags: u16,
 }
 
-impl AddrLabelAddRequest {
+impl AddrLabelNewRequest {
     pub(crate) fn new(handle: Handle, message: AddrLabelMessage) -> Self {
-        AddrLabelAddRequest {
+        AddrLabelNewRequest {
             handle,
             message,
             flags: DEFAULT_NEW_FLAGS,
@@ -36,7 +37,7 @@ impl AddrLabelAddRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let AddrLabelAddRequest {
+        let AddrLabelNewRequest {
             mut handle,
             message,
             flags,

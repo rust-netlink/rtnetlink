@@ -27,7 +27,7 @@ async fn dump_neighbours(handle: Handle) -> Result<(), Error> {
     let mut neighbours = handle
         .neighbour()
         .get()
-        .set_address_family(AddressFamily::Inet)
+        .match_family(AddressFamily::Inet)
         .execute();
     while let Some(route) = neighbours.try_next().await? {
         println!("{route:?}");
@@ -39,8 +39,8 @@ async fn dump_neighbours_bridge(handle: Handle) -> Result<(), Error> {
     let mut neighbours = handle
         .neighbour()
         .get()
-        .set_address_family(AddressFamily::Bridge)
-        .set_flags(NeighbourFlags::Own)
+        .match_family(AddressFamily::Bridge)
+        .match_flags(NeighbourFlags::Own)
         .execute();
     while let Some(route) = neighbours.try_next().await? {
         println!("{route:?}");

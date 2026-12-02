@@ -5,8 +5,8 @@ use std::net::IpAddr;
 use netlink_packet_route::neighbour::NeighbourMessage;
 
 use crate::{
-    Handle, NeighbourAddRequest, NeighbourDelRequest, NeighbourGetRequest,
-    NeighbourMessageBuilder,
+    Handle, NeighbourDelRequest, NeighbourGetRequest, NeighbourMessageBuilder,
+    NeighbourNewRequest,
 };
 
 #[derive(Debug, Clone)]
@@ -26,8 +26,8 @@ impl NeighbourHandle {
     ///
     /// The [NeighbourMessage] can be built with
     /// [crate::NeighbourMessageBuilder].
-    pub fn add(&self, message: NeighbourMessage) -> NeighbourAddRequest {
-        NeighbourAddRequest::new(self.0.clone(), message)
+    pub fn add(&self, message: NeighbourMessage) -> NeighbourNewRequest {
+        NeighbourNewRequest::new(self.0.clone(), message)
     }
 
     /// Add a new neighbour entry (equivalent to `ip neighbour add`).
@@ -35,10 +35,10 @@ impl NeighbourHandle {
     /// This builds a [NeighbourMessage] with [NeighbourMessageBuilder].
     pub fn add_neigh(
         &self,
-        index: u32,
+        ifindex: u32,
         destination: IpAddr,
-    ) -> NeighbourAddRequest {
-        self.add(build_neigh_message(index, destination))
+    ) -> NeighbourNewRequest {
+        self.add(build_neigh_message(ifindex, destination))
     }
 
     /// Delete a neighbour entry (equivalent to `ip neighbour delete`)
@@ -51,40 +51,40 @@ impl NeighbourHandle {
     /// This builds a [NeighbourMessage] with [NeighbourMessageBuilder].
     pub fn del_neigh(
         &self,
-        index: u32,
+        ifindex: u32,
         destination: IpAddr,
     ) -> NeighbourDelRequest {
-        self.del(build_neigh_message(index, destination))
+        self.del(build_neigh_message(ifindex, destination))
     }
 
     #[cfg(not(target_os = "freebsd"))]
     /// Add a new fdb entry (equivalent to `bridge fdb add`).
     ///
     /// This builds a [NeighbourMessage] with [NeighbourMessageBuilder].
-    pub fn add_fdb(&self, index: u32, lla: &[u8]) -> NeighbourAddRequest {
-        self.add(build_fdb_message(index, lla))
+    pub fn add_fdb(&self, ifindex: u32, lla: &[u8]) -> NeighbourNewRequest {
+        self.add(build_fdb_message(ifindex, lla))
     }
 
     #[cfg(not(target_os = "freebsd"))]
     /// Delete a fdb entry (equivalent to `bridge fdb del`).
     ///
     /// This builds a [NeighbourMessage] with [NeighbourMessageBuilder].
-    pub fn del_fdb(&self, index: u32, lla: &[u8]) -> NeighbourDelRequest {
-        self.del(build_fdb_message(index, lla))
+    pub fn del_fdb(&self, ifindex: u32, lla: &[u8]) -> NeighbourDelRequest {
+        self.del(build_fdb_message(ifindex, lla))
     }
 }
 
-fn build_neigh_message(index: u32, destination: IpAddr) -> NeighbourMessage {
+fn build_neigh_message(ifindex: u32, destination: IpAddr) -> NeighbourMessage {
     NeighbourMessageBuilder::new()
-        .index(index)
+        .ifindex(ifindex)
         .destination(destination)
         .build()
 }
 
 #[cfg(not(target_os = "freebsd"))]
-fn build_fdb_message(index: u32, lla: &[u8]) -> NeighbourMessage {
+fn build_fdb_message(ifindex: u32, lla: &[u8]) -> NeighbourMessage {
     NeighbourMessageBuilder::new()
-        .index(index)
+        .ifindex(ifindex)
         .link_layer_address(lla)
         .build()
 }

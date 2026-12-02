@@ -74,13 +74,18 @@ impl AddressGetRequest {
     }
 
     /// Return only the addresses of the given interface.
-    pub fn set_link_index_filter(mut self, index: u32) -> Self {
-        self.message.header.index = index;
+    ///
+    /// The interface index is sent with the dump request and also checked
+    /// against each returned message.
+    pub fn match_ifindex(mut self, ifindex: u32) -> Self {
+        self.message.header.index = ifindex;
         self
     }
 
-    /// Return only the addresses of the given prefix length.
-    pub fn set_prefix_length_filter(mut self, prefix: u8) -> Self {
+    /// Return only the addresses with the given prefix length.
+    ///
+    /// Prefix lengths are filtered in userspace.
+    pub fn match_prefix_len(mut self, prefix: u8) -> Self {
         self.message.header.prefix_len = if prefix > 128 {
             PREFIX_LENGTH_FILTER_IMPOSSIBLE
         } else {
@@ -89,9 +94,11 @@ impl AddressGetRequest {
         self
     }
 
-    /// Return only AddressMessages filtered by the given address.
-    pub fn set_address_filter(mut self, address: IpAddr) -> Self {
-        set_address_filter(&mut self.message, address);
+    /// Return only addresses matching the given address.
+    ///
+    /// Addresses are filtered in userspace.
+    pub fn match_address(mut self, address: IpAddr) -> Self {
+        match_address(&mut self.message, address);
         self
     }
 }
@@ -109,7 +116,7 @@ fn new_query_message() -> AddressMessage {
     message
 }
 
-fn set_address_filter(message: &mut AddressMessage, address: IpAddr) {
+fn match_address(message: &mut AddressMessage, address: IpAddr) {
     message.header.family = match address {
         IpAddr::V4(_) => AddressFamily::Inet,
         IpAddr::V6(_) => AddressFamily::Inet6,
@@ -281,8 +288,8 @@ mod tests {
             .attributes
             .push(AddressAttribute::Local(first.into()));
 
-        set_address_filter(&mut message, first.into());
-        set_address_filter(&mut message, second.into());
+        match_address(&mut message, first.into());
+        match_address(&mut message, second.into());
 
         assert_eq!(message.header.family, AddressFamily::Inet6);
         assert_eq!(

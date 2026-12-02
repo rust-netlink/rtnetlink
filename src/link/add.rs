@@ -9,23 +9,22 @@ use crate::{
     try_nl, Error, Handle,
 };
 
-/// A request to create a new link. This is equivalent to the `ip link add`
-/// commands.
+/// A request using `RTM_NEWLINK`.
 ///
-/// A few methods for common actions (creating a veth pair, creating a vlan
-/// interface, etc.) are provided, but custom requests can be made using the
-/// [`message_mut()`](#method.message_mut) accessor.
+/// `LinkHandle::add()` creates a new link, while `LinkHandle::change()` and
+/// `LinkHandle::set_port()` modify existing links. Custom requests can be made
+/// using the [`message_mut()`](#method.message_mut) accessor.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct LinkAddRequest {
+pub struct LinkNewRequest {
     handle: Handle,
     message: LinkMessage,
     flags: u16,
 }
 
-impl LinkAddRequest {
+impl LinkNewRequest {
     pub(crate) fn new(handle: Handle, message: LinkMessage) -> Self {
-        LinkAddRequest {
+        LinkNewRequest {
             handle,
             message,
             flags: DEFAULT_NEW_FLAGS,
@@ -56,7 +55,7 @@ impl LinkAddRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let LinkAddRequest {
+        let LinkNewRequest {
             mut handle,
             message,
             flags,

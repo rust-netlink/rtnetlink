@@ -59,14 +59,14 @@ impl<T> RouteMessageBuilder<T> {
     }
 
     /// Sets the input interface index.
-    pub fn input_interface(mut self, index: u32) -> Self {
-        self.message.attributes.push(RouteAttribute::Iif(index));
+    pub fn input_interface(mut self, ifindex: u32) -> Self {
+        self.message.attributes.push(RouteAttribute::Iif(ifindex));
         self
     }
 
     /// Sets the output interface index.
-    pub fn output_interface(mut self, index: u32) -> Self {
-        self.message.attributes.push(RouteAttribute::Oif(index));
+    pub fn output_interface(mut self, ifindex: u32) -> Self {
+        self.message.attributes.push(RouteAttribute::Oif(ifindex));
         self
     }
 
@@ -759,8 +759,8 @@ impl RouteNextHopBuilder {
     }
 
     /// Sets the nexthop interface index.
-    pub fn interface(mut self, index: u32) -> Self {
-        self.nexthop.interface_index = index;
+    pub fn interface(mut self, ifindex: u32) -> Self {
+        self.nexthop.interface_index = ifindex;
         self
     }
 

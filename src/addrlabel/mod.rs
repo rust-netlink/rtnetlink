@@ -7,7 +7,7 @@ mod get;
 mod handle;
 
 pub use self::{
-    add::AddrLabelAddRequest, builder::AddrLabelMessageBuilder,
+    add::AddrLabelNewRequest, builder::AddrLabelMessageBuilder,
     del::AddrLabelDelRequest, get::AddrLabelGetRequest,
     handle::AddrLabelHandle,
 };

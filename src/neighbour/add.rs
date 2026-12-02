@@ -9,17 +9,20 @@ use crate::{
     Error, Handle,
 };
 
+/// A request using `RTM_NEWNEIGH`.
+///
+/// This supports adding a neighbour and selecting replacement semantics.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct NeighbourAddRequest {
+pub struct NeighbourNewRequest {
     handle: Handle,
     message: NeighbourMessage,
     flags: u16,
 }
 
-impl NeighbourAddRequest {
+impl NeighbourNewRequest {
     pub(crate) fn new(handle: Handle, message: NeighbourMessage) -> Self {
-        NeighbourAddRequest {
+        NeighbourNewRequest {
             handle,
             message,
             flags: DEFAULT_NEW_FLAGS,
@@ -45,7 +48,7 @@ impl NeighbourAddRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let NeighbourAddRequest {
+        let NeighbourNewRequest {
             mut handle,
             message,
             flags,

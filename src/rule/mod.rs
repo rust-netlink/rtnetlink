@@ -7,6 +7,6 @@ mod get;
 mod handle;
 
 pub use self::{
-    add::RuleAddRequest, builder::RuleMessageBuilder, del::RuleDelRequest,
+    add::RuleNewRequest, builder::RuleMessageBuilder, del::RuleDelRequest,
     get::RuleGetRequest, handle::RuleHandle,
 };

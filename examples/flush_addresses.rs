@@ -37,7 +37,7 @@ async fn flush_addresses(
         let mut addresses = handle
             .address()
             .get()
-            .set_link_index_filter(link.header.index)
+            .match_ifindex(link.header.index)
             .execute();
         while let Some(addr) = addresses.try_next().await? {
             handle.address().del(addr).execute().await?;

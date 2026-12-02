@@ -32,9 +32,9 @@ impl AfstatsRequest {
         &mut self.message
     }
 
-    /// Filter by link index
-    pub fn match_index(mut self, index: u32) -> Self {
-        self.message.header.ifindex = index;
+    /// Filter by interface index.
+    pub fn match_ifindex(mut self, ifindex: u32) -> Self {
+        self.message.header.ifindex = ifindex;
         self
     }
 

@@ -8,7 +8,7 @@ use futures_util::{
 use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
 use netlink_packet_route::{
     route::{RouteAttribute, RouteMessage},
-    AddressFamily, RouteNetlinkMessage,
+    RouteNetlinkMessage,
 };
 
 use crate::{try_rtnl, Error, Handle};
@@ -18,29 +18,6 @@ use crate::{try_rtnl, Error, Handle};
 pub struct RouteGetRequest {
     handle: Handle,
     message: RouteMessage,
-}
-
-/// Internet Protocol (IP) version.
-///
-/// This enum is intentionally closed. The Linux rtnetlink API only supports
-/// IPv4 and IPv6 for the operations using this type; a future protocol
-/// version would be added with a new method instead of a new variant, so
-/// exhaustive matching on this enum is safe.
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub enum IpVersion {
-    /// IPv4
-    V4,
-    /// IPv6
-    V6,
-}
-
-impl IpVersion {
-    pub(crate) fn family(self) -> AddressFamily {
-        match self {
-            IpVersion::V4 => AddressFamily::Inet,
-            IpVersion::V6 => AddressFamily::Inet6,
-        }
-    }
 }
 
 impl RouteGetRequest {

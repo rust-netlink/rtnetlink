@@ -9,19 +9,20 @@ use crate::{
     try_nl, Error, Handle,
 };
 
-/// A request to create a new rule. This is equivalent to the `ip rule add`
-/// command.
+/// A request using `RTM_NEWRULE`.
+///
+/// This supports adding a rule and selecting replacement semantics.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct RuleAddRequest {
+pub struct RuleNewRequest {
     handle: Handle,
     message: RuleMessage,
     flags: u16,
 }
 
-impl RuleAddRequest {
+impl RuleNewRequest {
     pub(crate) fn new(handle: Handle, message: RuleMessage) -> Self {
-        RuleAddRequest {
+        RuleNewRequest {
             handle,
             message,
             flags: DEFAULT_NEW_FLAGS,
@@ -47,7 +48,7 @@ impl RuleAddRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let RuleAddRequest {
+        let RuleNewRequest {
             mut handle,
             message,
             flags,

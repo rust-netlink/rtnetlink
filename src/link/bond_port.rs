@@ -12,7 +12,7 @@ pub struct LinkBondPort;
 impl LinkBondPort {
     pub fn new(port_index: u32) -> LinkMessageBuilder<Self> {
         LinkMessageBuilder::<LinkBondPort>::default()
-            .index(port_index)
+            .ifindex(port_index)
             .set_port_kind(InfoPortKind::Bond)
     }
 }

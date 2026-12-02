@@ -31,7 +31,11 @@ async fn set_link_down(
     if let Some(link) = links.try_next().await? {
         handle
             .link()
-            .set(LinkUnspec::new_with_index(link.header.index).down().build())
+            .set(
+                LinkUnspec::new_with_ifindex(link.header.index)
+                    .down()
+                    .build(),
+            )
             .execute()
             .await?
     } else {

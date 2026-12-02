@@ -3,8 +3,7 @@
 use netlink_packet_route::addrlabel::AddrLabelMessage;
 
 use crate::{
-    AddrLabelAddRequest, AddrLabelDelRequest, AddrLabelGetRequest, Handle,
-    IpVersion,
+    AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelNewRequest, Handle,
 };
 
 #[derive(Debug, Clone)]
@@ -15,17 +14,20 @@ impl AddrLabelHandle {
         AddrLabelHandle(handle)
     }
 
-    /// List address labels (equivalent to `ip addrlabel show`)
-    pub fn get(&self, ip_version: IpVersion) -> AddrLabelGetRequest {
-        AddrLabelGetRequest::new(self.0.clone(), ip_version)
+    /// List address labels (equivalent to `ip addrlabel show`).
+    ///
+    /// The request defaults to the IPv6 address family. Use
+    /// [`AddrLabelGetRequest::match_family`] to select another family.
+    pub fn get(&self) -> AddrLabelGetRequest {
+        AddrLabelGetRequest::new(self.0.clone())
     }
 
     /// Add an address label (equivalent to `ip addrlabel add`).
     ///
     /// The [AddrLabelMessage] can be built with
     /// [crate::AddrLabelMessageBuilder].
-    pub fn add(&self, message: AddrLabelMessage) -> AddrLabelAddRequest {
-        AddrLabelAddRequest::new(self.0.clone(), message)
+    pub fn add(&self, message: AddrLabelMessage) -> AddrLabelNewRequest {
+        AddrLabelNewRequest::new(self.0.clone(), message)
     }
 
     /// Delete an address label (equivalent to `ip addrlabel del`).

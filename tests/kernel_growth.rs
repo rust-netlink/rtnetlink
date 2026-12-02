@@ -17,7 +17,7 @@ fn link_builder_emits_arbitrary_attribute() {
     let attribute =
         LinkAttribute::Other(DefaultNla::new(0x7fff, vec![1, 2, 3]));
     let message: LinkMessage = LinkUnspec::new_with_name("future0")
-        .append_extra_attribute(attribute.clone())
+        .append_attribute(attribute.clone())
         .build();
 
     assert!(message.attributes.contains(&attribute));

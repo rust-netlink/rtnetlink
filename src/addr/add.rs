@@ -9,19 +9,20 @@ use crate::{
     try_nl, Error, Handle,
 };
 
-/// A request to create a new address. This is equivalent to the `ip address
-/// add` commands.
+/// A request using `RTM_NEWADDRESS`.
+///
+/// This supports adding an address and selecting replacement semantics.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct AddressAddRequest {
+pub struct AddressNewRequest {
     handle: Handle,
     message: AddressMessage,
     flags: u16,
 }
 
-impl AddressAddRequest {
+impl AddressNewRequest {
     pub(crate) fn new(handle: Handle, message: AddressMessage) -> Self {
-        AddressAddRequest {
+        AddressNewRequest {
             handle,
             message,
             flags: DEFAULT_NEW_FLAGS,
@@ -47,7 +48,7 @@ impl AddressAddRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let AddressAddRequest {
+        let AddressNewRequest {
             mut handle,
             message,
             flags,

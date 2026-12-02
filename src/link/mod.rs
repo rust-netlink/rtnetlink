@@ -56,7 +56,7 @@ mod wwan;
 mod xfrm;
 
 pub use self::{
-    add::LinkAddRequest,
+    add::LinkNewRequest,
     afstats::AfstatsRequest,
     amt::LinkAmt,
     bareudp::LinkBareudp,

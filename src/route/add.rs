@@ -11,22 +11,22 @@ use crate::{
     try_nl, Error, Handle,
 };
 
-/// A request to create a new route. This is equivalent to the `ip route add`
-/// command.
+/// A request using `RTM_NEWROUTE`.
 ///
-/// Use [`RouteAddRequest::replace`] for `ip route replace`, or
-/// [`RouteAddRequest::append`] for `ip route append`.
+/// Use [`crate::RouteHandle::add`] for `ip route add`,
+/// [`RouteNewRequest::replace`] for `ip route replace`, or
+/// [`RouteNewRequest::append`] for `ip route append`.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct RouteAddRequest {
+pub struct RouteNewRequest {
     handle: Handle,
     message: RouteMessage,
     flags: u16,
 }
 
-impl RouteAddRequest {
+impl RouteNewRequest {
     pub(crate) fn new(handle: Handle, message: RouteMessage) -> Self {
-        RouteAddRequest {
+        RouteNewRequest {
             handle,
             message,
             flags: DEFAULT_NEW_FLAGS,
@@ -65,7 +65,7 @@ impl RouteAddRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let RouteAddRequest {
+        let RouteNewRequest {
             mut handle,
             message,
             flags,

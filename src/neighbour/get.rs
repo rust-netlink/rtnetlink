@@ -28,19 +28,16 @@ impl NeighbourGetRequest {
         NeighbourGetRequest { handle, message }
     }
 
-    /// List neighbor proxies in the system (equivalent to: `ip neighbor show
-    /// proxy`).
-    pub fn proxies(mut self) -> Self {
-        self.message.header.flags |= NeighbourFlags::Proxy;
-        self
-    }
-
-    pub fn set_address_family(mut self, family: AddressFamily) -> Self {
+    /// Return only neighbours with the given address family.
+    pub fn match_family(mut self, family: AddressFamily) -> Self {
         self.message.header.family = family;
         self
     }
 
-    pub fn set_flags(mut self, flags: NeighbourFlags) -> Self {
+    /// Return only neighbours with exactly the given flags.
+    ///
+    /// For proxy entries, use `match_flags(NeighbourFlags::Proxy)`.
+    pub fn match_flags(mut self, flags: NeighbourFlags) -> Self {
         self.message.header.flags = flags;
         self
     }

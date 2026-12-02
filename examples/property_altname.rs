@@ -78,7 +78,7 @@ async fn add_property_alt_ifnames(
 ) -> Result<(), Error> {
     let link_index = get_link_index(link_name, handle.clone()).await?;
 
-    let message = LinkUnspec::new_with_index(link_index)
+    let message = LinkUnspec::new_with_ifindex(link_index)
         .alt_ifname(alt_ifnames)
         .build();
     handle.link().property_add(message).execute().await?;
@@ -93,7 +93,7 @@ async fn del_property_alt_ifnames(
 ) -> Result<(), Error> {
     let link_index = get_link_index(link_name, handle.clone()).await?;
 
-    let message = LinkUnspec::new_with_index(link_index)
+    let message = LinkUnspec::new_with_ifindex(link_index)
         .alt_ifname(alt_ifnames)
         .build();
     handle.link().property_del(message).execute().await?;

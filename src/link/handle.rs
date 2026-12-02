@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::{
-    AfstatsRequest, LinkAddRequest, LinkDelPropRequest, LinkDelRequest,
-    LinkGetRequest, LinkNewPropRequest, LinkSetRequest, LinkUnspec,
+    AfstatsRequest, LinkDelPropRequest, LinkDelRequest, LinkGetRequest,
+    LinkNewPropRequest, LinkNewRequest, LinkSetRequest, LinkUnspec,
 };
 use crate::{
     packet_core::{NLM_F_ACK, NLM_F_REQUEST},
@@ -33,8 +33,8 @@ impl LinkHandle {
         LinkSetRequest::new(self.0.clone(), message)
     }
 
-    pub fn add(&self, message: LinkMessage) -> LinkAddRequest {
-        LinkAddRequest::new(self.0.clone(), message)
+    pub fn add(&self, message: LinkMessage) -> LinkNewRequest {
+        LinkNewRequest::new(self.0.clone(), message)
     }
 
     /// Build an `RTM_NEWLINK` request equivalent to `ip link set`.
@@ -46,8 +46,8 @@ impl LinkHandle {
     ///
     /// Use [`LinkHandle::set()`] for operations that specifically require
     /// `RTM_SETLINK`.
-    pub fn change(&self, message: LinkMessage) -> LinkAddRequest {
-        LinkAddRequest::new(self.0.clone(), message)
+    pub fn change(&self, message: LinkMessage) -> LinkNewRequest {
+        LinkNewRequest::new(self.0.clone(), message)
             .set_flags(NLM_F_REQUEST | NLM_F_ACK)
     }
 
@@ -57,8 +57,8 @@ impl LinkHandle {
     }
 
     /// Add a property to the link with the given interface index.
-    pub fn property_add_iface(&self, index: u32) -> LinkNewPropRequest {
-        self.property_add(LinkUnspec::new_with_index(index).build())
+    pub fn property_add_ifindex(&self, ifindex: u32) -> LinkNewPropRequest {
+        self.property_add(LinkUnspec::new_with_ifindex(ifindex).build())
     }
 
     /// Delete a property from the link with `message`.
@@ -67,8 +67,8 @@ impl LinkHandle {
     }
 
     /// Delete a property from the link with the given interface index.
-    pub fn property_del_iface(&self, index: u32) -> LinkDelPropRequest {
-        self.property_del(LinkUnspec::new_with_index(index).build())
+    pub fn property_del_ifindex(&self, ifindex: u32) -> LinkDelPropRequest {
+        self.property_del(LinkUnspec::new_with_ifindex(ifindex).build())
     }
 
     /// Delete the link with `message`.
@@ -77,8 +77,8 @@ impl LinkHandle {
     }
 
     /// Delete the link with the given interface index.
-    pub fn del_iface(&self, index: u32) -> LinkDelRequest {
-        self.del(LinkUnspec::new_with_index(index).build())
+    pub fn del_ifindex(&self, ifindex: u32) -> LinkDelRequest {
+        self.del(LinkUnspec::new_with_ifindex(ifindex).build())
     }
 
     /// Retrieve the list of links (equivalent to `ip link show`)
@@ -100,8 +100,8 @@ impl LinkHandle {
     /// bond port intent explicitly.
     ///
     /// [`LinkHandle::set()`] cannot perform these kind-specific changes.
-    pub fn set_port(&self, message: LinkMessage) -> LinkAddRequest {
-        LinkAddRequest::new(self.0.clone(), message)
+    pub fn set_port(&self, message: LinkMessage) -> LinkNewRequest {
+        LinkNewRequest::new(self.0.clone(), message)
             .set_flags(NLM_F_REQUEST | NLM_F_ACK)
     }
 }

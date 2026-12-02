@@ -83,10 +83,10 @@ impl LinkGetRequest {
         &mut self.message
     }
 
-    /// Lookup a link by index
-    pub fn match_index(mut self, index: u32) -> Self {
+    /// Look up a link by interface index.
+    pub fn match_ifindex(mut self, ifindex: u32) -> Self {
         self.dump = false;
-        self.message.header.index = index;
+        self.message.header.index = ifindex;
         self
     }
 

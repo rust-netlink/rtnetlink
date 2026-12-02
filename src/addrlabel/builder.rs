@@ -53,8 +53,8 @@ impl AddrLabelMessageBuilder {
     }
 
     /// Sets the interface index of the address label.
-    pub fn index(mut self, index: u32) -> Self {
-        self.message.header.index = index;
+    pub fn ifindex(mut self, ifindex: u32) -> Self {
+        self.message.header.index = ifindex;
         self
     }
 

@@ -3,9 +3,8 @@
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 use futures_util::stream::TryStreamExt;
-use rtnetlink::{
-    new_connection, Error, Handle, IpVersion, RouteMessageBuilder,
-};
+use netlink_packet_route::AddressFamily;
+use rtnetlink::{new_connection, Error, Handle, RouteMessageBuilder};
 
 #[tokio::main]
 async fn main() -> Result<(), ()> {
@@ -13,13 +12,13 @@ async fn main() -> Result<(), ()> {
     tokio::spawn(connection);
 
     println!("dumping routes for IPv4");
-    if let Err(e) = dump_addresses(handle.clone(), IpVersion::V4).await {
+    if let Err(e) = dump_routes(handle.clone(), AddressFamily::Inet).await {
         eprintln!("{e}");
     }
     println!();
 
     println!("dumping routes for IPv6");
-    if let Err(e) = dump_addresses(handle.clone(), IpVersion::V6).await {
+    if let Err(e) = dump_routes(handle.clone(), AddressFamily::Inet6).await {
         eprintln!("{e}");
     }
     println!();
@@ -27,13 +26,16 @@ async fn main() -> Result<(), ()> {
     Ok(())
 }
 
-async fn dump_addresses(
+async fn dump_routes(
     handle: Handle,
-    ip_version: IpVersion,
+    family: AddressFamily,
 ) -> Result<(), Error> {
-    let route = match ip_version {
-        IpVersion::V4 => RouteMessageBuilder::<Ipv4Addr>::new().build(),
-        IpVersion::V6 => RouteMessageBuilder::<Ipv6Addr>::new().build(),
+    let route = match family {
+        AddressFamily::Inet => RouteMessageBuilder::<Ipv4Addr>::new().build(),
+        AddressFamily::Inet6 => RouteMessageBuilder::<Ipv6Addr>::new().build(),
+        family => {
+            unreachable!("unsupported example address family: {family:?}")
+        }
     };
     let mut routes = handle.route().get(route).execute();
     while let Some(route) = routes.try_next().await? {

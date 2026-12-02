@@ -67,8 +67,8 @@ impl QDiscGetRequest {
     }
 
     /// Restrict the dump to the given interface index.
-    pub fn dev(self, index: u32) -> Self {
-        self.target(TcTarget::Dev(index))
+    pub fn dev(self, ifindex: u32) -> Self {
+        self.target(TcTarget::Dev(ifindex))
     }
 
     /// Set parent to root.
@@ -142,8 +142,8 @@ impl TrafficClassGetRequest {
     }
 
     /// Restrict the dump to the given interface index.
-    pub fn dev(self, index: u32) -> Self {
-        self.target(TcTarget::Dev(index))
+    pub fn dev(self, ifindex: u32) -> Self {
+        self.target(TcTarget::Dev(ifindex))
     }
 
     /// Set parent to root.
@@ -210,8 +210,8 @@ impl TrafficFilterGetRequest {
     }
 
     /// Restrict the dump to the given interface index.
-    pub fn dev(self, index: u32) -> Self {
-        self.target(TcTarget::Dev(index))
+    pub fn dev(self, ifindex: u32) -> Self {
+        self.target(TcTarget::Dev(ifindex))
     }
 
     /// Restrict the dump to the given shared filter block.
@@ -306,8 +306,8 @@ impl TrafficChainGetRequest {
     }
 
     /// Restrict the dump to the given interface index.
-    pub fn dev(self, index: u32) -> Self {
-        self.target(TcTarget::Dev(index))
+    pub fn dev(self, ifindex: u32) -> Self {
+        self.target(TcTarget::Dev(ifindex))
     }
 
     /// Restrict the dump to the given shared filter block.

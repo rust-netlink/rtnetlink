@@ -7,7 +7,7 @@ mod get;
 mod handle;
 
 pub use self::{
-    add::NeighbourAddRequest, builder::NeighbourMessageBuilder,
+    add::NeighbourNewRequest, builder::NeighbourMessageBuilder,
     del::NeighbourDelRequest, get::NeighbourGetRequest,
     handle::NeighbourHandle,
 };
