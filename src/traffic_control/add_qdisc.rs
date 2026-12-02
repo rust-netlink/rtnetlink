@@ -2,13 +2,9 @@
 
 use futures_util::stream::StreamExt;
 
-use super::target::set_parent;
 use crate::{
     packet_core::{NetlinkMessage, NLM_F_ACK, NLM_F_REQUEST},
-    packet_route::{
-        tc::{TcAttribute, TcHandle, TcMessage},
-        RouteNetlinkMessage,
-    },
+    packet_route::{tc::TcMessage, RouteNetlinkMessage},
     try_nl, Error, Handle,
 };
 
@@ -63,34 +59,6 @@ impl QDiscNewRequest {
         }
         Ok(())
     }
-
-    /// Set handle,
-    pub fn handle(mut self, major: u16, minor: u16) -> Self {
-        self.message.header.handle = TcHandle::new(major, minor);
-        self
-    }
-
-    /// Set parent to root.
-    pub fn root(mut self) -> Self {
-        set_parent(&mut self.message, TcHandle::ROOT);
-        self
-    }
-
-    /// Set parent
-    pub fn parent(mut self, parent: u32) -> Self {
-        set_parent(&mut self.message, parent.into());
-        self
-    }
-
-    /// Create an ingress qdisc.
-    pub fn ingress_qdisc(mut self) -> Self {
-        set_parent(&mut self.message, TcHandle::INGRESS);
-        self.message.header.handle = TcHandle::from(0xffff0000);
-        self.message
-            .attributes
-            .push(TcAttribute::Kind("ingress".to_string()));
-        self
-    }
 }
 
 #[cfg(test)]
@@ -104,8 +72,13 @@ mod test {
     use super::*;
     use crate::{
         new_connection,
-        packet_route::{link::LinkMessage, AddressFamily},
-        LinkDummy, NetworkNamespace, NETNS_PATH, SELF_NS_PATH,
+        packet_route::{
+            link::LinkMessage,
+            tc::{TcAttribute, TcHandle},
+            AddressFamily,
+        },
+        LinkDummy, NetworkNamespace, TcMessageBuilder, NETNS_PATH,
+        SELF_NS_PATH,
     };
 
     const TEST_NS: &str = "netlink_test_qdisc_ns";
@@ -177,13 +150,10 @@ mod test {
 
     async fn test_async_new_qdisc() {
         let (handle, test_link, _netns) = setup_env().await;
-        handle
-            .qdisc()
-            .add_iface(test_link.header.index)
+        let message = TcMessageBuilder::with_dev(test_link.header.index)
             .ingress_qdisc()
-            .execute()
-            .await
-            .unwrap();
+            .build();
+        handle.qdisc().add(message).execute().await.unwrap();
         let mut qdiscs_iter = handle
             .qdisc()
             .get()

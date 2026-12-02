@@ -2,7 +2,7 @@
 
 use std::env;
 
-use rtnetlink::new_connection;
+use rtnetlink::{new_connection, TcMessageBuilder};
 
 #[cfg(target_os = "freebsd")]
 fn main() -> () {}
@@ -25,13 +25,8 @@ async fn main() -> Result<(), ()> {
     let (connection, handle, _) = new_connection().unwrap();
     tokio::spawn(connection);
 
-    if let Err(e) = handle
-        .qdisc()
-        .add_iface(index)
-        .ingress_qdisc()
-        .execute()
-        .await
-    {
+    let message = TcMessageBuilder::with_dev(index).ingress_qdisc().build();
+    if let Err(e) = handle.qdisc().add(message).execute().await {
         eprintln!("{e}");
     }
 
