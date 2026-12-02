@@ -11,6 +11,7 @@ use netlink_packet_route::{addrlabel::AddrLabelMessage, RouteNetlinkMessage};
 use crate::{try_rtnl, Error, Handle, IpVersion};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct AddrLabelGetRequest {
     handle: Handle,
     message: AddrLabelMessage,

@@ -7,6 +7,7 @@ use netlink_packet_route::{rule::RuleMessage, RouteNetlinkMessage};
 use crate::{try_nl, Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RuleDelRequest {
     handle: Handle,
     message: RuleMessage,

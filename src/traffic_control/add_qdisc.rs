@@ -9,6 +9,7 @@ use crate::{
 };
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct QDiscNewRequest {
     handle: Handle,
     message: TcMessage,

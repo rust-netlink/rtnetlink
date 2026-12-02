@@ -11,6 +11,7 @@ use crate::{
 const ETH_P_ALL: u16 = 0x0003;
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct TrafficFilterNewRequest {
     handle: Handle,
     message: TcMessage,

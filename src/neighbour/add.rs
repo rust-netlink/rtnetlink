@@ -10,6 +10,7 @@ use crate::{
 };
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct NeighbourAddRequest {
     handle: Handle,
     message: NeighbourMessage,

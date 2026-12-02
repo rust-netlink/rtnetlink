@@ -17,6 +17,7 @@ use crate::{
 /// Use [`RouteAddRequest::replace`] for `ip route replace`, or
 /// [`RouteAddRequest::append`] for `ip route append`.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RouteAddRequest {
     handle: Handle,
     message: RouteMessage,

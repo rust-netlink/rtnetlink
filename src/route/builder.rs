@@ -24,12 +24,14 @@ use netlink_packet_route::{
 };
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RouteMessageBuilder<T = IpAddr> {
     message: RouteMessage,
     _phantom: PhantomData<T>,
 }
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RouteNextHopBuilder {
     address_family: AddressFamily,
     nexthop: RouteNextHop,

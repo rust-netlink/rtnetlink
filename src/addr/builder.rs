@@ -12,6 +12,7 @@ use netlink_packet_route::{
 
 #[derive(Debug, Clone)]
 /// Helper struct for building [AddressMessage].
+#[must_use]
 pub struct AddressMessageBuilder<T> {
     message: AddressMessage,
     _phantom: PhantomData<T>,

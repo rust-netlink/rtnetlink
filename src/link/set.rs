@@ -13,6 +13,7 @@ use crate::{try_nl, Error, Handle};
 /// [`crate::LinkHandle::change()`] for the canonical `ip link set`
 /// equivalent.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct LinkSetRequest {
     handle: Handle,
     message: LinkMessage,

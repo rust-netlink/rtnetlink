@@ -19,6 +19,7 @@ const PREFIX_LENGTH_FILTER_UNSET: u8 = u8::MAX;
 const PREFIX_LENGTH_FILTER_IMPOSSIBLE: u8 = u8::MAX - 1;
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct AddressGetRequest {
     handle: Handle,
     message: AddressMessage,

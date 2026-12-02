@@ -9,6 +9,7 @@ use netlink_packet_route::{
 
 /// Helper struct for building [AddrLabelMessage].
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct AddrLabelMessageBuilder {
     message: AddrLabelMessage,
 }

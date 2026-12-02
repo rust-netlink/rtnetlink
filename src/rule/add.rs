@@ -12,6 +12,7 @@ use crate::{
 /// A request to create a new rule. This is equivalent to the `ip rule add`
 /// command.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RuleAddRequest {
     handle: Handle,
     message: RuleMessage,

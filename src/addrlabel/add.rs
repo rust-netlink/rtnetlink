@@ -9,6 +9,7 @@ use crate::{flags::DEFAULT_NEW_FLAGS, try_nl, Error, Handle};
 /// A request to create a new address label. This is equivalent to the
 /// `ip addrlabel add` command.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct AddrLabelAddRequest {
     handle: Handle,
     message: AddrLabelMessage,

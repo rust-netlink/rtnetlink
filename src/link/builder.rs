@@ -55,6 +55,7 @@ impl LinkUnspec {
 /// Helper struct for building [LinkMessage].
 /// The [LinkMessageBuilder] is designed for advanced user, wrapper
 /// structs/functions are created
+#[must_use]
 pub struct LinkMessageBuilder<T> {
     pub(crate) header: LinkHeader,
     pub(crate) info_kind: Option<InfoKind>,

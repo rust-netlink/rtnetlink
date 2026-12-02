@@ -9,6 +9,7 @@ use netlink_packet_route::{neighbour::NeighbourMessage, RouteNetlinkMessage};
 use crate::{Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct NeighbourDelRequest {
     handle: Handle,
     message: NeighbourMessage,

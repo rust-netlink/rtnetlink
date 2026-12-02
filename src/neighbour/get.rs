@@ -16,6 +16,7 @@ use netlink_packet_route::{
 use crate::{Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct NeighbourGetRequest {
     handle: Handle,
     message: NeighbourMessage,
