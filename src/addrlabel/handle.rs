@@ -14,10 +14,7 @@ impl AddrLabelHandle {
         AddrLabelHandle(handle)
     }
 
-    /// List address labels (equivalent to `ip addrlabel show`).
-    ///
-    /// The request defaults to the IPv6 address family. Use
-    /// [`AddrLabelGetRequest::match_family`] to select another family.
+    /// List IPv6 address labels (equivalent to `ip -6 addrlabel show`).
     pub fn get(&self) -> AddrLabelGetRequest {
         AddrLabelGetRequest::new(self.0.clone())
     }

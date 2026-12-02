@@ -27,12 +27,6 @@ impl AddrLabelGetRequest {
         }
     }
 
-    /// Return only address labels with the given address family.
-    pub fn match_family(mut self, family: AddressFamily) -> Self {
-        self.message.header.family = family;
-        self
-    }
-
     pub fn message_mut(&mut self) -> &mut AddrLabelMessage {
         &mut self.message
     }
