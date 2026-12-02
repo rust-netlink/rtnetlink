@@ -33,8 +33,8 @@ impl TcMessageBuilder {
     }
 
     /// Create a new [TcMessageBuilder] targeting the given interface index.
-    pub fn with_dev(index: u32) -> Self {
-        Self::new().dev(index)
+    pub fn with_dev(ifindex: u32) -> Self {
+        Self::new().dev(ifindex)
     }
 
     /// Set the target of the message.
@@ -44,8 +44,8 @@ impl TcMessageBuilder {
     }
 
     /// Set the target to a network device.
-    pub fn dev(self, index: u32) -> Self {
-        self.target(TcTarget::Dev(index))
+    pub fn dev(self, ifindex: u32) -> Self {
+        self.target(TcTarget::Dev(ifindex))
     }
 
     /// Set the target to a shared filter block.
@@ -164,7 +164,7 @@ impl TcMessageBuilder {
     ///     u32 match u8 0 0 action mirred egress redirect dev dest`.
     ///
     /// The caller must set a compatible parent.
-    pub fn redirect(self, dst_index: u32) -> Result<Self, Error> {
+    pub fn redirect(self, dst_ifindex: u32) -> Result<Self, Error> {
         let mut selector = TcU32Selector::default();
         selector.flags = TcU32SelectorFlags::Terminal;
         selector.nkeys = 1;
@@ -173,7 +173,7 @@ impl TcMessageBuilder {
         mirror.generic = TcActionGeneric::default();
         mirror.generic.action = TcActionType::Stolen;
         mirror.eaction = TcMirrorActionType::EgressRedir;
-        mirror.ifindex = dst_index;
+        mirror.ifindex = dst_ifindex;
         let mut action = TcAction::default();
         action.attributes = vec![
             TcActionAttribute::Kind(TcActionMirror::KIND.to_string()),

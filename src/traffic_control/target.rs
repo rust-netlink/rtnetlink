@@ -29,9 +29,9 @@ impl TcTarget {
     }
 }
 
-pub(crate) fn set_dev(message: &mut TcMessage, index: u32) {
+pub(crate) fn set_dev(message: &mut TcMessage, ifindex: u32) {
     debug_assert!(
-        index <= i32::MAX as u32,
+        ifindex <= i32::MAX as u32,
         "interface index does not fit in the kernel's i32 field"
     );
     // A block target stores its index in `tcm_parent`. Clear it when
@@ -40,7 +40,7 @@ pub(crate) fn set_dev(message: &mut TcMessage, index: u32) {
     if message.header.index == TcHeader::TCM_IFINDEX_MAGIC_BLOCK as i32 {
         message.header.parent = TcHandle::UNSPEC;
     }
-    message.header.index = index as i32;
+    message.header.index = ifindex as i32;
 }
 
 pub(crate) fn set_block(message: &mut TcMessage, block: u32) {

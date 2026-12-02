@@ -17,26 +17,26 @@ fn crate_root_types_are_nameable() {
     ))]
     use rtnetlink::LinkBridgeVlan;
     use rtnetlink::{
-        AddrLabelAddRequest, AddrLabelDelRequest, AddrLabelGetRequest,
-        AddrLabelHandle, AddrLabelMessageBuilder, AddressAddRequest,
-        AddressDelRequest, AddressGetRequest, AddressHandle,
-        AddressMessageBuilder, AfstatsRequest, Error, Handle,
-        InvalidRouteMessage, IpVersion, LinkAddRequest, LinkAmt, LinkBareudp,
-        LinkBatAdv, LinkBond, LinkBondPort, LinkBridge, LinkBridgePort,
-        LinkCan, LinkDelPropRequest, LinkDelRequest, LinkDsa, LinkDummy,
-        LinkGeneve, LinkGetRequest, LinkGre, LinkGre6, LinkGtp, LinkHandle,
-        LinkHsr, LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan, LinkIpVtap,
-        LinkIpoib, LinkMacSec, LinkMacVlan, LinkMacVtap, LinkMessageBuilder,
-        LinkNetdevsim, LinkNetkit, LinkNewPropRequest, LinkNlmon, LinkPfcp,
-        LinkRmNet, LinkSetRequest, LinkSit, LinkTeam, LinkTun, LinkUnspec,
-        LinkVcan, LinkVeth, LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6,
-        LinkVxcan, LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm,
-        MulticastGroup, NeighbourAddRequest, NeighbourDelRequest,
-        NeighbourGetRequest, NeighbourHandle, NeighbourMessageBuilder,
-        NetlinkMessageStream, QosMapping, RouteAddRequest, RouteDelRequest,
-        RouteGetRequest, RouteHandle, RouteMessageBuilder, RouteNextHopBuilder,
-        RuleAddRequest, RuleDelRequest, RuleGetRequest, RuleHandle,
-        RuleMessageBuilder,
+        AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelHandle,
+        AddrLabelMessageBuilder, AddrLabelNewRequest, AddressDelRequest,
+        AddressGetRequest, AddressHandle, AddressMessageBuilder,
+        AddressNewRequest, AfstatsRequest, Error, Handle, InvalidRouteMessage,
+        LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,
+        LinkBridgePort, LinkCan, LinkDelPropRequest, LinkDelRequest, LinkDsa,
+        LinkDummy, LinkGeneve, LinkGetRequest, LinkGre, LinkGre6, LinkGtp,
+        LinkHandle, LinkHsr, LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan,
+        LinkIpVtap, LinkIpoib, LinkMacSec, LinkMacVlan, LinkMacVtap,
+        LinkMessageBuilder, LinkNetdevsim, LinkNetkit, LinkNewPropRequest,
+        LinkNewRequest, LinkNlmon, LinkPfcp, LinkRmNet, LinkSetRequest,
+        LinkSit, LinkTeam, LinkTun, LinkUnspec, LinkVcan, LinkVeth,
+        LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6, LinkVxcan,
+        LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm, MulticastGroup,
+        NeighbourDelRequest, NeighbourGetRequest, NeighbourHandle,
+        NeighbourMessageBuilder, NeighbourNewRequest, NetlinkMessageStream,
+        QosMapping, RouteDelRequest, RouteGetRequest, RouteHandle,
+        RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
+        RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,
+        RuleNewRequest,
     };
     #[cfg(not(target_os = "freebsd"))]
     use rtnetlink::{
@@ -54,13 +54,6 @@ fn netlink_message_stream_is_send_and_unpin() {
     fn assert_send_unpin<T: Send + Unpin>() {}
 
     assert_send_unpin::<rtnetlink::NetlinkMessageStream>();
-}
-
-#[test]
-fn ip_version_is_copy_hash_and_ordered() {
-    fn assert_traits<T: Copy + std::hash::Hash + Ord>() {}
-
-    assert_traits::<rtnetlink::IpVersion>();
 }
 
 #[test]
@@ -307,7 +300,6 @@ fn public_requests_and_builders_are_must_use() {
 
 #[test]
 fn public_enums_are_non_exhaustive() {
-    const INTENTIONALLY_CLOSED: &[&str] = &["IpVersion"];
     let mut missing = Vec::new();
 
     for (path, source) in rust_sources() {
@@ -321,9 +313,7 @@ fn public_enums_are_non_exhaustive() {
                 .split(|c: char| !c.is_alphanumeric() && c != '_')
                 .next()
                 .unwrap_or("");
-            if INTENTIONALLY_CLOSED.contains(&name)
-                || has_non_exhaustive_attribute(&lines, index)
-            {
+            if has_non_exhaustive_attribute(&lines, index) {
                 continue;
             }
             missing.push(format!("{}:{} `{name}`", path.display(), index + 1));

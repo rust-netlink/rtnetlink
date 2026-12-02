@@ -6,9 +6,11 @@ use futures_util::{
     FutureExt,
 };
 use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
-use netlink_packet_route::{addrlabel::AddrLabelMessage, RouteNetlinkMessage};
+use netlink_packet_route::{
+    addrlabel::AddrLabelMessage, AddressFamily, RouteNetlinkMessage,
+};
 
-use crate::{try_rtnl, Error, Handle, IpVersion};
+use crate::{try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
 #[must_use]
@@ -18,10 +20,17 @@ pub struct AddrLabelGetRequest {
 }
 
 impl AddrLabelGetRequest {
-    pub(crate) fn new(handle: Handle, ip_version: IpVersion) -> Self {
-        let mut message = AddrLabelMessage::default();
-        message.header.family = ip_version.family();
-        AddrLabelGetRequest { handle, message }
+    pub(crate) fn new(handle: Handle) -> Self {
+        AddrLabelGetRequest {
+            handle,
+            message: new_query_message(),
+        }
+    }
+
+    /// Return only address labels with the given address family.
+    pub fn match_family(mut self, family: AddressFamily) -> Self {
+        self.message.header.family = family;
+        self
     }
 
     pub fn message_mut(&mut self) -> &mut AddrLabelMessage {
@@ -49,5 +58,21 @@ impl AddrLabelGetRequest {
                 future::err::<AddrLabelMessage, Error>(e).into_stream(),
             ),
         }
+    }
+}
+
+fn new_query_message() -> AddrLabelMessage {
+    let mut message = AddrLabelMessage::default();
+    message.header.family = AddressFamily::Inet6;
+    message
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn query_defaults_to_ipv6() {
+        assert_eq!(new_query_message().header.family, AddressFamily::Inet6);
     }
 }

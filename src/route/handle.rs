@@ -2,7 +2,7 @@
 
 use netlink_packet_route::route::RouteMessage;
 
-use crate::{Handle, RouteAddRequest, RouteDelRequest, RouteGetRequest};
+use crate::{Handle, RouteDelRequest, RouteGetRequest, RouteNewRequest};
 
 #[derive(Debug, Clone)]
 pub struct RouteHandle(Handle);
@@ -25,10 +25,10 @@ impl RouteHandle {
     /// Add a routing table entry (equivalent to `ip route add`).
     ///
     /// The `RouteMessage` could be built by [crate::RouteMessageBuilder].
-    /// Use [`RouteAddRequest::replace`] for `ip route replace`, or
-    /// [`RouteAddRequest::append`] for `ip route append`.
-    pub fn add(&self, route: RouteMessage) -> RouteAddRequest {
-        RouteAddRequest::new(self.0.clone(), route)
+    /// Use [`RouteNewRequest::replace`] for `ip route replace`, or
+    /// [`RouteNewRequest::append`] for `ip route append`.
+    pub fn add(&self, route: RouteMessage) -> RouteNewRequest {
+        RouteNewRequest::new(self.0.clone(), route)
     }
 
     /// Delete the given routing table entry (equivalent to `ip route del`)

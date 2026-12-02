@@ -79,6 +79,6 @@ impl LinkMessageBuilder<LinkRmNet> {
     /// `ip link add name NAME link DEVICE type rmnet mux_id MUXID`.
     /// It specifies the parent device name of the rmnet interface.
     pub fn parent_dev_name(self, parent: impl Into<String>) -> Self {
-        self.append_extra_attribute(LinkAttribute::ParentDevName(parent.into()))
+        self.append_attribute(LinkAttribute::ParentDevName(parent.into()))
     }
 }

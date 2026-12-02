@@ -58,7 +58,7 @@ async fn add_neighbour(
         .execute();
     if let Some(link) = links.try_next().await? {
         let message = NeighbourMessageBuilder::new()
-            .index(link.header.index)
+            .ifindex(link.header.index)
             .destination(ip)
             .link_layer_address(&link_layer_address)
             .build();

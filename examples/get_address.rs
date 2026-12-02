@@ -28,7 +28,7 @@ async fn dump_addresses(
         let mut addresses = handle
             .address()
             .get()
-            .set_link_index_filter(link.header.index)
+            .match_ifindex(link.header.index)
             .execute();
         while let Some(msg) = addresses.try_next().await? {
             println!("{msg:?}");

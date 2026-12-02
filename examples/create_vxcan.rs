@@ -34,7 +34,7 @@ async fn set_link_up(handle: &Handle, name: &str) -> Result<(), Error> {
     if let Some(link) = links.try_next().await? {
         handle
             .link()
-            .set(LinkUnspec::new_with_index(link.header.index).up().build())
+            .set(LinkUnspec::new_with_ifindex(link.header.index).up().build())
             .execute()
             .await?
     } else {

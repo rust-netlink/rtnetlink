@@ -37,8 +37,8 @@ impl NeighbourMessageBuilder {
     }
 
     /// Sets the interface index.
-    pub fn index(mut self, index: u32) -> Self {
-        self.message.header.ifindex = index;
+    pub fn ifindex(mut self, ifindex: u32) -> Self {
+        self.message.header.ifindex = ifindex;
         self
     }
 

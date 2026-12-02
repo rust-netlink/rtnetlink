@@ -70,6 +70,6 @@ impl LinkMessageBuilder<LinkWwan> {
     /// `ip link add name NAME parentdev PARENTDEV type wwan linkid LINKID`.
     /// It specifies the parent device name of the wwan interface.
     pub fn parent_dev_name(self, parent: impl Into<String>) -> Self {
-        self.append_extra_attribute(LinkAttribute::ParentDevName(parent.into()))
+        self.append_attribute(LinkAttribute::ParentDevName(parent.into()))
     }
 }

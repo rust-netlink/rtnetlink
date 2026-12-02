@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use futures_util::stream::TryStreamExt;
-use rtnetlink::{new_connection, Error, Handle, IpVersion};
+use netlink_packet_route::AddressFamily;
+use rtnetlink::{new_connection, Error, Handle};
 
 #[tokio::main]
 async fn main() -> Result<(), ()> {
@@ -9,13 +10,13 @@ async fn main() -> Result<(), ()> {
     tokio::spawn(connection);
 
     println!("dumping rules for IPv4");
-    if let Err(e) = dump_addresses(handle.clone(), IpVersion::V4).await {
+    if let Err(e) = dump_rules(handle.clone(), AddressFamily::Inet).await {
         eprintln!("{e}");
     }
     println!();
 
     println!("dumping rules for IPv6");
-    if let Err(e) = dump_addresses(handle.clone(), IpVersion::V6).await {
+    if let Err(e) = dump_rules(handle.clone(), AddressFamily::Inet6).await {
         eprintln!("{e}");
     }
     println!();
@@ -23,11 +24,11 @@ async fn main() -> Result<(), ()> {
     Ok(())
 }
 
-async fn dump_addresses(
+async fn dump_rules(
     handle: Handle,
-    ip_version: IpVersion,
+    family: AddressFamily,
 ) -> Result<(), Error> {
-    let mut rules = handle.rule().get(ip_version).execute();
+    let mut rules = handle.rule().get().match_family(family).execute();
     while let Some(rule) = rules.try_next().await? {
         println!("{rule:?}");
     }

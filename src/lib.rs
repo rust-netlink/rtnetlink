@@ -58,12 +58,12 @@ pub use crate::traffic_control::{
 };
 pub use crate::{
     addr::{
-        AddressAddRequest, AddressDelRequest, AddressGetRequest, AddressHandle,
-        AddressMessageBuilder,
+        AddressDelRequest, AddressGetRequest, AddressHandle,
+        AddressMessageBuilder, AddressNewRequest,
     },
     addrlabel::{
-        AddrLabelAddRequest, AddrLabelDelRequest, AddrLabelGetRequest,
-        AddrLabelHandle, AddrLabelMessageBuilder,
+        AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelHandle,
+        AddrLabelMessageBuilder, AddrLabelNewRequest,
     },
     connection::{
         from_socket, new_connection_with_socket,
@@ -72,28 +72,28 @@ pub use crate::{
     errors::Error,
     handle::Handle,
     link::{
-        AfstatsRequest, LinkAddRequest, LinkAmt, LinkBareudp, LinkBatAdv,
-        LinkBond, LinkBondPort, LinkBridge, LinkBridgePort, LinkCan,
-        LinkDelPropRequest, LinkDelRequest, LinkDsa, LinkDummy, LinkGeneve,
-        LinkGetRequest, LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr,
-        LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib,
-        LinkMacSec, LinkMacVlan, LinkMacVtap, LinkMessageBuilder,
-        LinkNetdevsim, LinkNetkit, LinkNewPropRequest, LinkNlmon, LinkPfcp,
-        LinkRmNet, LinkSetRequest, LinkSit, LinkTeam, LinkTun, LinkUnspec,
-        LinkVcan, LinkVeth, LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6,
+        AfstatsRequest, LinkAmt, LinkBareudp, LinkBatAdv, LinkBond,
+        LinkBondPort, LinkBridge, LinkBridgePort, LinkCan, LinkDelPropRequest,
+        LinkDelRequest, LinkDsa, LinkDummy, LinkGeneve, LinkGetRequest,
+        LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr, LinkIfb, LinkIp6Tnl,
+        LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib, LinkMacSec, LinkMacVlan,
+        LinkMacVtap, LinkMessageBuilder, LinkNetdevsim, LinkNetkit,
+        LinkNewPropRequest, LinkNewRequest, LinkNlmon, LinkPfcp, LinkRmNet,
+        LinkSetRequest, LinkSit, LinkTeam, LinkTun, LinkUnspec, LinkVcan,
+        LinkVeth, LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6,
         LinkVxcan, LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm, QosMapping,
     },
     multicast::MulticastGroup,
     neighbour::{
-        NeighbourAddRequest, NeighbourDelRequest, NeighbourGetRequest,
-        NeighbourHandle, NeighbourMessageBuilder,
+        NeighbourDelRequest, NeighbourGetRequest, NeighbourHandle,
+        NeighbourMessageBuilder, NeighbourNewRequest,
     },
     route::{
-        InvalidRouteMessage, IpVersion, RouteAddRequest, RouteDelRequest,
-        RouteGetRequest, RouteHandle, RouteMessageBuilder, RouteNextHopBuilder,
+        InvalidRouteMessage, RouteDelRequest, RouteGetRequest, RouteHandle,
+        RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
     },
     rule::{
-        RuleAddRequest, RuleDelRequest, RuleGetRequest, RuleHandle,
-        RuleMessageBuilder,
+        RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,
+        RuleNewRequest,
     },
 };

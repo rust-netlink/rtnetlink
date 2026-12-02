@@ -44,7 +44,7 @@ async fn do_it(rt: &tokio::runtime::Runtime) -> Result<(), ()> {
 }
 
 async fn get_link_by_index(handle: Handle, index: u32) -> Result<(), Error> {
-    let mut links = handle.link().get().match_index(index).execute();
+    let mut links = handle.link().get().match_ifindex(index).execute();
     let msg = if let Some(msg) = links.try_next().await? {
         msg
     } else {

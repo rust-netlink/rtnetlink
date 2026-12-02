@@ -162,8 +162,8 @@ async fn cleanup(
     bridge_index: u32,
     port_index: u32,
 ) -> Result<(), rtnetlink::Error> {
-    handle.link().del_iface(bridge_index).execute().await?;
-    handle.link().del_iface(port_index).execute().await?;
+    handle.link().del_ifindex(bridge_index).execute().await?;
+    handle.link().del_ifindex(port_index).execute().await?;
 
     Ok(())
 }

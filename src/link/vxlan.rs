@@ -72,8 +72,8 @@ impl LinkMessageBuilder<LinkVxlan> {
     /// But instead of specifing a link name (`LINK`), we specify a link index.
     /// Please be aware the `LinkMessageBuilder::link()` will not works for
     /// VxLAN.
-    pub fn dev(self, index: u32) -> Self {
-        self.append_info_data(InfoVxlan::Link(index))
+    pub fn dev(self, ifindex: u32) -> Self {
+        self.append_info_data(InfoVxlan::Link(ifindex))
     }
 
     /// Adds the `dstport` attribute to the VXLAN

@@ -29,8 +29,8 @@ impl<T> AddressMessageBuilder<T> {
     }
 
     /// Sets the interface index.
-    pub fn index(mut self, index: u32) -> Self {
-        self.message.header.index = index;
+    pub fn ifindex(mut self, ifindex: u32) -> Self {
+        self.message.header.index = ifindex;
         self
     }
 

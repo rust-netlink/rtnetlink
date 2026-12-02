@@ -7,9 +7,9 @@ mod get;
 mod handle;
 
 pub use self::{
-    add::RouteAddRequest,
+    add::RouteNewRequest,
     builder::{InvalidRouteMessage, RouteMessageBuilder, RouteNextHopBuilder},
     del::RouteDelRequest,
-    get::{IpVersion, RouteGetRequest},
+    get::RouteGetRequest,
     handle::RouteHandle,
 };

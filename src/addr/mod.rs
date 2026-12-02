@@ -7,6 +7,6 @@ mod get;
 mod handle;
 
 pub use self::{
-    add::AddressAddRequest, builder::AddressMessageBuilder,
+    add::AddressNewRequest, builder::AddressMessageBuilder,
     del::AddressDelRequest, get::AddressGetRequest, handle::AddressHandle,
 };

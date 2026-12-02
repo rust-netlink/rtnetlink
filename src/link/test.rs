@@ -27,7 +27,7 @@ fn create_get_delete_wg() {
         &msg,
         &LinkAttribute::LinkInfo(vec![LinkInfo::Kind(InfoKind::Wireguard)])
     ));
-    rt.block_on(_del_iface(&mut handle, msg.header.index))
+    rt.block_on(_del_ifindex(&mut handle, msg.header.index))
         .unwrap();
 }
 
@@ -79,7 +79,7 @@ fn create_get_delete_macvlan() {
         &LinkAttribute::Address(mac_address.to_vec())
     ));
 
-    rt.block_on(_del_iface(&mut handle, msg.unwrap().header.index))
+    rt.block_on(_del_ifindex(&mut handle, msg.unwrap().header.index))
         .unwrap();
 }
 
@@ -106,7 +106,7 @@ fn create_delete_vrf() {
         ])
     ));
 
-    rt.block_on(_del_iface(&mut handle, msg.unwrap().header.index))
+    rt.block_on(_del_ifindex(&mut handle, msg.unwrap().header.index))
         .unwrap();
 }
 
@@ -134,8 +134,11 @@ async fn _get_iface(
     msg.ok_or(Error::RequestFailed)
 }
 
-async fn _del_iface(handle: &mut LinkHandle, index: u32) -> Result<(), Error> {
-    handle.del_iface(index).execute().await
+async fn _del_ifindex(
+    handle: &mut LinkHandle,
+    index: u32,
+) -> Result<(), Error> {
+    handle.del_ifindex(index).execute().await
 }
 
 async fn _create_macvlan(
@@ -203,7 +206,7 @@ fn create_get_delete_netkit() {
     });
     assert!(has_netkit_kind);
 
-    rt.block_on(_del_iface(&mut handle, msg.header.index))
+    rt.block_on(_del_ifindex(&mut handle, msg.header.index))
         .unwrap();
 }
 

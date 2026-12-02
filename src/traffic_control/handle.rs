@@ -29,7 +29,7 @@ impl QDiscHandle {
     /// Create a new qdisc, don't replace if the object already exists.
     /// (equivalent to `tc qdisc add dev STRING`)
     ///
-    /// The target is taken from `message`. Use [`QDiscHandle::add_iface()`]
+    /// The target is taken from `message`. Use [`QDiscHandle::add_ifindex()`]
     /// to build a message for one interface.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
@@ -40,8 +40,8 @@ impl QDiscHandle {
     /// Create a new qdisc on the given interface index, don't replace if the
     /// object already exists.
     /// (equivalent to `tc qdisc add dev STRING`)
-    pub fn add_iface(&self, index: u32) -> QDiscNewRequest {
-        self.add(TcMessageBuilder::with_dev(index).build())
+    pub fn add_ifindex(&self, ifindex: u32) -> QDiscNewRequest {
+        self.add(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Change the qdisc, the handle cannot be changed and neither can the
@@ -57,8 +57,8 @@ impl QDiscHandle {
 
     /// Change the qdisc on the given interface index.
     /// (equivalent to `tc qdisc change dev STRING`)
-    pub fn change_iface(&self, index: u32) -> QDiscNewRequest {
-        self.change(TcMessageBuilder::with_dev(index).build())
+    pub fn change_ifindex(&self, ifindex: u32) -> QDiscNewRequest {
+        self.change(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Replace existing matching qdisc, create qdisc if it doesn't already
@@ -78,8 +78,8 @@ impl QDiscHandle {
     /// Replace existing matching qdisc on the given interface index, create
     /// qdisc if it doesn't already exist.
     /// (equivalent to `tc qdisc replace dev STRING`)
-    pub fn replace_iface(&self, index: u32) -> QDiscNewRequest {
-        self.replace(TcMessageBuilder::with_dev(index).build())
+    pub fn replace_ifindex(&self, ifindex: u32) -> QDiscNewRequest {
+        self.replace(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Performs a replace where the node must exist already.
@@ -94,8 +94,8 @@ impl QDiscHandle {
 
     /// Performs a replace where the node must exist already, on the given
     /// interface index. (equivalent to `tc qdisc link dev STRING`)
-    pub fn link_iface(&self, index: u32) -> QDiscNewRequest {
-        self.link(TcMessageBuilder::with_dev(index).build())
+    pub fn link_ifindex(&self, ifindex: u32) -> QDiscNewRequest {
+        self.link(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Delete the qdisc (equivalent to `tc qdisc del dev STRING`).
@@ -109,8 +109,8 @@ impl QDiscHandle {
 
     /// Delete the qdisc on the given interface index.
     /// (equivalent to `tc qdisc del dev STRING`)
-    pub fn del_iface(&self, index: u32) -> QDiscDelRequest {
-        self.del(TcMessageBuilder::with_dev(index).build())
+    pub fn del_ifindex(&self, ifindex: u32) -> QDiscDelRequest {
+        self.del(TcMessageBuilder::with_dev(ifindex).build())
     }
 }
 
@@ -155,7 +155,7 @@ impl TrafficFilterHandle {
     /// (equivalent to `tc filter add dev STRING`)
     ///
     /// The target is taken from `message`. Use
-    /// [`TrafficFilterHandle::add_iface()`] or
+    /// [`TrafficFilterHandle::add_ifindex()`] or
     /// [`TrafficFilterHandle::add_block()`] to build a message for one
     /// target.
     ///
@@ -170,8 +170,8 @@ impl TrafficFilterHandle {
 
     /// Add a filter to the given interface index, don't replace if the
     /// object already exists. (equivalent to `tc filter add dev STRING`)
-    pub fn add_iface(&self, index: u32) -> TrafficFilterNewRequest {
-        self.add(TcMessageBuilder::with_dev(index).build())
+    pub fn add_ifindex(&self, ifindex: u32) -> TrafficFilterNewRequest {
+        self.add(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Add a filter to the given block index, don't replace if the object
@@ -191,8 +191,8 @@ impl TrafficFilterHandle {
 
     /// Delete a filter on the given interface index.
     /// (equivalent to `tc filter del dev STRING`)
-    pub fn del_iface(&self, index: u32) -> TrafficFilterDelRequest {
-        self.del(TcMessageBuilder::with_dev(index).build())
+    pub fn del_ifindex(&self, ifindex: u32) -> TrafficFilterDelRequest {
+        self.del(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Delete a filter on the given block index.
@@ -214,8 +214,8 @@ impl TrafficFilterHandle {
 
     /// Change the filter on the given interface index.
     /// (equivalent to `tc filter change dev STRING`)
-    pub fn change_iface(&self, index: u32) -> TrafficFilterNewRequest {
-        self.change(TcMessageBuilder::with_dev(index).build())
+    pub fn change_ifindex(&self, ifindex: u32) -> TrafficFilterNewRequest {
+        self.change(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Change the filter on the given block index.
@@ -239,8 +239,8 @@ impl TrafficFilterHandle {
     /// Replace existing matching filter on the given interface index, create
     /// filter if it doesn't already exist.
     /// (equivalent to `tc filter replace dev STRING`)
-    pub fn replace_iface(&self, index: u32) -> TrafficFilterNewRequest {
-        self.replace(TcMessageBuilder::with_dev(index).build())
+    pub fn replace_ifindex(&self, ifindex: u32) -> TrafficFilterNewRequest {
+        self.replace(TcMessageBuilder::with_dev(ifindex).build())
     }
 
     /// Replace existing matching filter on the given block index, create
