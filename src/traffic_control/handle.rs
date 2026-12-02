@@ -5,8 +5,8 @@ use netlink_packet_route::tc::TcMessage;
 
 use super::{
     QDiscDelRequest, QDiscGetRequest, QDiscNewRequest, TcMessageBuilder,
-    TrafficChainGetRequest, TrafficClassGetRequest, TrafficFilterDelRequest,
-    TrafficFilterGetRequest, TrafficFilterNewRequest,
+    TcTarget, TrafficChainGetRequest, TrafficClassGetRequest,
+    TrafficFilterDelRequest, TrafficFilterGetRequest, TrafficFilterNewRequest,
 };
 use crate::Handle;
 
@@ -18,13 +18,19 @@ impl QDiscHandle {
         QDiscHandle(handle)
     }
 
-    /// Retrieve the list of qdisc (equivalent to `tc qdisc show`)
+    /// Retrieve the list of qdisc (equivalent to `tc qdisc show`).
+    ///
+    /// Without a target the request dumps all interfaces. Use
+    /// [`QDiscGetRequest::dev()`] to restrict the dump to one interface.
     pub fn get(&self) -> QDiscGetRequest {
         QDiscGetRequest::new(self.0.clone())
     }
 
     /// Create a new qdisc, don't replace if the object already exists.
-    /// ( equivalent to `tc qdisc add dev STRING`)
+    /// (equivalent to `tc qdisc add dev STRING`)
+    ///
+    /// The target is taken from `message`. Use [`QDiscHandle::add_iface()`]
+    /// to build a message for one interface.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn add(&self, message: TcMessage) -> QDiscNewRequest {
@@ -33,14 +39,16 @@ impl QDiscHandle {
 
     /// Create a new qdisc on the given interface index, don't replace if the
     /// object already exists.
-    /// ( equivalent to `tc qdisc add dev STRING`)
-    pub fn add_iface(&self, index: i32) -> QDiscNewRequest {
-        self.add(TcMessageBuilder::with_index(index).build())
+    /// (equivalent to `tc qdisc add dev STRING`)
+    pub fn add_iface(&self, index: u32) -> QDiscNewRequest {
+        self.add(TcMessageBuilder::with_dev(index).build())
     }
 
     /// Change the qdisc, the handle cannot be changed and neither can the
     /// parent. In other words, change cannot move a node.
-    /// ( equivalent to `tc qdisc change dev STRING`)
+    /// (equivalent to `tc qdisc change dev STRING`)
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn change(&self, message: TcMessage) -> QDiscNewRequest {
@@ -48,13 +56,15 @@ impl QDiscHandle {
     }
 
     /// Change the qdisc on the given interface index.
-    /// ( equivalent to `tc qdisc change dev STRING`)
-    pub fn change_iface(&self, index: i32) -> QDiscNewRequest {
-        self.change(TcMessageBuilder::with_index(index).build())
+    /// (equivalent to `tc qdisc change dev STRING`)
+    pub fn change_iface(&self, index: u32) -> QDiscNewRequest {
+        self.change(TcMessageBuilder::with_dev(index).build())
     }
 
     /// Replace existing matching qdisc, create qdisc if it doesn't already
-    /// exist. ( equivalent to `tc qdisc replace dev STRING`)
+    /// exist. (equivalent to `tc qdisc replace dev STRING`)
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn replace(&self, message: TcMessage) -> QDiscNewRequest {
@@ -67,13 +77,15 @@ impl QDiscHandle {
 
     /// Replace existing matching qdisc on the given interface index, create
     /// qdisc if it doesn't already exist.
-    /// ( equivalent to `tc qdisc replace dev STRING`)
-    pub fn replace_iface(&self, index: i32) -> QDiscNewRequest {
-        self.replace(TcMessageBuilder::with_index(index).build())
+    /// (equivalent to `tc qdisc replace dev STRING`)
+    pub fn replace_iface(&self, index: u32) -> QDiscNewRequest {
+        self.replace(TcMessageBuilder::with_dev(index).build())
     }
 
     /// Performs a replace where the node must exist already.
-    /// ( equivalent to `tc qdisc link dev STRING`)
+    /// (equivalent to `tc qdisc link dev STRING`)
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn link(&self, message: TcMessage) -> QDiscNewRequest {
@@ -81,12 +93,14 @@ impl QDiscHandle {
     }
 
     /// Performs a replace where the node must exist already, on the given
-    /// interface index. ( equivalent to `tc qdisc link dev STRING`)
-    pub fn link_iface(&self, index: i32) -> QDiscNewRequest {
-        self.link(TcMessageBuilder::with_index(index).build())
+    /// interface index. (equivalent to `tc qdisc link dev STRING`)
+    pub fn link_iface(&self, index: u32) -> QDiscNewRequest {
+        self.link(TcMessageBuilder::with_dev(index).build())
     }
 
-    /// Delete the qdisc ( equivalent to `tc qdisc del dev STRING`)
+    /// Delete the qdisc (equivalent to `tc qdisc del dev STRING`).
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn del(&self, message: TcMessage) -> QDiscDelRequest {
@@ -94,124 +108,166 @@ impl QDiscHandle {
     }
 
     /// Delete the qdisc on the given interface index.
-    /// ( equivalent to `tc qdisc del dev STRING`)
-    pub fn del_iface(&self, index: i32) -> QDiscDelRequest {
-        self.del(TcMessageBuilder::with_index(index).build())
+    /// (equivalent to `tc qdisc del dev STRING`)
+    pub fn del_iface(&self, index: u32) -> QDiscDelRequest {
+        self.del(TcMessageBuilder::with_dev(index).build())
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct TrafficClassHandle {
-    handle: Handle,
-    ifindex: i32,
-}
+pub struct TrafficClassHandle(Handle);
 
 impl TrafficClassHandle {
-    pub fn new(handle: Handle, ifindex: i32) -> Self {
-        TrafficClassHandle { handle, ifindex }
+    pub fn new(handle: Handle) -> Self {
+        TrafficClassHandle(handle)
     }
 
     /// Retrieve the list of traffic class (equivalent to
-    /// `tc class show dev <interface_name>`)
+    /// `tc class show dev <interface_name>`).
+    ///
+    /// Without a target the request dumps all interfaces. Use
+    /// [`TrafficClassGetRequest::dev()`] to restrict the dump to one
+    /// interface.
     pub fn get(&self) -> TrafficClassGetRequest {
-        TrafficClassGetRequest::new(self.handle.clone(), self.ifindex)
+        TrafficClassGetRequest::new(self.0.clone())
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct TrafficFilterHandle {
-    handle: Handle,
-    ifindex: i32,
-}
+pub struct TrafficFilterHandle(Handle);
 
 impl TrafficFilterHandle {
-    pub fn new(handle: Handle, ifindex: i32) -> Self {
-        TrafficFilterHandle { handle, ifindex }
+    pub fn new(handle: Handle) -> Self {
+        TrafficFilterHandle(handle)
     }
 
     /// Retrieve the list of filter (equivalent to
-    /// `tc filter show dev <iface_name>`)
+    /// `tc filter show dev <iface_name>`).
+    ///
+    /// Without a target the request dumps all interfaces. Use
+    /// [`TrafficFilterGetRequest::dev()`] or
+    /// [`TrafficFilterGetRequest::block()`] to select a target.
     pub fn get(&self) -> TrafficFilterGetRequest {
-        TrafficFilterGetRequest::new(self.handle.clone(), self.ifindex)
+        TrafficFilterGetRequest::new(self.0.clone())
     }
 
     /// Add a filter to a node, don't replace if the object already exists.
-    /// ( equivalent to `tc filter add dev STRING`)
+    /// (equivalent to `tc filter add dev STRING`)
+    ///
+    /// The target is taken from `message`. Use
+    /// [`TrafficFilterHandle::add_iface()`] or
+    /// [`TrafficFilterHandle::add_block()`] to build a message for one
+    /// target.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn add(&self, message: TcMessage) -> TrafficFilterNewRequest {
         TrafficFilterNewRequest::new(
-            self.handle.clone(),
+            self.0.clone(),
             message,
             NLM_F_EXCL | NLM_F_CREATE,
         )
     }
 
-    /// Add a filter to the interface of this handle, don't replace if the
-    /// object already exists. ( equivalent to `tc filter add dev STRING`)
-    pub fn add_iface(&self) -> TrafficFilterNewRequest {
-        self.add(TcMessageBuilder::with_index(self.ifindex).build())
+    /// Add a filter to the given interface index, don't replace if the
+    /// object already exists. (equivalent to `tc filter add dev STRING`)
+    pub fn add_iface(&self, index: u32) -> TrafficFilterNewRequest {
+        self.add(TcMessageBuilder::with_dev(index).build())
     }
 
-    /// Delete a filter from a node, don't replace if the object already exists.
-    /// ( equivalent to `tc filter del dev STRING`)
+    /// Add a filter to the given block index, don't replace if the object
+    /// already exists. (equivalent to `tc filter add block BLOCK_INDEX`)
+    pub fn add_block(&self, block: u32) -> TrafficFilterNewRequest {
+        self.add(TcMessageBuilder::with_target(TcTarget::Block(block)).build())
+    }
+
+    /// Delete a filter (equivalent to `tc filter del dev STRING`).
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn del(&self, message: TcMessage) -> TrafficFilterDelRequest {
-        TrafficFilterDelRequest::new(self.handle.clone(), message)
+        TrafficFilterDelRequest::new(self.0.clone(), message)
     }
 
-    /// Delete a filter from the interface of this handle.
-    /// ( equivalent to `tc filter del dev STRING`)
-    pub fn del_iface(&self) -> TrafficFilterDelRequest {
-        self.del(TcMessageBuilder::with_index(self.ifindex).build())
+    /// Delete a filter on the given interface index.
+    /// (equivalent to `tc filter del dev STRING`)
+    pub fn del_iface(&self, index: u32) -> TrafficFilterDelRequest {
+        self.del(TcMessageBuilder::with_dev(index).build())
+    }
+
+    /// Delete a filter on the given block index.
+    /// (equivalent to `tc filter del block BLOCK_INDEX`)
+    pub fn del_block(&self, block: u32) -> TrafficFilterDelRequest {
+        self.del(TcMessageBuilder::with_target(TcTarget::Block(block)).build())
     }
 
     /// Change the filter, the handle cannot be changed and neither can the
     /// parent. In other words, change cannot move a node.
-    /// ( equivalent to `tc filter change dev STRING`)
+    /// (equivalent to `tc filter change dev STRING`)
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn change(&self, message: TcMessage) -> TrafficFilterNewRequest {
-        TrafficFilterNewRequest::new(self.handle.clone(), message, 0)
+        TrafficFilterNewRequest::new(self.0.clone(), message, 0)
     }
 
-    /// Change the filter on the interface of this handle.
-    /// ( equivalent to `tc filter change dev STRING`)
-    pub fn change_iface(&self) -> TrafficFilterNewRequest {
-        self.change(TcMessageBuilder::with_index(self.ifindex).build())
+    /// Change the filter on the given interface index.
+    /// (equivalent to `tc filter change dev STRING`)
+    pub fn change_iface(&self, index: u32) -> TrafficFilterNewRequest {
+        self.change(TcMessageBuilder::with_dev(index).build())
+    }
+
+    /// Change the filter on the given block index.
+    /// (equivalent to `tc filter change block BLOCK_INDEX`)
+    pub fn change_block(&self, block: u32) -> TrafficFilterNewRequest {
+        self.change(
+            TcMessageBuilder::with_target(TcTarget::Block(block)).build(),
+        )
     }
 
     /// Replace existing matching filter, create filter if it doesn't already
-    /// exist. ( equivalent to `tc filter replace dev STRING`)
+    /// exist. (equivalent to `tc filter replace dev STRING`)
+    ///
+    /// The target is taken from `message`.
     ///
     /// The [TcMessage] can be built with [TcMessageBuilder].
     pub fn replace(&self, message: TcMessage) -> TrafficFilterNewRequest {
-        TrafficFilterNewRequest::new(self.handle.clone(), message, NLM_F_CREATE)
+        TrafficFilterNewRequest::new(self.0.clone(), message, NLM_F_CREATE)
     }
 
-    /// Replace existing matching filter on the interface of this handle, create
+    /// Replace existing matching filter on the given interface index, create
     /// filter if it doesn't already exist.
-    /// ( equivalent to `tc filter replace dev STRING`)
-    pub fn replace_iface(&self) -> TrafficFilterNewRequest {
-        self.replace(TcMessageBuilder::with_index(self.ifindex).build())
+    /// (equivalent to `tc filter replace dev STRING`)
+    pub fn replace_iface(&self, index: u32) -> TrafficFilterNewRequest {
+        self.replace(TcMessageBuilder::with_dev(index).build())
+    }
+
+    /// Replace existing matching filter on the given block index, create
+    /// filter if it doesn't already exist.
+    /// (equivalent to `tc filter replace block BLOCK_INDEX`)
+    pub fn replace_block(&self, block: u32) -> TrafficFilterNewRequest {
+        self.replace(
+            TcMessageBuilder::with_target(TcTarget::Block(block)).build(),
+        )
     }
 }
 
 #[derive(Debug, Clone)]
-pub struct TrafficChainHandle {
-    handle: Handle,
-    ifindex: i32,
-}
+pub struct TrafficChainHandle(Handle);
 
 impl TrafficChainHandle {
-    pub fn new(handle: Handle, ifindex: i32) -> Self {
-        TrafficChainHandle { handle, ifindex }
+    pub fn new(handle: Handle) -> Self {
+        TrafficChainHandle(handle)
     }
 
     /// Retrieve the list of chain (equivalent to
-    /// `tc chain show dev <iface_name>`)
+    /// `tc chain show dev <iface_name>`).
+    ///
+    /// Without a target the request dumps all interfaces. Use
+    /// [`TrafficChainGetRequest::dev()`] or
+    /// [`TrafficChainGetRequest::block()`] to select a target.
     pub fn get(&self) -> TrafficChainGetRequest {
-        TrafficChainGetRequest::new(self.handle.clone(), self.ifindex)
+        TrafficChainGetRequest::new(self.0.clone())
     }
 }

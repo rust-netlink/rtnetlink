@@ -47,7 +47,8 @@ fn test_get_qdiscs() {
 async fn _get_tclasses(ifindex: i32) -> Vec<TcMessage> {
     let (connection, handle, _) = new_connection().unwrap();
     tokio::spawn(connection);
-    let mut tclasses_iter = handle.traffic_class(ifindex).get().execute();
+    let mut tclasses_iter =
+        handle.traffic_class().get().dev(ifindex as u32).execute();
     let mut tclasses = Vec::new();
     while let Some(nl_msg) = tclasses_iter.try_next().await.unwrap() {
         tclasses.push(nl_msg.clone());
@@ -215,7 +216,8 @@ fn _remove_test_filter_from_dummy() {
 async fn _get_filters(ifindex: i32) -> Vec<TcMessage> {
     let (connection, handle, _) = new_connection().unwrap();
     tokio::spawn(connection);
-    let mut filters_iter = handle.traffic_filter(ifindex).get().execute();
+    let mut filters_iter =
+        handle.traffic_filter().get().dev(ifindex as u32).execute();
     let mut filters = Vec::new();
     while let Some(nl_msg) = filters_iter.try_next().await.unwrap() {
         filters.push(nl_msg.clone());
@@ -226,7 +228,8 @@ async fn _get_filters(ifindex: i32) -> Vec<TcMessage> {
 async fn _get_chains(ifindex: i32) -> Vec<TcMessage> {
     let (connection, handle, _) = new_connection().unwrap();
     tokio::spawn(connection);
-    let mut chains_iter = handle.traffic_chain(ifindex).get().execute();
+    let mut chains_iter =
+        handle.traffic_chain().get().dev(ifindex as u32).execute();
     let mut chains = Vec::new();
     // The traffic control chain is only supported by kernel 4.19+,
     // hence we might get error: 95 Operation not supported

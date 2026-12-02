@@ -42,10 +42,10 @@ fn crate_root_types_are_nameable() {
     use rtnetlink::{
         NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle,
         NetworkNamespace, NsidAssignment, QDiscDelRequest, QDiscGetRequest,
-        QDiscHandle, QDiscNewRequest, TcMessageBuilder, TrafficChainGetRequest,
-        TrafficChainHandle, TrafficClassGetRequest, TrafficClassHandle,
-        TrafficFilterDelRequest, TrafficFilterGetRequest, TrafficFilterHandle,
-        TrafficFilterNewRequest,
+        QDiscHandle, QDiscNewRequest, TcMessageBuilder, TcTarget,
+        TrafficChainGetRequest, TrafficChainHandle, TrafficClassGetRequest,
+        TrafficClassHandle, TrafficFilterDelRequest, TrafficFilterGetRequest,
+        TrafficFilterHandle, TrafficFilterNewRequest,
     };
 }
 

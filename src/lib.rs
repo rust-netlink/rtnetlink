@@ -52,7 +52,7 @@ pub use crate::netns::{
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::traffic_control::{
     QDiscDelRequest, QDiscGetRequest, QDiscHandle, QDiscNewRequest,
-    TcMessageBuilder, TrafficChainGetRequest, TrafficChainHandle,
+    TcMessageBuilder, TcTarget, TrafficChainGetRequest, TrafficChainHandle,
     TrafficClassGetRequest, TrafficClassHandle, TrafficFilterDelRequest,
     TrafficFilterGetRequest, TrafficFilterHandle, TrafficFilterNewRequest,
 };

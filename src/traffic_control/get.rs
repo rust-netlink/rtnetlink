@@ -11,6 +11,7 @@ use netlink_packet_route::{
     RouteNetlinkMessage,
 };
 
+use super::target::{set_chain, set_parent, TcTarget};
 use crate::{try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
@@ -56,14 +57,34 @@ impl QDiscGetRequest {
         }
     }
 
-    pub fn index(mut self, index: i32) -> Self {
-        self.message.header.index = index;
+    /// Set the target of the request.
+    ///
+    /// `TcTarget::Block` is only valid for filter and chain requests.
+    pub fn target(mut self, target: TcTarget) -> Self {
+        target.apply(&mut self.message);
         self
     }
 
-    /// Get ingress qdisc
-    pub fn ingress(mut self) -> Self {
-        self.message.header.parent = TcHandle::INGRESS;
+    /// Restrict the dump to the given interface index.
+    pub fn dev(self, index: u32) -> Self {
+        self.target(TcTarget::Dev(index))
+    }
+
+    /// Set parent to root.
+    pub fn root(mut self) -> Self {
+        set_parent(&mut self.message, TcHandle::ROOT);
+        self
+    }
+
+    /// Set the parent.
+    pub fn parent(mut self, parent: u32) -> Self {
+        set_parent(&mut self.message, parent.into());
+        self
+    }
+
+    /// Set parent to the ingress qdisc.
+    pub fn parent_ingress(mut self) -> Self {
+        set_parent(&mut self.message, TcHandle::INGRESS);
         self
     }
 }
@@ -75,10 +96,11 @@ pub struct TrafficClassGetRequest {
 }
 
 impl TrafficClassGetRequest {
-    pub(crate) fn new(handle: Handle, ifindex: i32) -> Self {
-        let mut message = TcMessage::default();
-        message.header.index = ifindex;
-        TrafficClassGetRequest { handle, message }
+    pub(crate) fn new(handle: Handle) -> Self {
+        TrafficClassGetRequest {
+            handle,
+            message: TcMessage::default(),
+        }
     }
 
     /// Return a mutable reference to the request message.
@@ -108,6 +130,31 @@ impl TrafficClassGetRequest {
             }
         }
     }
+
+    /// Set the target of the request.
+    ///
+    /// `TcTarget::Block` is only valid for filter and chain requests.
+    pub fn target(mut self, target: TcTarget) -> Self {
+        target.apply(&mut self.message);
+        self
+    }
+
+    /// Restrict the dump to the given interface index.
+    pub fn dev(self, index: u32) -> Self {
+        self.target(TcTarget::Dev(index))
+    }
+
+    /// Set parent to root.
+    pub fn root(mut self) -> Self {
+        set_parent(&mut self.message, TcHandle::ROOT);
+        self
+    }
+
+    /// Set the parent.
+    pub fn parent(mut self, parent: u32) -> Self {
+        set_parent(&mut self.message, parent.into());
+        self
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -117,10 +164,11 @@ pub struct TrafficFilterGetRequest {
 }
 
 impl TrafficFilterGetRequest {
-    pub(crate) fn new(handle: Handle, ifindex: i32) -> Self {
-        let mut message = TcMessage::default();
-        message.header.index = ifindex;
-        TrafficFilterGetRequest { handle, message }
+    pub(crate) fn new(handle: Handle) -> Self {
+        TrafficFilterGetRequest {
+            handle,
+            message: TcMessage::default(),
+        }
     }
 
     /// Return a mutable reference to the request message.
@@ -152,23 +200,55 @@ impl TrafficFilterGetRequest {
         }
     }
 
+    /// Set the target of the request.
+    pub fn target(mut self, target: TcTarget) -> Self {
+        target.apply(&mut self.message);
+        self
+    }
+
+    /// Restrict the dump to the given interface index.
+    pub fn dev(self, index: u32) -> Self {
+        self.target(TcTarget::Dev(index))
+    }
+
+    /// Restrict the dump to the given shared filter block.
+    pub fn block(self, block: u32) -> Self {
+        self.target(TcTarget::Block(block))
+    }
+
+    /// Set the parent.
+    pub fn parent(mut self, parent: u32) -> Self {
+        set_parent(&mut self.message, parent.into());
+        self
+    }
+
     /// Set parent to root.
     pub fn root(mut self) -> Self {
-        self.message.header.parent = TcHandle::ROOT;
+        set_parent(&mut self.message, TcHandle::ROOT);
         self
     }
 
-    /// Set parent to ingress.
-    pub fn ingress(mut self) -> Self {
-        self.message.header.parent =
-            TcHandle::new(0xffff, TcHandle::MIN_INGRESS);
+    /// Set parent to the ingress filter parent.
+    pub fn parent_ingress(mut self) -> Self {
+        set_parent(
+            &mut self.message,
+            TcHandle::new(0xffff, TcHandle::MIN_INGRESS),
+        );
         self
     }
 
-    /// Set parent to egress.
-    pub fn egress(mut self) -> Self {
-        self.message.header.parent =
-            TcHandle::new(0xffff, TcHandle::MIN_EGRESS);
+    /// Set parent to the egress filter parent.
+    pub fn parent_egress(mut self) -> Self {
+        set_parent(
+            &mut self.message,
+            TcHandle::new(0xffff, TcHandle::MIN_EGRESS),
+        );
+        self
+    }
+
+    /// Restrict the dump to the given chain index.
+    pub fn chain(mut self, chain: u32) -> Self {
+        set_chain(&mut self.message, chain);
         self
     }
 }
@@ -180,10 +260,11 @@ pub struct TrafficChainGetRequest {
 }
 
 impl TrafficChainGetRequest {
-    pub(crate) fn new(handle: Handle, ifindex: i32) -> Self {
-        let mut message = TcMessage::default();
-        message.header.index = ifindex;
-        TrafficChainGetRequest { handle, message }
+    pub(crate) fn new(handle: Handle) -> Self {
+        TrafficChainGetRequest {
+            handle,
+            message: TcMessage::default(),
+        }
     }
 
     /// Return a mutable reference to the request message.
@@ -212,5 +293,21 @@ impl TrafficChainGetRequest {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
             }
         }
+    }
+
+    /// Set the target of the request.
+    pub fn target(mut self, target: TcTarget) -> Self {
+        target.apply(&mut self.message);
+        self
+    }
+
+    /// Restrict the dump to the given interface index.
+    pub fn dev(self, index: u32) -> Self {
+        self.target(TcTarget::Dev(index))
+    }
+
+    /// Restrict the dump to the given shared filter block.
+    pub fn block(self, block: u32) -> Self {
+        self.target(TcTarget::Block(block))
     }
 }

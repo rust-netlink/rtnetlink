@@ -7,6 +7,7 @@ mod del_filter;
 mod del_qdisc;
 mod get;
 mod handle;
+mod target;
 #[cfg(test)]
 mod test;
 
@@ -24,4 +25,5 @@ pub use self::{
         QDiscHandle, TrafficChainHandle, TrafficClassHandle,
         TrafficFilterHandle,
     },
+    target::TcTarget,
 };

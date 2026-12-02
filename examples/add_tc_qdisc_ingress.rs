@@ -27,8 +27,8 @@ async fn main() -> Result<(), ()> {
 
     if let Err(e) = handle
         .qdisc()
-        .add_iface(index as i32)
-        .ingress()
+        .add_iface(index)
+        .ingress_qdisc()
         .execute()
         .await
     {
