@@ -39,14 +39,14 @@ pub enum rtnetlink::IpVersion
 pub rtnetlink::IpVersion::V4
 pub rtnetlink::IpVersion::V6
 impl core::clone::Clone for rtnetlink::IpVersion
-pub fn rtnetlink::IpVersion::clone(&self) -> rtnetlink::IpVersion
+pub fn rtnetlink::IpVersion::clone(&self) -> Self
 impl core::cmp::Eq for rtnetlink::IpVersion
 impl core::cmp::Ord for rtnetlink::IpVersion
-pub fn rtnetlink::IpVersion::cmp(&self, &rtnetlink::IpVersion) -> core::cmp::Ordering
+pub fn rtnetlink::IpVersion::cmp(&self, &Self) -> core::cmp::Ordering
 impl core::cmp::PartialEq for rtnetlink::IpVersion
-pub fn rtnetlink::IpVersion::eq(&self, &rtnetlink::IpVersion) -> bool
+pub fn rtnetlink::IpVersion::eq(&self, &Self) -> bool
 impl core::cmp::PartialOrd for rtnetlink::IpVersion
-pub fn rtnetlink::IpVersion::partial_cmp(&self, &rtnetlink::IpVersion) -> core::option::Option<core::cmp::Ordering>
+pub fn rtnetlink::IpVersion::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
 impl core::fmt::Debug for rtnetlink::IpVersion
 pub fn rtnetlink::IpVersion::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::hash::Hash for rtnetlink::IpVersion
@@ -94,14 +94,14 @@ pub rtnetlink::MulticastGroup::Tunnel = 35
 impl rtnetlink::MulticastGroup
 pub fn rtnetlink::MulticastGroup::need_via_add_membership(self) -> bool
 impl core::clone::Clone for rtnetlink::MulticastGroup
-pub fn rtnetlink::MulticastGroup::clone(&self) -> rtnetlink::MulticastGroup
+pub fn rtnetlink::MulticastGroup::clone(&self) -> Self
 impl core::cmp::Eq for rtnetlink::MulticastGroup
 impl core::cmp::Ord for rtnetlink::MulticastGroup
-pub fn rtnetlink::MulticastGroup::cmp(&self, &rtnetlink::MulticastGroup) -> core::cmp::Ordering
+pub fn rtnetlink::MulticastGroup::cmp(&self, &Self) -> core::cmp::Ordering
 impl core::cmp::PartialEq for rtnetlink::MulticastGroup
-pub fn rtnetlink::MulticastGroup::eq(&self, &rtnetlink::MulticastGroup) -> bool
+pub fn rtnetlink::MulticastGroup::eq(&self, &Self) -> bool
 impl core::cmp::PartialOrd for rtnetlink::MulticastGroup
-pub fn rtnetlink::MulticastGroup::partial_cmp(&self, &rtnetlink::MulticastGroup) -> core::option::Option<core::cmp::Ordering>
+pub fn rtnetlink::MulticastGroup::partial_cmp(&self, &Self) -> core::option::Option<core::cmp::Ordering>
 impl core::fmt::Debug for rtnetlink::MulticastGroup
 pub fn rtnetlink::MulticastGroup::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::hash::Hash for rtnetlink::MulticastGroup
@@ -112,21 +112,35 @@ impl core::marker::StructuralPartialEq for rtnetlink::MulticastGroup
 pub rtnetlink::NsidAssignment::Auto
 pub rtnetlink::NsidAssignment::Explicit(u32)
 impl core::clone::Clone for rtnetlink::NsidAssignment
-pub fn rtnetlink::NsidAssignment::clone(&self) -> rtnetlink::NsidAssignment
+pub fn rtnetlink::NsidAssignment::clone(&self) -> Self
 impl core::cmp::Eq for rtnetlink::NsidAssignment
 impl core::cmp::PartialEq for rtnetlink::NsidAssignment
-pub fn rtnetlink::NsidAssignment::eq(&self, &rtnetlink::NsidAssignment) -> bool
+pub fn rtnetlink::NsidAssignment::eq(&self, &Self) -> bool
 impl core::fmt::Debug for rtnetlink::NsidAssignment
 pub fn rtnetlink::NsidAssignment::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::marker::Copy for rtnetlink::NsidAssignment
 impl core::marker::StructuralPartialEq for rtnetlink::NsidAssignment
+#[non_exhaustive] pub enum rtnetlink::TcTarget
+pub rtnetlink::TcTarget::Block(u32)
+pub rtnetlink::TcTarget::Dev(u32)
+impl core::clone::Clone for rtnetlink::TcTarget
+pub fn rtnetlink::TcTarget::clone(&self) -> Self
+impl core::cmp::Eq for rtnetlink::TcTarget
+impl core::cmp::PartialEq for rtnetlink::TcTarget
+pub fn rtnetlink::TcTarget::eq(&self, &Self) -> bool
+impl core::fmt::Debug for rtnetlink::TcTarget
+pub fn rtnetlink::TcTarget::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::hash::Hash for rtnetlink::TcTarget
+pub fn rtnetlink::TcTarget::hash<__H: core::hash::Hasher>(&self, &mut __H)
+impl core::marker::Copy for rtnetlink::TcTarget
+impl core::marker::StructuralPartialEq for rtnetlink::TcTarget
 pub struct rtnetlink::AddrLabelAddRequest
 impl rtnetlink::AddrLabelAddRequest
 pub async fn rtnetlink::AddrLabelAddRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::AddrLabelAddRequest::message_mut(&mut self) -> &mut netlink_packet_route::addrlabel::message::AddrLabelMessage
 pub fn rtnetlink::AddrLabelAddRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::AddrLabelAddRequest
-pub fn rtnetlink::AddrLabelAddRequest::clone(&self) -> rtnetlink::AddrLabelAddRequest
+pub fn rtnetlink::AddrLabelAddRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddrLabelAddRequest
 pub fn rtnetlink::AddrLabelAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddrLabelDelRequest
@@ -134,7 +148,7 @@ impl rtnetlink::AddrLabelDelRequest
 pub async fn rtnetlink::AddrLabelDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::AddrLabelDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::addrlabel::message::AddrLabelMessage
 impl core::clone::Clone for rtnetlink::AddrLabelDelRequest
-pub fn rtnetlink::AddrLabelDelRequest::clone(&self) -> rtnetlink::AddrLabelDelRequest
+pub fn rtnetlink::AddrLabelDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddrLabelDelRequest
 pub fn rtnetlink::AddrLabelDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddrLabelGetRequest
@@ -142,7 +156,7 @@ impl rtnetlink::AddrLabelGetRequest
 pub fn rtnetlink::AddrLabelGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::addrlabel::message::AddrLabelMessage, rtnetlink::Error>> + core::marker::Send
 pub fn rtnetlink::AddrLabelGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::addrlabel::message::AddrLabelMessage
 impl core::clone::Clone for rtnetlink::AddrLabelGetRequest
-pub fn rtnetlink::AddrLabelGetRequest::clone(&self) -> rtnetlink::AddrLabelGetRequest
+pub fn rtnetlink::AddrLabelGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddrLabelGetRequest
 pub fn rtnetlink::AddrLabelGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddrLabelHandle(_)
@@ -152,7 +166,7 @@ pub fn rtnetlink::AddrLabelHandle::del(&self, netlink_packet_route::addrlabel::m
 pub fn rtnetlink::AddrLabelHandle::get(&self, rtnetlink::IpVersion) -> rtnetlink::AddrLabelGetRequest
 pub fn rtnetlink::AddrLabelHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::AddrLabelHandle
-pub fn rtnetlink::AddrLabelHandle::clone(&self) -> rtnetlink::AddrLabelHandle
+pub fn rtnetlink::AddrLabelHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddrLabelHandle
 pub fn rtnetlink::AddrLabelHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddrLabelMessageBuilder
@@ -167,7 +181,7 @@ pub fn rtnetlink::AddrLabelMessageBuilder::label(self, u32) -> Self
 pub fn rtnetlink::AddrLabelMessageBuilder::new() -> Self
 pub fn rtnetlink::AddrLabelMessageBuilder::prefix_len(self, u8) -> Self
 impl core::clone::Clone for rtnetlink::AddrLabelMessageBuilder
-pub fn rtnetlink::AddrLabelMessageBuilder::clone(&self) -> rtnetlink::AddrLabelMessageBuilder
+pub fn rtnetlink::AddrLabelMessageBuilder::clone(&self) -> Self
 impl core::default::Default for rtnetlink::AddrLabelMessageBuilder
 pub fn rtnetlink::AddrLabelMessageBuilder::default() -> Self
 impl core::fmt::Debug for rtnetlink::AddrLabelMessageBuilder
@@ -179,7 +193,7 @@ pub fn rtnetlink::AddressAddRequest::message_mut(&mut self) -> &mut netlink_pack
 pub fn rtnetlink::AddressAddRequest::replace(self) -> Self
 pub fn rtnetlink::AddressAddRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::AddressAddRequest
-pub fn rtnetlink::AddressAddRequest::clone(&self) -> rtnetlink::AddressAddRequest
+pub fn rtnetlink::AddressAddRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddressAddRequest
 pub fn rtnetlink::AddressAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddressDelRequest
@@ -187,7 +201,7 @@ impl rtnetlink::AddressDelRequest
 pub async fn rtnetlink::AddressDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::AddressDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::address::message::AddressMessage
 impl core::clone::Clone for rtnetlink::AddressDelRequest
-pub fn rtnetlink::AddressDelRequest::clone(&self) -> rtnetlink::AddressDelRequest
+pub fn rtnetlink::AddressDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddressDelRequest
 pub fn rtnetlink::AddressDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddressGetRequest
@@ -198,7 +212,7 @@ pub fn rtnetlink::AddressGetRequest::set_address_filter(self, core::net::ip_addr
 pub fn rtnetlink::AddressGetRequest::set_link_index_filter(self, u32) -> Self
 pub fn rtnetlink::AddressGetRequest::set_prefix_length_filter(self, u8) -> Self
 impl core::clone::Clone for rtnetlink::AddressGetRequest
-pub fn rtnetlink::AddressGetRequest::clone(&self) -> rtnetlink::AddressGetRequest
+pub fn rtnetlink::AddressGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddressGetRequest
 pub fn rtnetlink::AddressGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddressHandle(_)
@@ -210,7 +224,7 @@ pub fn rtnetlink::AddressHandle::del_ip(&self, u32, core::net::ip_addr::IpAddr, 
 pub fn rtnetlink::AddressHandle::get(&self) -> rtnetlink::AddressGetRequest
 pub fn rtnetlink::AddressHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::AddressHandle
-pub fn rtnetlink::AddressHandle::clone(&self) -> rtnetlink::AddressHandle
+pub fn rtnetlink::AddressHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddressHandle
 pub fn rtnetlink::AddressHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddressMessageBuilder<T>
@@ -230,7 +244,7 @@ pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>::default()
 impl core::default::Default for rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv6Addr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv6Addr>::default() -> Self
 impl<T: core::clone::Clone> core::clone::Clone for rtnetlink::AddressMessageBuilder<T>
-pub fn rtnetlink::AddressMessageBuilder<T>::clone(&self) -> rtnetlink::AddressMessageBuilder<T>
+pub fn rtnetlink::AddressMessageBuilder<T>::clone(&self) -> Self
 impl<T: core::fmt::Debug> core::fmt::Debug for rtnetlink::AddressMessageBuilder<T>
 pub fn rtnetlink::AddressMessageBuilder<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AfstatsRequest
@@ -239,14 +253,14 @@ pub fn rtnetlink::AfstatsRequest::execute(self) -> impl futures_core::stream::St
 pub fn rtnetlink::AfstatsRequest::match_index(self, u32) -> Self
 pub fn rtnetlink::AfstatsRequest::message_mut(&mut self) -> &mut netlink_packet_route::stats::message::StatsMessage
 impl core::clone::Clone for rtnetlink::AfstatsRequest
-pub fn rtnetlink::AfstatsRequest::clone(&self) -> rtnetlink::AfstatsRequest
+pub fn rtnetlink::AfstatsRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AfstatsRequest
 pub fn rtnetlink::AfstatsRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::Handle(_)
 impl rtnetlink::Handle
 pub fn rtnetlink::Handle::address(&self) -> rtnetlink::AddressHandle
 pub fn rtnetlink::Handle::addrlabel(&self) -> rtnetlink::AddrLabelHandle
-pub fn rtnetlink::Handle::closed(&self) -> impl core::future::future::Future<Output = core::option::Option<alloc::sync::Arc<netlink_proto::errors::NetlinkProtoError>>> + core::marker::Send + use<>
+pub fn rtnetlink::Handle::closed(&self) -> impl core::future::future::Future<Output = core::option::Option<alloc::rcs::arc::Arc<netlink_proto::errors::NetlinkProtoError>>> + core::marker::Send + use<>
 pub fn rtnetlink::Handle::link(&self) -> rtnetlink::LinkHandle
 pub fn rtnetlink::Handle::neighbour(&self) -> rtnetlink::NeighbourHandle
 pub fn rtnetlink::Handle::netns(&self) -> rtnetlink::NetnsHandle
@@ -255,11 +269,11 @@ pub fn rtnetlink::Handle::qdisc(&self) -> rtnetlink::QDiscHandle
 pub fn rtnetlink::Handle::request(&mut self, netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>) -> core::result::Result<impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Error>> + core::marker::Send + use<>, rtnetlink::Error>
 pub fn rtnetlink::Handle::route(&self) -> rtnetlink::RouteHandle
 pub fn rtnetlink::Handle::rule(&self) -> rtnetlink::RuleHandle
-pub fn rtnetlink::Handle::traffic_chain(&self, i32) -> rtnetlink::TrafficChainHandle
-pub fn rtnetlink::Handle::traffic_class(&self, i32) -> rtnetlink::TrafficClassHandle
-pub fn rtnetlink::Handle::traffic_filter(&self, i32) -> rtnetlink::TrafficFilterHandle
+pub fn rtnetlink::Handle::traffic_chain(&self) -> rtnetlink::TrafficChainHandle
+pub fn rtnetlink::Handle::traffic_class(&self) -> rtnetlink::TrafficClassHandle
+pub fn rtnetlink::Handle::traffic_filter(&self) -> rtnetlink::TrafficFilterHandle
 impl core::clone::Clone for rtnetlink::Handle
-pub fn rtnetlink::Handle::clone(&self) -> rtnetlink::Handle
+pub fn rtnetlink::Handle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::Handle
 pub fn rtnetlink::Handle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkAddRequest
@@ -269,97 +283,96 @@ pub fn rtnetlink::LinkAddRequest::message_mut(&mut self) -> &mut netlink_packet_
 pub fn rtnetlink::LinkAddRequest::replace(self) -> Self
 pub fn rtnetlink::LinkAddRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::LinkAddRequest
-pub fn rtnetlink::LinkAddRequest::clone(&self) -> rtnetlink::LinkAddRequest
+pub fn rtnetlink::LinkAddRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkAddRequest
 pub fn rtnetlink::LinkAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkAmt
 impl rtnetlink::LinkAmt
 pub fn rtnetlink::LinkAmt::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkAmt
-pub fn rtnetlink::LinkAmt::clone(&self) -> rtnetlink::LinkAmt
+pub fn rtnetlink::LinkAmt::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkAmt
-pub fn rtnetlink::LinkAmt::default() -> rtnetlink::LinkAmt
+pub fn rtnetlink::LinkAmt::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkAmt
 pub fn rtnetlink::LinkAmt::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkBareudp
 impl rtnetlink::LinkBareudp
 pub fn rtnetlink::LinkBareudp::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBareudp
-pub fn rtnetlink::LinkBareudp::clone(&self) -> rtnetlink::LinkBareudp
+pub fn rtnetlink::LinkBareudp::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBareudp
-pub fn rtnetlink::LinkBareudp::default() -> rtnetlink::LinkBareudp
+pub fn rtnetlink::LinkBareudp::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBareudp
 pub fn rtnetlink::LinkBareudp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkBatAdv
 impl rtnetlink::LinkBatAdv
 pub fn rtnetlink::LinkBatAdv::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBatAdv
-pub fn rtnetlink::LinkBatAdv::clone(&self) -> rtnetlink::LinkBatAdv
+pub fn rtnetlink::LinkBatAdv::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBatAdv
-pub fn rtnetlink::LinkBatAdv::default() -> rtnetlink::LinkBatAdv
+pub fn rtnetlink::LinkBatAdv::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBatAdv
 pub fn rtnetlink::LinkBatAdv::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkBond
 impl rtnetlink::LinkBond
 pub fn rtnetlink::LinkBond::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBond
-pub fn rtnetlink::LinkBond::clone(&self) -> rtnetlink::LinkBond
+pub fn rtnetlink::LinkBond::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBond
-pub fn rtnetlink::LinkBond::default() -> rtnetlink::LinkBond
+pub fn rtnetlink::LinkBond::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBond
 pub fn rtnetlink::LinkBond::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkBondPort
 impl rtnetlink::LinkBondPort
 pub fn rtnetlink::LinkBondPort::new(u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBondPort
-pub fn rtnetlink::LinkBondPort::clone(&self) -> rtnetlink::LinkBondPort
+pub fn rtnetlink::LinkBondPort::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBondPort
-pub fn rtnetlink::LinkBondPort::default() -> rtnetlink::LinkBondPort
+pub fn rtnetlink::LinkBondPort::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBondPort
 pub fn rtnetlink::LinkBondPort::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkBridge
 impl rtnetlink::LinkBridge
 pub fn rtnetlink::LinkBridge::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBridge
-pub fn rtnetlink::LinkBridge::clone(&self) -> rtnetlink::LinkBridge
+pub fn rtnetlink::LinkBridge::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBridge
-pub fn rtnetlink::LinkBridge::default() -> rtnetlink::LinkBridge
+pub fn rtnetlink::LinkBridge::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBridge
 pub fn rtnetlink::LinkBridge::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkBridgePort
 impl rtnetlink::LinkBridgePort
 pub fn rtnetlink::LinkBridgePort::new(u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBridgePort
-pub fn rtnetlink::LinkBridgePort::clone(&self) -> rtnetlink::LinkBridgePort
+pub fn rtnetlink::LinkBridgePort::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBridgePort
-pub fn rtnetlink::LinkBridgePort::default() -> rtnetlink::LinkBridgePort
+pub fn rtnetlink::LinkBridgePort::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBridgePort
 pub fn rtnetlink::LinkBridgePort::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkBridgeVlan
 impl rtnetlink::LinkBridgeVlan
 pub fn rtnetlink::LinkBridgeVlan::new(u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkBridgeVlan
-pub fn rtnetlink::LinkBridgeVlan::clone(&self) -> rtnetlink::LinkBridgeVlan
+pub fn rtnetlink::LinkBridgeVlan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkBridgeVlan
-pub fn rtnetlink::LinkBridgeVlan::default() -> rtnetlink::LinkBridgeVlan
+pub fn rtnetlink::LinkBridgeVlan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkBridgeVlan
 pub fn rtnetlink::LinkBridgeVlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkCan
 impl rtnetlink::LinkCan
 pub fn rtnetlink::LinkCan::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkCan
-pub fn rtnetlink::LinkCan::clone(&self) -> rtnetlink::LinkCan
+pub fn rtnetlink::LinkCan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkCan
-pub fn rtnetlink::LinkCan::default() -> rtnetlink::LinkCan
+pub fn rtnetlink::LinkCan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkCan
 pub fn rtnetlink::LinkCan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkDelPropRequest
 impl rtnetlink::LinkDelPropRequest
-pub fn rtnetlink::LinkDelPropRequest::alt_ifname(self, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::Into<alloc::string::String>>) -> Self
 pub async fn rtnetlink::LinkDelPropRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::LinkDelPropRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
 impl core::clone::Clone for rtnetlink::LinkDelPropRequest
-pub fn rtnetlink::LinkDelPropRequest::clone(&self) -> rtnetlink::LinkDelPropRequest
+pub fn rtnetlink::LinkDelPropRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkDelPropRequest
 pub fn rtnetlink::LinkDelPropRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkDelRequest
@@ -367,34 +380,34 @@ impl rtnetlink::LinkDelRequest
 pub async fn rtnetlink::LinkDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::LinkDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
 impl core::clone::Clone for rtnetlink::LinkDelRequest
-pub fn rtnetlink::LinkDelRequest::clone(&self) -> rtnetlink::LinkDelRequest
+pub fn rtnetlink::LinkDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkDelRequest
 pub fn rtnetlink::LinkDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkDsa
 impl rtnetlink::LinkDsa
 pub fn rtnetlink::LinkDsa::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkDsa
-pub fn rtnetlink::LinkDsa::clone(&self) -> rtnetlink::LinkDsa
+pub fn rtnetlink::LinkDsa::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkDsa
-pub fn rtnetlink::LinkDsa::default() -> rtnetlink::LinkDsa
+pub fn rtnetlink::LinkDsa::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkDsa
 pub fn rtnetlink::LinkDsa::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkDummy
 impl rtnetlink::LinkDummy
 pub fn rtnetlink::LinkDummy::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkDummy
-pub fn rtnetlink::LinkDummy::clone(&self) -> rtnetlink::LinkDummy
+pub fn rtnetlink::LinkDummy::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkDummy
-pub fn rtnetlink::LinkDummy::default() -> rtnetlink::LinkDummy
+pub fn rtnetlink::LinkDummy::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkDummy
 pub fn rtnetlink::LinkDummy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkGeneve
 impl rtnetlink::LinkGeneve
 pub fn rtnetlink::LinkGeneve::new(impl core::convert::Into<alloc::string::String>, u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkGeneve
-pub fn rtnetlink::LinkGeneve::clone(&self) -> rtnetlink::LinkGeneve
+pub fn rtnetlink::LinkGeneve::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkGeneve
-pub fn rtnetlink::LinkGeneve::default() -> rtnetlink::LinkGeneve
+pub fn rtnetlink::LinkGeneve::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkGeneve
 pub fn rtnetlink::LinkGeneve::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkGetRequest
@@ -405,7 +418,7 @@ pub fn rtnetlink::LinkGetRequest::match_name(self, impl core::convert::Into<allo
 pub fn rtnetlink::LinkGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
 pub fn rtnetlink::LinkGetRequest::set_filter_mask(self, netlink_packet_route::address_family_linux::AddressFamily, alloc::vec::Vec<netlink_packet_route::link::ext_mask::LinkExtentMask>) -> Self
 impl core::clone::Clone for rtnetlink::LinkGetRequest
-pub fn rtnetlink::LinkGetRequest::clone(&self) -> rtnetlink::LinkGetRequest
+pub fn rtnetlink::LinkGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkGetRequest
 pub fn rtnetlink::LinkGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkGre
@@ -414,9 +427,9 @@ pub fn rtnetlink::LinkGre::new(impl core::convert::Into<alloc::string::String>) 
 pub fn rtnetlink::LinkGre::new_erspan(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 pub fn rtnetlink::LinkGre::new_gretap(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkGre
-pub fn rtnetlink::LinkGre::clone(&self) -> rtnetlink::LinkGre
+pub fn rtnetlink::LinkGre::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkGre
-pub fn rtnetlink::LinkGre::default() -> rtnetlink::LinkGre
+pub fn rtnetlink::LinkGre::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkGre
 pub fn rtnetlink::LinkGre::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkGre6
@@ -425,18 +438,18 @@ pub fn rtnetlink::LinkGre6::new(impl core::convert::Into<alloc::string::String>)
 pub fn rtnetlink::LinkGre6::new_gretap6(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 pub fn rtnetlink::LinkGre6::new_ip6erspan(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkGre6
-pub fn rtnetlink::LinkGre6::clone(&self) -> rtnetlink::LinkGre6
+pub fn rtnetlink::LinkGre6::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkGre6
-pub fn rtnetlink::LinkGre6::default() -> rtnetlink::LinkGre6
+pub fn rtnetlink::LinkGre6::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkGre6
 pub fn rtnetlink::LinkGre6::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkGtp
 impl rtnetlink::LinkGtp
 pub fn rtnetlink::LinkGtp::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkGtp
-pub fn rtnetlink::LinkGtp::clone(&self) -> rtnetlink::LinkGtp
+pub fn rtnetlink::LinkGtp::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkGtp
-pub fn rtnetlink::LinkGtp::default() -> rtnetlink::LinkGtp
+pub fn rtnetlink::LinkGtp::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkGtp
 pub fn rtnetlink::LinkGtp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkHandle(_)
@@ -455,97 +468,97 @@ pub fn rtnetlink::LinkHandle::property_del_iface(&self, u32) -> rtnetlink::LinkD
 pub fn rtnetlink::LinkHandle::set(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkSetRequest
 pub fn rtnetlink::LinkHandle::set_port(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkAddRequest
 impl core::clone::Clone for rtnetlink::LinkHandle
-pub fn rtnetlink::LinkHandle::clone(&self) -> rtnetlink::LinkHandle
+pub fn rtnetlink::LinkHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkHandle
 pub fn rtnetlink::LinkHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkHsr
 impl rtnetlink::LinkHsr
 pub fn rtnetlink::LinkHsr::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkHsr
-pub fn rtnetlink::LinkHsr::clone(&self) -> rtnetlink::LinkHsr
+pub fn rtnetlink::LinkHsr::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkHsr
-pub fn rtnetlink::LinkHsr::default() -> rtnetlink::LinkHsr
+pub fn rtnetlink::LinkHsr::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkHsr
 pub fn rtnetlink::LinkHsr::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkIfb
 impl rtnetlink::LinkIfb
 pub fn rtnetlink::LinkIfb::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkIfb
-pub fn rtnetlink::LinkIfb::clone(&self) -> rtnetlink::LinkIfb
+pub fn rtnetlink::LinkIfb::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkIfb
-pub fn rtnetlink::LinkIfb::default() -> rtnetlink::LinkIfb
+pub fn rtnetlink::LinkIfb::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkIfb
 pub fn rtnetlink::LinkIfb::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkIp6Tnl
 impl rtnetlink::LinkIp6Tnl
 pub fn rtnetlink::LinkIp6Tnl::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkIp6Tnl
-pub fn rtnetlink::LinkIp6Tnl::clone(&self) -> rtnetlink::LinkIp6Tnl
+pub fn rtnetlink::LinkIp6Tnl::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkIp6Tnl
-pub fn rtnetlink::LinkIp6Tnl::default() -> rtnetlink::LinkIp6Tnl
+pub fn rtnetlink::LinkIp6Tnl::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkIp6Tnl
 pub fn rtnetlink::LinkIp6Tnl::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkIpIp
 impl rtnetlink::LinkIpIp
 pub fn rtnetlink::LinkIpIp::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkIpIp
-pub fn rtnetlink::LinkIpIp::clone(&self) -> rtnetlink::LinkIpIp
+pub fn rtnetlink::LinkIpIp::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkIpIp
-pub fn rtnetlink::LinkIpIp::default() -> rtnetlink::LinkIpIp
+pub fn rtnetlink::LinkIpIp::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkIpIp
 pub fn rtnetlink::LinkIpIp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkIpVlan
 impl rtnetlink::LinkIpVlan
 pub fn rtnetlink::LinkIpVlan::new(impl core::convert::Into<alloc::string::String>, u32, netlink_packet_route::link::link_info::ipvlan::IpVlanMode) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkIpVlan
-pub fn rtnetlink::LinkIpVlan::clone(&self) -> rtnetlink::LinkIpVlan
+pub fn rtnetlink::LinkIpVlan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkIpVlan
-pub fn rtnetlink::LinkIpVlan::default() -> rtnetlink::LinkIpVlan
+pub fn rtnetlink::LinkIpVlan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkIpVlan
 pub fn rtnetlink::LinkIpVlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkIpVtap
 impl rtnetlink::LinkIpVtap
 pub fn rtnetlink::LinkIpVtap::new(impl core::convert::Into<alloc::string::String>, u32, netlink_packet_route::link::link_info::ipvlan::IpVtapMode) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkIpVtap
-pub fn rtnetlink::LinkIpVtap::clone(&self) -> rtnetlink::LinkIpVtap
+pub fn rtnetlink::LinkIpVtap::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkIpVtap
-pub fn rtnetlink::LinkIpVtap::default() -> rtnetlink::LinkIpVtap
+pub fn rtnetlink::LinkIpVtap::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkIpVtap
 pub fn rtnetlink::LinkIpVtap::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkIpoib
 impl rtnetlink::LinkIpoib
 pub fn rtnetlink::LinkIpoib::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkIpoib
-pub fn rtnetlink::LinkIpoib::clone(&self) -> rtnetlink::LinkIpoib
+pub fn rtnetlink::LinkIpoib::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkIpoib
-pub fn rtnetlink::LinkIpoib::default() -> rtnetlink::LinkIpoib
+pub fn rtnetlink::LinkIpoib::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkIpoib
 pub fn rtnetlink::LinkIpoib::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkMacSec
 impl rtnetlink::LinkMacSec
 pub fn rtnetlink::LinkMacSec::new(impl core::convert::Into<alloc::string::String>, u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkMacSec
-pub fn rtnetlink::LinkMacSec::clone(&self) -> rtnetlink::LinkMacSec
+pub fn rtnetlink::LinkMacSec::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkMacSec
-pub fn rtnetlink::LinkMacSec::default() -> rtnetlink::LinkMacSec
+pub fn rtnetlink::LinkMacSec::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkMacSec
 pub fn rtnetlink::LinkMacSec::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkMacVlan
 impl rtnetlink::LinkMacVlan
 pub fn rtnetlink::LinkMacVlan::new(impl core::convert::Into<alloc::string::String>, u32, netlink_packet_route::link::link_info::mac_vlan::MacVlanMode) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkMacVlan
-pub fn rtnetlink::LinkMacVlan::clone(&self) -> rtnetlink::LinkMacVlan
+pub fn rtnetlink::LinkMacVlan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkMacVlan
-pub fn rtnetlink::LinkMacVlan::default() -> rtnetlink::LinkMacVlan
+pub fn rtnetlink::LinkMacVlan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkMacVlan
 pub fn rtnetlink::LinkMacVlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkMacVtap
 impl rtnetlink::LinkMacVtap
 pub fn rtnetlink::LinkMacVtap::new(impl core::convert::Into<alloc::string::String>, u32, netlink_packet_route::link::link_info::mac_vlan::MacVtapMode) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkMacVtap
-pub fn rtnetlink::LinkMacVtap::clone(&self) -> rtnetlink::LinkMacVtap
+pub fn rtnetlink::LinkMacVtap::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkMacVtap
-pub fn rtnetlink::LinkMacVtap::default() -> rtnetlink::LinkMacVtap
+pub fn rtnetlink::LinkMacVtap::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkMacVtap
 pub fn rtnetlink::LinkMacVtap::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkMessageBuilder<T>
@@ -1002,6 +1015,7 @@ impl<T> rtnetlink::LinkMessageBuilder<T>
 pub fn rtnetlink::LinkMessageBuilder<T>::address(self, alloc::vec::Vec<u8>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::alias(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::allmulticast(self, bool) -> Self
+pub fn rtnetlink::LinkMessageBuilder<T>::alt_ifname(self, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::Into<alloc::string::String>>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::append_extra_attribute(self, netlink_packet_route::link::attribute::LinkAttribute) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::arp(self, bool) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::broadcast(self, alloc::vec::Vec<u8>) -> Self
@@ -1031,7 +1045,7 @@ pub fn rtnetlink::LinkMessageBuilder<T>::setns_by_pid(self, u32) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::txqueuelen(self, u32) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::up(self) -> Self
 impl<T: core::clone::Clone> core::clone::Clone for rtnetlink::LinkMessageBuilder<T>
-pub fn rtnetlink::LinkMessageBuilder<T>::clone(&self) -> rtnetlink::LinkMessageBuilder<T>
+pub fn rtnetlink::LinkMessageBuilder<T>::clone(&self) -> Self
 impl<T: core::default::Default> core::default::Default for rtnetlink::LinkMessageBuilder<T>
 pub fn rtnetlink::LinkMessageBuilder<T>::default() -> Self
 impl<T: core::fmt::Debug> core::fmt::Debug for rtnetlink::LinkMessageBuilder<T>
@@ -1040,55 +1054,54 @@ pub fn rtnetlink::LinkMessageBuilder<T>::fmt(&self, &mut core::fmt::Formatter<'_
 impl rtnetlink::LinkNetdevsim
 pub fn rtnetlink::LinkNetdevsim::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkNetdevsim
-pub fn rtnetlink::LinkNetdevsim::clone(&self) -> rtnetlink::LinkNetdevsim
+pub fn rtnetlink::LinkNetdevsim::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkNetdevsim
-pub fn rtnetlink::LinkNetdevsim::default() -> rtnetlink::LinkNetdevsim
+pub fn rtnetlink::LinkNetdevsim::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkNetdevsim
 pub fn rtnetlink::LinkNetdevsim::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkNetkit
 impl rtnetlink::LinkNetkit
 pub fn rtnetlink::LinkNetkit::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, netlink_packet_route::link::link_info::netkit::NetkitMode) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkNetkit
-pub fn rtnetlink::LinkNetkit::clone(&self) -> rtnetlink::LinkNetkit
+pub fn rtnetlink::LinkNetkit::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkNetkit
-pub fn rtnetlink::LinkNetkit::default() -> rtnetlink::LinkNetkit
+pub fn rtnetlink::LinkNetkit::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkNetkit
 pub fn rtnetlink::LinkNetkit::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkNewPropRequest
 impl rtnetlink::LinkNewPropRequest
-pub fn rtnetlink::LinkNewPropRequest::alt_ifname(self, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::Into<alloc::string::String>>) -> Self
 pub async fn rtnetlink::LinkNewPropRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::LinkNewPropRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
 pub fn rtnetlink::LinkNewPropRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::LinkNewPropRequest
-pub fn rtnetlink::LinkNewPropRequest::clone(&self) -> rtnetlink::LinkNewPropRequest
+pub fn rtnetlink::LinkNewPropRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkNewPropRequest
 pub fn rtnetlink::LinkNewPropRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkNlmon
 impl rtnetlink::LinkNlmon
 pub fn rtnetlink::LinkNlmon::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkNlmon
-pub fn rtnetlink::LinkNlmon::clone(&self) -> rtnetlink::LinkNlmon
+pub fn rtnetlink::LinkNlmon::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkNlmon
-pub fn rtnetlink::LinkNlmon::default() -> rtnetlink::LinkNlmon
+pub fn rtnetlink::LinkNlmon::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkNlmon
 pub fn rtnetlink::LinkNlmon::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkPfcp
 impl rtnetlink::LinkPfcp
 pub fn rtnetlink::LinkPfcp::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkPfcp
-pub fn rtnetlink::LinkPfcp::clone(&self) -> rtnetlink::LinkPfcp
+pub fn rtnetlink::LinkPfcp::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkPfcp
-pub fn rtnetlink::LinkPfcp::default() -> rtnetlink::LinkPfcp
+pub fn rtnetlink::LinkPfcp::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkPfcp
 pub fn rtnetlink::LinkPfcp::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkRmNet
 impl rtnetlink::LinkRmNet
 pub fn rtnetlink::LinkRmNet::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkRmNet
-pub fn rtnetlink::LinkRmNet::clone(&self) -> rtnetlink::LinkRmNet
+pub fn rtnetlink::LinkRmNet::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkRmNet
-pub fn rtnetlink::LinkRmNet::default() -> rtnetlink::LinkRmNet
+pub fn rtnetlink::LinkRmNet::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkRmNet
 pub fn rtnetlink::LinkRmNet::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkSetRequest
@@ -1096,34 +1109,34 @@ impl rtnetlink::LinkSetRequest
 pub async fn rtnetlink::LinkSetRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::LinkSetRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
 impl core::clone::Clone for rtnetlink::LinkSetRequest
-pub fn rtnetlink::LinkSetRequest::clone(&self) -> rtnetlink::LinkSetRequest
+pub fn rtnetlink::LinkSetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::LinkSetRequest
 pub fn rtnetlink::LinkSetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::LinkSit
 impl rtnetlink::LinkSit
 pub fn rtnetlink::LinkSit::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkSit
-pub fn rtnetlink::LinkSit::clone(&self) -> rtnetlink::LinkSit
+pub fn rtnetlink::LinkSit::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkSit
-pub fn rtnetlink::LinkSit::default() -> rtnetlink::LinkSit
+pub fn rtnetlink::LinkSit::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkSit
 pub fn rtnetlink::LinkSit::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkTeam
 impl rtnetlink::LinkTeam
 pub fn rtnetlink::LinkTeam::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkTeam
-pub fn rtnetlink::LinkTeam::clone(&self) -> rtnetlink::LinkTeam
+pub fn rtnetlink::LinkTeam::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkTeam
-pub fn rtnetlink::LinkTeam::default() -> rtnetlink::LinkTeam
+pub fn rtnetlink::LinkTeam::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkTeam
 pub fn rtnetlink::LinkTeam::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkTun
 impl rtnetlink::LinkTun
 pub fn rtnetlink::LinkTun::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkTun
-pub fn rtnetlink::LinkTun::clone(&self) -> rtnetlink::LinkTun
+pub fn rtnetlink::LinkTun::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkTun
-pub fn rtnetlink::LinkTun::default() -> rtnetlink::LinkTun
+pub fn rtnetlink::LinkTun::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkTun
 pub fn rtnetlink::LinkTun::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkUnspec
@@ -1131,132 +1144,127 @@ impl rtnetlink::LinkUnspec
 pub fn rtnetlink::LinkUnspec::new_with_index(u32) -> rtnetlink::LinkMessageBuilder<Self>
 pub fn rtnetlink::LinkUnspec::new_with_name(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkUnspec
-pub fn rtnetlink::LinkUnspec::clone(&self) -> rtnetlink::LinkUnspec
+pub fn rtnetlink::LinkUnspec::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkUnspec
-pub fn rtnetlink::LinkUnspec::default() -> rtnetlink::LinkUnspec
+pub fn rtnetlink::LinkUnspec::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkUnspec
 pub fn rtnetlink::LinkUnspec::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVcan
 impl rtnetlink::LinkVcan
 pub fn rtnetlink::LinkVcan::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVcan
-pub fn rtnetlink::LinkVcan::clone(&self) -> rtnetlink::LinkVcan
+pub fn rtnetlink::LinkVcan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVcan
-pub fn rtnetlink::LinkVcan::default() -> rtnetlink::LinkVcan
+pub fn rtnetlink::LinkVcan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVcan
 pub fn rtnetlink::LinkVcan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVeth
 impl rtnetlink::LinkVeth
 pub fn rtnetlink::LinkVeth::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVeth
-pub fn rtnetlink::LinkVeth::clone(&self) -> rtnetlink::LinkVeth
+pub fn rtnetlink::LinkVeth::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVeth
-pub fn rtnetlink::LinkVeth::default() -> rtnetlink::LinkVeth
+pub fn rtnetlink::LinkVeth::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVeth
 pub fn rtnetlink::LinkVeth::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVirtWifi
 impl rtnetlink::LinkVirtWifi
 pub fn rtnetlink::LinkVirtWifi::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVirtWifi
-pub fn rtnetlink::LinkVirtWifi::clone(&self) -> rtnetlink::LinkVirtWifi
+pub fn rtnetlink::LinkVirtWifi::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVirtWifi
-pub fn rtnetlink::LinkVirtWifi::default() -> rtnetlink::LinkVirtWifi
+pub fn rtnetlink::LinkVirtWifi::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVirtWifi
 pub fn rtnetlink::LinkVirtWifi::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVlan
 impl rtnetlink::LinkVlan
 pub fn rtnetlink::LinkVlan::new(impl core::convert::Into<alloc::string::String>, u32, u16) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVlan
-pub fn rtnetlink::LinkVlan::clone(&self) -> rtnetlink::LinkVlan
+pub fn rtnetlink::LinkVlan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVlan
-pub fn rtnetlink::LinkVlan::default() -> rtnetlink::LinkVlan
+pub fn rtnetlink::LinkVlan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVlan
 pub fn rtnetlink::LinkVlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVrf
 impl rtnetlink::LinkVrf
 pub fn rtnetlink::LinkVrf::new(impl core::convert::Into<alloc::string::String>, u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVrf
-pub fn rtnetlink::LinkVrf::clone(&self) -> rtnetlink::LinkVrf
+pub fn rtnetlink::LinkVrf::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVrf
-pub fn rtnetlink::LinkVrf::default() -> rtnetlink::LinkVrf
+pub fn rtnetlink::LinkVrf::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVrf
 pub fn rtnetlink::LinkVrf::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVti
 impl rtnetlink::LinkVti
 pub fn rtnetlink::LinkVti::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVti
-pub fn rtnetlink::LinkVti::clone(&self) -> rtnetlink::LinkVti
+pub fn rtnetlink::LinkVti::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVti
-pub fn rtnetlink::LinkVti::default() -> rtnetlink::LinkVti
+pub fn rtnetlink::LinkVti::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVti
 pub fn rtnetlink::LinkVti::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVti6
 impl rtnetlink::LinkVti6
 pub fn rtnetlink::LinkVti6::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVti6
-pub fn rtnetlink::LinkVti6::clone(&self) -> rtnetlink::LinkVti6
+pub fn rtnetlink::LinkVti6::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVti6
-pub fn rtnetlink::LinkVti6::default() -> rtnetlink::LinkVti6
+pub fn rtnetlink::LinkVti6::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVti6
 pub fn rtnetlink::LinkVti6::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVxcan
 impl rtnetlink::LinkVxcan
 pub fn rtnetlink::LinkVxcan::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVxcan
-pub fn rtnetlink::LinkVxcan::clone(&self) -> rtnetlink::LinkVxcan
+pub fn rtnetlink::LinkVxcan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVxcan
-pub fn rtnetlink::LinkVxcan::default() -> rtnetlink::LinkVxcan
+pub fn rtnetlink::LinkVxcan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVxcan
 pub fn rtnetlink::LinkVxcan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkVxlan
 impl rtnetlink::LinkVxlan
 pub fn rtnetlink::LinkVxlan::new(impl core::convert::Into<alloc::string::String>, u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkVxlan
-pub fn rtnetlink::LinkVxlan::clone(&self) -> rtnetlink::LinkVxlan
+pub fn rtnetlink::LinkVxlan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkVxlan
-pub fn rtnetlink::LinkVxlan::default() -> rtnetlink::LinkVxlan
+pub fn rtnetlink::LinkVxlan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkVxlan
 pub fn rtnetlink::LinkVxlan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkWireguard
 impl rtnetlink::LinkWireguard
 pub fn rtnetlink::LinkWireguard::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkWireguard
-pub fn rtnetlink::LinkWireguard::clone(&self) -> rtnetlink::LinkWireguard
+pub fn rtnetlink::LinkWireguard::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkWireguard
-pub fn rtnetlink::LinkWireguard::default() -> rtnetlink::LinkWireguard
+pub fn rtnetlink::LinkWireguard::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkWireguard
 pub fn rtnetlink::LinkWireguard::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkWwan
 impl rtnetlink::LinkWwan
 pub fn rtnetlink::LinkWwan::new(impl core::convert::Into<alloc::string::String>) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkWwan
-pub fn rtnetlink::LinkWwan::clone(&self) -> rtnetlink::LinkWwan
+pub fn rtnetlink::LinkWwan::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkWwan
-pub fn rtnetlink::LinkWwan::default() -> rtnetlink::LinkWwan
+pub fn rtnetlink::LinkWwan::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkWwan
 pub fn rtnetlink::LinkWwan::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkXfrm
 impl rtnetlink::LinkXfrm
 pub fn rtnetlink::LinkXfrm::new(impl core::convert::Into<alloc::string::String>, u32, u32) -> rtnetlink::LinkMessageBuilder<Self>
 impl core::clone::Clone for rtnetlink::LinkXfrm
-pub fn rtnetlink::LinkXfrm::clone(&self) -> rtnetlink::LinkXfrm
+pub fn rtnetlink::LinkXfrm::clone(&self) -> Self
 impl core::default::Default for rtnetlink::LinkXfrm
-pub fn rtnetlink::LinkXfrm::default() -> rtnetlink::LinkXfrm
+pub fn rtnetlink::LinkXfrm::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkXfrm
 pub fn rtnetlink::LinkXfrm::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NeighbourAddRequest
 impl rtnetlink::NeighbourAddRequest
-pub fn rtnetlink::NeighbourAddRequest::destination(self, core::net::ip_addr::IpAddr) -> Self
 pub async fn rtnetlink::NeighbourAddRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
-pub fn rtnetlink::NeighbourAddRequest::flags(self, netlink_packet_route::neighbour::flags::NeighbourFlags) -> Self
-pub fn rtnetlink::NeighbourAddRequest::kind(self, netlink_packet_route::route::header::RouteType) -> Self
-pub fn rtnetlink::NeighbourAddRequest::link_layer_address(self, &[u8]) -> Self
 pub fn rtnetlink::NeighbourAddRequest::message_mut(&mut self) -> &mut netlink_packet_route::neighbour::message::NeighbourMessage
 pub fn rtnetlink::NeighbourAddRequest::replace(self) -> Self
 pub fn rtnetlink::NeighbourAddRequest::set_flags(self, u16) -> Self
-pub fn rtnetlink::NeighbourAddRequest::state(self, netlink_packet_route::neighbour::state::NeighbourState) -> Self
 impl core::clone::Clone for rtnetlink::NeighbourAddRequest
-pub fn rtnetlink::NeighbourAddRequest::clone(&self) -> rtnetlink::NeighbourAddRequest
+pub fn rtnetlink::NeighbourAddRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourAddRequest
 pub fn rtnetlink::NeighbourAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NeighbourDelRequest
@@ -1264,7 +1272,7 @@ impl rtnetlink::NeighbourDelRequest
 pub async fn rtnetlink::NeighbourDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::NeighbourDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::neighbour::message::NeighbourMessage
 impl core::clone::Clone for rtnetlink::NeighbourDelRequest
-pub fn rtnetlink::NeighbourDelRequest::clone(&self) -> rtnetlink::NeighbourDelRequest
+pub fn rtnetlink::NeighbourDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourDelRequest
 pub fn rtnetlink::NeighbourDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NeighbourGetRequest
@@ -1275,7 +1283,7 @@ pub fn rtnetlink::NeighbourGetRequest::proxies(self) -> Self
 pub fn rtnetlink::NeighbourGetRequest::set_address_family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
 pub fn rtnetlink::NeighbourGetRequest::set_flags(self, netlink_packet_route::neighbour::flags::NeighbourFlags) -> Self
 impl core::clone::Clone for rtnetlink::NeighbourGetRequest
-pub fn rtnetlink::NeighbourGetRequest::clone(&self) -> rtnetlink::NeighbourGetRequest
+pub fn rtnetlink::NeighbourGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourGetRequest
 pub fn rtnetlink::NeighbourGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NeighbourHandle(_)
@@ -1289,7 +1297,7 @@ pub fn rtnetlink::NeighbourHandle::del_neigh(&self, u32, core::net::ip_addr::IpA
 pub fn rtnetlink::NeighbourHandle::get(&self) -> rtnetlink::NeighbourGetRequest
 pub fn rtnetlink::NeighbourHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::NeighbourHandle
-pub fn rtnetlink::NeighbourHandle::clone(&self) -> rtnetlink::NeighbourHandle
+pub fn rtnetlink::NeighbourHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourHandle
 pub fn rtnetlink::NeighbourHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NeighbourMessageBuilder
@@ -1306,7 +1314,7 @@ pub fn rtnetlink::NeighbourMessageBuilder::link_layer_address(self, &[u8]) -> Se
 pub fn rtnetlink::NeighbourMessageBuilder::new() -> Self
 pub fn rtnetlink::NeighbourMessageBuilder::state(self, netlink_packet_route::neighbour::state::NeighbourState) -> Self
 impl core::clone::Clone for rtnetlink::NeighbourMessageBuilder
-pub fn rtnetlink::NeighbourMessageBuilder::clone(&self) -> rtnetlink::NeighbourMessageBuilder
+pub fn rtnetlink::NeighbourMessageBuilder::clone(&self) -> Self
 impl core::default::Default for rtnetlink::NeighbourMessageBuilder
 pub fn rtnetlink::NeighbourMessageBuilder::default() -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourMessageBuilder
@@ -1326,14 +1334,14 @@ impl rtnetlink::NetnsAssignNsidRequest
 pub async fn rtnetlink::NetnsAssignNsidRequest::execute(self) -> core::result::Result<u32, rtnetlink::Error>
 pub fn rtnetlink::NetnsAssignNsidRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::NetnsAssignNsidRequest
-pub fn rtnetlink::NetnsAssignNsidRequest::clone(&self) -> rtnetlink::NetnsAssignNsidRequest
+pub fn rtnetlink::NetnsAssignNsidRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NetnsAssignNsidRequest
 pub fn rtnetlink::NetnsAssignNsidRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NetnsGetNsidRequest
 impl rtnetlink::NetnsGetNsidRequest
 pub async fn rtnetlink::NetnsGetNsidRequest::execute(self) -> core::result::Result<core::option::Option<u32>, rtnetlink::Error>
 impl core::clone::Clone for rtnetlink::NetnsGetNsidRequest
-pub fn rtnetlink::NetnsGetNsidRequest::clone(&self) -> rtnetlink::NetnsGetNsidRequest
+pub fn rtnetlink::NetnsGetNsidRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NetnsGetNsidRequest
 pub fn rtnetlink::NetnsGetNsidRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::NetnsHandle(_)
@@ -1341,7 +1349,7 @@ impl rtnetlink::NetnsHandle
 pub fn rtnetlink::NetnsHandle::assign_netns_id(&self, impl core::convert::Into<alloc::string::String>, rtnetlink::NsidAssignment) -> rtnetlink::NetnsAssignNsidRequest
 pub fn rtnetlink::NetnsHandle::get_netns_id(&self, impl core::convert::Into<alloc::string::String>) -> rtnetlink::NetnsGetNsidRequest
 impl core::clone::Clone for rtnetlink::NetnsHandle
-pub fn rtnetlink::NetnsHandle::clone(&self) -> rtnetlink::NetnsHandle
+pub fn rtnetlink::NetnsHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NetnsHandle
 pub fn rtnetlink::NetnsHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::NetworkNamespace()
@@ -1353,48 +1361,47 @@ impl rtnetlink::QDiscDelRequest
 pub async fn rtnetlink::QDiscDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::QDiscDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
 impl core::clone::Clone for rtnetlink::QDiscDelRequest
-pub fn rtnetlink::QDiscDelRequest::clone(&self) -> rtnetlink::QDiscDelRequest
+pub fn rtnetlink::QDiscDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::QDiscDelRequest
 pub fn rtnetlink::QDiscDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::QDiscGetRequest
 impl rtnetlink::QDiscGetRequest
+pub fn rtnetlink::QDiscGetRequest::dev(self, u32) -> Self
 pub fn rtnetlink::QDiscGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::tc::message::TcMessage, rtnetlink::Error>> + core::marker::Send
-pub fn rtnetlink::QDiscGetRequest::index(self, i32) -> Self
-pub fn rtnetlink::QDiscGetRequest::ingress(self) -> Self
 pub fn rtnetlink::QDiscGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
+pub fn rtnetlink::QDiscGetRequest::parent(self, u32) -> Self
+pub fn rtnetlink::QDiscGetRequest::parent_ingress(self) -> Self
+pub fn rtnetlink::QDiscGetRequest::root(self) -> Self
+pub fn rtnetlink::QDiscGetRequest::target(self, rtnetlink::TcTarget) -> Self
 impl core::clone::Clone for rtnetlink::QDiscGetRequest
-pub fn rtnetlink::QDiscGetRequest::clone(&self) -> rtnetlink::QDiscGetRequest
+pub fn rtnetlink::QDiscGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::QDiscGetRequest
 pub fn rtnetlink::QDiscGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::QDiscHandle(_)
 impl rtnetlink::QDiscHandle
 pub fn rtnetlink::QDiscHandle::add(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::QDiscNewRequest
-pub fn rtnetlink::QDiscHandle::add_iface(&self, i32) -> rtnetlink::QDiscNewRequest
+pub fn rtnetlink::QDiscHandle::add_iface(&self, u32) -> rtnetlink::QDiscNewRequest
 pub fn rtnetlink::QDiscHandle::change(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::QDiscNewRequest
-pub fn rtnetlink::QDiscHandle::change_iface(&self, i32) -> rtnetlink::QDiscNewRequest
+pub fn rtnetlink::QDiscHandle::change_iface(&self, u32) -> rtnetlink::QDiscNewRequest
 pub fn rtnetlink::QDiscHandle::del(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::QDiscDelRequest
-pub fn rtnetlink::QDiscHandle::del_iface(&self, i32) -> rtnetlink::QDiscDelRequest
+pub fn rtnetlink::QDiscHandle::del_iface(&self, u32) -> rtnetlink::QDiscDelRequest
 pub fn rtnetlink::QDiscHandle::get(&self) -> rtnetlink::QDiscGetRequest
 pub fn rtnetlink::QDiscHandle::link(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::QDiscNewRequest
-pub fn rtnetlink::QDiscHandle::link_iface(&self, i32) -> rtnetlink::QDiscNewRequest
+pub fn rtnetlink::QDiscHandle::link_iface(&self, u32) -> rtnetlink::QDiscNewRequest
 pub fn rtnetlink::QDiscHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::QDiscHandle::replace(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::QDiscNewRequest
-pub fn rtnetlink::QDiscHandle::replace_iface(&self, i32) -> rtnetlink::QDiscNewRequest
+pub fn rtnetlink::QDiscHandle::replace_iface(&self, u32) -> rtnetlink::QDiscNewRequest
 impl core::clone::Clone for rtnetlink::QDiscHandle
-pub fn rtnetlink::QDiscHandle::clone(&self) -> rtnetlink::QDiscHandle
+pub fn rtnetlink::QDiscHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::QDiscHandle
 pub fn rtnetlink::QDiscHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::QDiscNewRequest
 impl rtnetlink::QDiscNewRequest
 pub async fn rtnetlink::QDiscNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
-pub fn rtnetlink::QDiscNewRequest::handle(self, u16, u16) -> Self
-pub fn rtnetlink::QDiscNewRequest::ingress(self) -> Self
 pub fn rtnetlink::QDiscNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
-pub fn rtnetlink::QDiscNewRequest::parent(self, u32) -> Self
-pub fn rtnetlink::QDiscNewRequest::root(self) -> Self
 pub fn rtnetlink::QDiscNewRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::QDiscNewRequest
-pub fn rtnetlink::QDiscNewRequest::clone(&self) -> rtnetlink::QDiscNewRequest
+pub fn rtnetlink::QDiscNewRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::QDiscNewRequest
 pub fn rtnetlink::QDiscNewRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::QosMapping
@@ -1403,10 +1410,10 @@ pub rtnetlink::QosMapping::to: u32
 impl rtnetlink::QosMapping
 pub fn rtnetlink::QosMapping::new(u32, u32) -> Self
 impl core::clone::Clone for rtnetlink::QosMapping
-pub fn rtnetlink::QosMapping::clone(&self) -> rtnetlink::QosMapping
+pub fn rtnetlink::QosMapping::clone(&self) -> Self
 impl core::cmp::Eq for rtnetlink::QosMapping
 impl core::cmp::PartialEq for rtnetlink::QosMapping
-pub fn rtnetlink::QosMapping::eq(&self, &rtnetlink::QosMapping) -> bool
+pub fn rtnetlink::QosMapping::eq(&self, &Self) -> bool
 impl core::convert::From<(u32, u32)> for rtnetlink::QosMapping
 pub fn rtnetlink::QosMapping::from((u32, u32)) -> Self
 impl core::convert::From<rtnetlink::QosMapping> for netlink_packet_route::link::link_info::vlan::VlanQosMapping
@@ -1423,7 +1430,7 @@ pub fn rtnetlink::RouteAddRequest::message_mut(&mut self) -> &mut netlink_packet
 pub fn rtnetlink::RouteAddRequest::replace(self) -> Self
 pub fn rtnetlink::RouteAddRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::RouteAddRequest
-pub fn rtnetlink::RouteAddRequest::clone(&self) -> rtnetlink::RouteAddRequest
+pub fn rtnetlink::RouteAddRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteAddRequest
 pub fn rtnetlink::RouteAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteDelRequest
@@ -1431,7 +1438,7 @@ impl rtnetlink::RouteDelRequest
 pub async fn rtnetlink::RouteDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::RouteDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
 impl core::clone::Clone for rtnetlink::RouteDelRequest
-pub fn rtnetlink::RouteDelRequest::clone(&self) -> rtnetlink::RouteDelRequest
+pub fn rtnetlink::RouteDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteDelRequest
 pub fn rtnetlink::RouteDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteGetRequest
@@ -1439,7 +1446,7 @@ impl rtnetlink::RouteGetRequest
 pub fn rtnetlink::RouteGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::route::message::RouteMessage, rtnetlink::Error>> + core::marker::Send
 pub fn rtnetlink::RouteGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
 impl core::clone::Clone for rtnetlink::RouteGetRequest
-pub fn rtnetlink::RouteGetRequest::clone(&self) -> rtnetlink::RouteGetRequest
+pub fn rtnetlink::RouteGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteGetRequest
 pub fn rtnetlink::RouteGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteHandle(_)
@@ -1449,7 +1456,7 @@ pub fn rtnetlink::RouteHandle::del(&self, netlink_packet_route::route::message::
 pub fn rtnetlink::RouteHandle::get(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteGetRequest
 pub fn rtnetlink::RouteHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::RouteHandle
-pub fn rtnetlink::RouteHandle::clone(&self) -> rtnetlink::RouteHandle
+pub fn rtnetlink::RouteHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteHandle
 pub fn rtnetlink::RouteHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteMessageBuilder<T>
@@ -1516,7 +1523,7 @@ pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::default() -
 impl core::default::Default for rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>
 pub fn rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>::default() -> Self
 impl<T: core::clone::Clone> core::clone::Clone for rtnetlink::RouteMessageBuilder<T>
-pub fn rtnetlink::RouteMessageBuilder<T>::clone(&self) -> rtnetlink::RouteMessageBuilder<T>
+pub fn rtnetlink::RouteMessageBuilder<T>::clone(&self) -> Self
 impl<T: core::fmt::Debug> core::fmt::Debug for rtnetlink::RouteMessageBuilder<T>
 pub fn rtnetlink::RouteMessageBuilder<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteNextHopBuilder
@@ -1534,7 +1541,7 @@ pub fn rtnetlink::RouteNextHopBuilder::seg6(self, netlink_packet_route::route::s
 pub fn rtnetlink::RouteNextHopBuilder::via(self, core::net::ip_addr::IpAddr) -> core::result::Result<Self, rtnetlink::InvalidRouteMessage>
 pub fn rtnetlink::RouteNextHopBuilder::weight(self, u8) -> Self
 impl core::clone::Clone for rtnetlink::RouteNextHopBuilder
-pub fn rtnetlink::RouteNextHopBuilder::clone(&self) -> rtnetlink::RouteNextHopBuilder
+pub fn rtnetlink::RouteNextHopBuilder::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteNextHopBuilder
 pub fn rtnetlink::RouteNextHopBuilder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleAddRequest
@@ -1544,7 +1551,7 @@ pub fn rtnetlink::RuleAddRequest::message_mut(&mut self) -> &mut netlink_packet_
 pub fn rtnetlink::RuleAddRequest::replace(self) -> Self
 pub fn rtnetlink::RuleAddRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::RuleAddRequest
-pub fn rtnetlink::RuleAddRequest::clone(&self) -> rtnetlink::RuleAddRequest
+pub fn rtnetlink::RuleAddRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RuleAddRequest
 pub fn rtnetlink::RuleAddRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleDelRequest
@@ -1552,7 +1559,7 @@ impl rtnetlink::RuleDelRequest
 pub async fn rtnetlink::RuleDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::RuleDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
 impl core::clone::Clone for rtnetlink::RuleDelRequest
-pub fn rtnetlink::RuleDelRequest::clone(&self) -> rtnetlink::RuleDelRequest
+pub fn rtnetlink::RuleDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RuleDelRequest
 pub fn rtnetlink::RuleDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleGetRequest
@@ -1560,7 +1567,7 @@ impl rtnetlink::RuleGetRequest
 pub fn rtnetlink::RuleGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::rule::message::RuleMessage, rtnetlink::Error>> + core::marker::Send
 pub fn rtnetlink::RuleGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
 impl core::clone::Clone for rtnetlink::RuleGetRequest
-pub fn rtnetlink::RuleGetRequest::clone(&self) -> rtnetlink::RuleGetRequest
+pub fn rtnetlink::RuleGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RuleGetRequest
 pub fn rtnetlink::RuleGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleHandle(_)
@@ -1570,7 +1577,7 @@ pub fn rtnetlink::RuleHandle::del(&self, netlink_packet_route::rule::message::Ru
 pub fn rtnetlink::RuleHandle::get(&self, rtnetlink::IpVersion) -> rtnetlink::RuleGetRequest
 pub fn rtnetlink::RuleHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::RuleHandle
-pub fn rtnetlink::RuleHandle::clone(&self) -> rtnetlink::RuleHandle
+pub fn rtnetlink::RuleHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RuleHandle
 pub fn rtnetlink::RuleHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleMessageBuilder<T>
@@ -1602,59 +1609,75 @@ pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>::default() ->
 impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv6Addr>
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv6Addr>::default() -> Self
 impl<T: core::clone::Clone> core::clone::Clone for rtnetlink::RuleMessageBuilder<T>
-pub fn rtnetlink::RuleMessageBuilder<T>::clone(&self) -> rtnetlink::RuleMessageBuilder<T>
+pub fn rtnetlink::RuleMessageBuilder<T>::clone(&self) -> Self
 impl<T: core::fmt::Debug> core::fmt::Debug for rtnetlink::RuleMessageBuilder<T>
 pub fn rtnetlink::RuleMessageBuilder<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::TcMessageBuilder
 impl rtnetlink::TcMessageBuilder
 pub fn rtnetlink::TcMessageBuilder::append_attribute(self, netlink_packet_route::tc::attribute::TcAttribute) -> Self
+pub fn rtnetlink::TcMessageBuilder::block(self, u32) -> Self
 pub fn rtnetlink::TcMessageBuilder::build(self) -> netlink_packet_route::tc::message::TcMessage
-pub fn rtnetlink::TcMessageBuilder::egress(self) -> Self
+pub fn rtnetlink::TcMessageBuilder::chain(self, u32) -> Self
+pub fn rtnetlink::TcMessageBuilder::dev(self, u32) -> Self
 pub fn rtnetlink::TcMessageBuilder::family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
 pub fn rtnetlink::TcMessageBuilder::get_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
 pub fn rtnetlink::TcMessageBuilder::handle(self, u16, u16) -> Self
-pub fn rtnetlink::TcMessageBuilder::index(self, i32) -> Self
-pub fn rtnetlink::TcMessageBuilder::ingress(self) -> Self
+pub fn rtnetlink::TcMessageBuilder::ingress_qdisc(self) -> Self
 pub fn rtnetlink::TcMessageBuilder::new() -> Self
 pub fn rtnetlink::TcMessageBuilder::parent(self, u32) -> Self
+pub fn rtnetlink::TcMessageBuilder::parent_egress(self) -> Self
+pub fn rtnetlink::TcMessageBuilder::parent_ingress(self) -> Self
+pub fn rtnetlink::TcMessageBuilder::priority(self, u16) -> Self
+pub fn rtnetlink::TcMessageBuilder::protocol(self, u16) -> Self
+pub fn rtnetlink::TcMessageBuilder::redirect(self, u32) -> core::result::Result<Self, rtnetlink::Error>
 pub fn rtnetlink::TcMessageBuilder::root(self) -> Self
-pub fn rtnetlink::TcMessageBuilder::with_index(i32) -> Self
+pub fn rtnetlink::TcMessageBuilder::target(self, rtnetlink::TcTarget) -> Self
+pub fn rtnetlink::TcMessageBuilder::u32(self, &[netlink_packet_route::tc::filters::cls_u32::TcFilterU32Option]) -> core::result::Result<Self, rtnetlink::Error>
+pub fn rtnetlink::TcMessageBuilder::with_dev(u32) -> Self
+pub fn rtnetlink::TcMessageBuilder::with_target(rtnetlink::TcTarget) -> Self
 impl core::clone::Clone for rtnetlink::TcMessageBuilder
-pub fn rtnetlink::TcMessageBuilder::clone(&self) -> rtnetlink::TcMessageBuilder
+pub fn rtnetlink::TcMessageBuilder::clone(&self) -> Self
 impl core::default::Default for rtnetlink::TcMessageBuilder
-pub fn rtnetlink::TcMessageBuilder::default() -> rtnetlink::TcMessageBuilder
+pub fn rtnetlink::TcMessageBuilder::default() -> Self
 impl core::fmt::Debug for rtnetlink::TcMessageBuilder
 pub fn rtnetlink::TcMessageBuilder::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::TrafficChainGetRequest
 impl rtnetlink::TrafficChainGetRequest
+pub fn rtnetlink::TrafficChainGetRequest::block(self, u32) -> Self
+pub fn rtnetlink::TrafficChainGetRequest::dev(self, u32) -> Self
 pub fn rtnetlink::TrafficChainGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::tc::message::TcMessage, rtnetlink::Error>> + core::marker::Send
 pub fn rtnetlink::TrafficChainGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
+pub fn rtnetlink::TrafficChainGetRequest::target(self, rtnetlink::TcTarget) -> Self
 impl core::clone::Clone for rtnetlink::TrafficChainGetRequest
-pub fn rtnetlink::TrafficChainGetRequest::clone(&self) -> rtnetlink::TrafficChainGetRequest
+pub fn rtnetlink::TrafficChainGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficChainGetRequest
 pub fn rtnetlink::TrafficChainGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::TrafficChainHandle
+pub struct rtnetlink::TrafficChainHandle(_)
 impl rtnetlink::TrafficChainHandle
 pub fn rtnetlink::TrafficChainHandle::get(&self) -> rtnetlink::TrafficChainGetRequest
-pub fn rtnetlink::TrafficChainHandle::new(rtnetlink::Handle, i32) -> Self
+pub fn rtnetlink::TrafficChainHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::TrafficChainHandle
-pub fn rtnetlink::TrafficChainHandle::clone(&self) -> rtnetlink::TrafficChainHandle
+pub fn rtnetlink::TrafficChainHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficChainHandle
 pub fn rtnetlink::TrafficChainHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::TrafficClassGetRequest
 impl rtnetlink::TrafficClassGetRequest
+pub fn rtnetlink::TrafficClassGetRequest::dev(self, u32) -> Self
 pub fn rtnetlink::TrafficClassGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::tc::message::TcMessage, rtnetlink::Error>> + core::marker::Send
 pub fn rtnetlink::TrafficClassGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
+pub fn rtnetlink::TrafficClassGetRequest::parent(self, u32) -> Self
+pub fn rtnetlink::TrafficClassGetRequest::root(self) -> Self
+pub fn rtnetlink::TrafficClassGetRequest::target(self, rtnetlink::TcTarget) -> Self
 impl core::clone::Clone for rtnetlink::TrafficClassGetRequest
-pub fn rtnetlink::TrafficClassGetRequest::clone(&self) -> rtnetlink::TrafficClassGetRequest
+pub fn rtnetlink::TrafficClassGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficClassGetRequest
 pub fn rtnetlink::TrafficClassGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::TrafficClassHandle
+pub struct rtnetlink::TrafficClassHandle(_)
 impl rtnetlink::TrafficClassHandle
 pub fn rtnetlink::TrafficClassHandle::get(&self) -> rtnetlink::TrafficClassGetRequest
-pub fn rtnetlink::TrafficClassHandle::new(rtnetlink::Handle, i32) -> Self
+pub fn rtnetlink::TrafficClassHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::TrafficClassHandle
-pub fn rtnetlink::TrafficClassHandle::clone(&self) -> rtnetlink::TrafficClassHandle
+pub fn rtnetlink::TrafficClassHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficClassHandle
 pub fn rtnetlink::TrafficClassHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::TrafficFilterDelRequest
@@ -1662,53 +1685,52 @@ impl rtnetlink::TrafficFilterDelRequest
 pub async fn rtnetlink::TrafficFilterDelRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::TrafficFilterDelRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
 impl core::clone::Clone for rtnetlink::TrafficFilterDelRequest
-pub fn rtnetlink::TrafficFilterDelRequest::clone(&self) -> rtnetlink::TrafficFilterDelRequest
+pub fn rtnetlink::TrafficFilterDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficFilterDelRequest
 pub fn rtnetlink::TrafficFilterDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::TrafficFilterGetRequest
 impl rtnetlink::TrafficFilterGetRequest
-pub fn rtnetlink::TrafficFilterGetRequest::egress(self) -> Self
+pub fn rtnetlink::TrafficFilterGetRequest::block(self, u32) -> Self
+pub fn rtnetlink::TrafficFilterGetRequest::chain(self, u32) -> Self
+pub fn rtnetlink::TrafficFilterGetRequest::dev(self, u32) -> Self
 pub fn rtnetlink::TrafficFilterGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::tc::message::TcMessage, rtnetlink::Error>> + core::marker::Send
-pub fn rtnetlink::TrafficFilterGetRequest::ingress(self) -> Self
 pub fn rtnetlink::TrafficFilterGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
+pub fn rtnetlink::TrafficFilterGetRequest::parent(self, u32) -> Self
+pub fn rtnetlink::TrafficFilterGetRequest::parent_egress(self) -> Self
+pub fn rtnetlink::TrafficFilterGetRequest::parent_ingress(self) -> Self
 pub fn rtnetlink::TrafficFilterGetRequest::root(self) -> Self
+pub fn rtnetlink::TrafficFilterGetRequest::target(self, rtnetlink::TcTarget) -> Self
 impl core::clone::Clone for rtnetlink::TrafficFilterGetRequest
-pub fn rtnetlink::TrafficFilterGetRequest::clone(&self) -> rtnetlink::TrafficFilterGetRequest
+pub fn rtnetlink::TrafficFilterGetRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficFilterGetRequest
 pub fn rtnetlink::TrafficFilterGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::TrafficFilterHandle
+pub struct rtnetlink::TrafficFilterHandle(_)
 impl rtnetlink::TrafficFilterHandle
 pub fn rtnetlink::TrafficFilterHandle::add(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::TrafficFilterNewRequest
-pub fn rtnetlink::TrafficFilterHandle::add_iface(&self) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterHandle::add_block(&self, u32) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterHandle::add_iface(&self, u32) -> rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterHandle::change(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::TrafficFilterNewRequest
-pub fn rtnetlink::TrafficFilterHandle::change_iface(&self) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterHandle::change_block(&self, u32) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterHandle::change_iface(&self, u32) -> rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterHandle::del(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::TrafficFilterDelRequest
-pub fn rtnetlink::TrafficFilterHandle::del_iface(&self) -> rtnetlink::TrafficFilterDelRequest
+pub fn rtnetlink::TrafficFilterHandle::del_block(&self, u32) -> rtnetlink::TrafficFilterDelRequest
+pub fn rtnetlink::TrafficFilterHandle::del_iface(&self, u32) -> rtnetlink::TrafficFilterDelRequest
 pub fn rtnetlink::TrafficFilterHandle::get(&self) -> rtnetlink::TrafficFilterGetRequest
-pub fn rtnetlink::TrafficFilterHandle::new(rtnetlink::Handle, i32) -> Self
+pub fn rtnetlink::TrafficFilterHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::TrafficFilterHandle::replace(&self, netlink_packet_route::tc::message::TcMessage) -> rtnetlink::TrafficFilterNewRequest
-pub fn rtnetlink::TrafficFilterHandle::replace_iface(&self) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterHandle::replace_block(&self, u32) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterHandle::replace_iface(&self, u32) -> rtnetlink::TrafficFilterNewRequest
 impl core::clone::Clone for rtnetlink::TrafficFilterHandle
-pub fn rtnetlink::TrafficFilterHandle::clone(&self) -> rtnetlink::TrafficFilterHandle
+pub fn rtnetlink::TrafficFilterHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficFilterHandle
 pub fn rtnetlink::TrafficFilterHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::TrafficFilterNewRequest
 impl rtnetlink::TrafficFilterNewRequest
-pub fn rtnetlink::TrafficFilterNewRequest::block(self, u32) -> Self
-pub fn rtnetlink::TrafficFilterNewRequest::egress(self) -> Self
 pub async fn rtnetlink::TrafficFilterNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
-pub fn rtnetlink::TrafficFilterNewRequest::index(self, i32) -> Self
-pub fn rtnetlink::TrafficFilterNewRequest::ingress(self) -> Self
 pub fn rtnetlink::TrafficFilterNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::tc::message::TcMessage
-pub fn rtnetlink::TrafficFilterNewRequest::parent(self, u32) -> Self
-pub fn rtnetlink::TrafficFilterNewRequest::priority(self, u16) -> Self
-pub fn rtnetlink::TrafficFilterNewRequest::protocol(self, u16) -> Self
-pub fn rtnetlink::TrafficFilterNewRequest::redirect(self, u32) -> core::result::Result<Self, rtnetlink::Error>
-pub fn rtnetlink::TrafficFilterNewRequest::root(self) -> Self
 pub fn rtnetlink::TrafficFilterNewRequest::set_flags(self, u16) -> Self
-pub fn rtnetlink::TrafficFilterNewRequest::u32(self, &[netlink_packet_route::tc::filters::cls_u32::TcFilterU32Option]) -> core::result::Result<Self, rtnetlink::Error>
 impl core::clone::Clone for rtnetlink::TrafficFilterNewRequest
-pub fn rtnetlink::TrafficFilterNewRequest::clone(&self) -> rtnetlink::TrafficFilterNewRequest
+pub fn rtnetlink::TrafficFilterNewRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterNewRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub const rtnetlink::NETNS_PATH: &str
