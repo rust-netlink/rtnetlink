@@ -148,3 +148,57 @@ fn set_link_layer_address(message: &mut NeighbourMessage, address: &[u8]) {
             .push(NeighbourAttribute::LinkLayerAddress(address.to_vec()));
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::net::{Ipv4Addr, Ipv6Addr};
+
+    use super::*;
+
+    #[test]
+    fn destination_infers_address_family() {
+        let v4 = NeighbourMessageBuilder::new()
+            .destination(Ipv4Addr::LOCALHOST.into())
+            .build();
+        assert_eq!(v4.header.family, AddressFamily::Inet);
+
+        let v6 = NeighbourMessageBuilder::new()
+            .destination(Ipv6Addr::LOCALHOST.into())
+            .build();
+        assert_eq!(v6.header.family, AddressFamily::Inet6);
+    }
+
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "fuchsia",
+        target_os = "android"
+    ))]
+    #[test]
+    fn link_layer_address_infers_bridge_family() {
+        let message = NeighbourMessageBuilder::new()
+            .link_layer_address(&[0x02, 0, 0, 0, 0, 1])
+            .build();
+        assert_eq!(message.header.family, AddressFamily::Bridge);
+    }
+
+    #[test]
+    fn destination_replaces_existing_value() {
+        let first = Ipv4Addr::new(192, 0, 2, 1);
+        let second = Ipv4Addr::new(192, 0, 2, 2);
+        let message = NeighbourMessageBuilder::new()
+            .destination(first.into())
+            .destination(second.into())
+            .build();
+        let destinations = message
+            .attributes
+            .iter()
+            .filter_map(|attribute| match attribute {
+                NeighbourAttribute::Destination(destination) => {
+                    Some(destination.clone())
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(destinations, vec![NeighbourAddress::Inet(second)]);
+    }
+}
