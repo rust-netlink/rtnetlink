@@ -2,6 +2,7 @@
 
 use futures_util::stream::StreamExt;
 
+use super::target::set_parent;
 use crate::{
     packet_core::{NetlinkMessage, NLM_F_ACK, NLM_F_REQUEST},
     packet_route::{
@@ -71,19 +72,19 @@ impl QDiscNewRequest {
 
     /// Set parent to root.
     pub fn root(mut self) -> Self {
-        self.message.header.parent = TcHandle::ROOT;
+        set_parent(&mut self.message, TcHandle::ROOT);
         self
     }
 
     /// Set parent
     pub fn parent(mut self, parent: u32) -> Self {
-        self.message.header.parent = parent.into();
+        set_parent(&mut self.message, parent.into());
         self
     }
 
-    /// New a ingress qdisc
-    pub fn ingress(mut self) -> Self {
-        self.message.header.parent = TcHandle::INGRESS;
+    /// Create an ingress qdisc.
+    pub fn ingress_qdisc(mut self) -> Self {
+        set_parent(&mut self.message, TcHandle::INGRESS);
         self.message.header.handle = TcHandle::from(0xffff0000);
         self.message
             .attributes
@@ -178,16 +179,16 @@ mod test {
         let (handle, test_link, _netns) = setup_env().await;
         handle
             .qdisc()
-            .add_iface(test_link.header.index as i32)
-            .ingress()
+            .add_iface(test_link.header.index)
+            .ingress_qdisc()
             .execute()
             .await
             .unwrap();
         let mut qdiscs_iter = handle
             .qdisc()
             .get()
-            .index(test_link.header.index as i32)
-            .ingress()
+            .dev(test_link.header.index)
+            .parent_ingress()
             .execute();
 
         let mut found = false;

@@ -119,24 +119,34 @@ impl Handle {
         QDiscHandle::new(self.clone())
     }
 
-    /// Create a new handle, specifically for traffic control class requests
-    /// (equivalent to `tc class show dev <interface_name>` commands)
+    /// Create a new handle for traffic control class requests
+    /// (equivalent to `tc class` commands).
+    ///
+    /// Set the target on the request, for example
+    /// `handle.traffic_class().get().dev(ifindex)`.
     #[cfg(not(target_os = "freebsd"))]
-    pub fn traffic_class(&self, ifindex: i32) -> TrafficClassHandle {
-        TrafficClassHandle::new(self.clone(), ifindex)
+    pub fn traffic_class(&self) -> TrafficClassHandle {
+        TrafficClassHandle::new(self.clone())
     }
 
-    /// Create a new handle, specifically for traffic control filter requests
-    /// (equivalent to `tc filter show dev <interface_name>` commands)
+    /// Create a new handle for traffic control filter requests
+    /// (equivalent to `tc filter` commands).
+    ///
+    /// Set the target on the request, for example
+    /// `handle.traffic_filter().get().dev(ifindex)` or
+    /// `handle.traffic_filter().get().block(block_index)`.
     #[cfg(not(target_os = "freebsd"))]
-    pub fn traffic_filter(&self, ifindex: i32) -> TrafficFilterHandle {
-        TrafficFilterHandle::new(self.clone(), ifindex)
+    pub fn traffic_filter(&self) -> TrafficFilterHandle {
+        TrafficFilterHandle::new(self.clone())
     }
 
-    /// Create a new handle, specifically for traffic control chain requests
-    /// (equivalent to `tc chain show dev <interface_name>` commands)
+    /// Create a new handle for traffic control chain requests
+    /// (equivalent to `tc chain` commands).
+    ///
+    /// Set the target on the request, for example
+    /// `handle.traffic_chain().get().dev(ifindex)`.
     #[cfg(not(target_os = "freebsd"))]
-    pub fn traffic_chain(&self, ifindex: i32) -> TrafficChainHandle {
-        TrafficChainHandle::new(self.clone(), ifindex)
+    pub fn traffic_chain(&self) -> TrafficChainHandle {
+        TrafficChainHandle::new(self.clone())
     }
 }

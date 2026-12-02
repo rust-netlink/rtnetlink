@@ -2,14 +2,15 @@
 
 use futures_util::stream::StreamExt;
 
+use super::target::{set_chain, set_parent, TcTarget};
 use crate::{
     packet_core::{NetlinkMessage, NLM_F_ACK, NLM_F_CREATE, NLM_F_REQUEST},
     packet_route::{
         tc::{
             TcAction, TcActionAttribute, TcActionGeneric, TcActionMirror,
             TcActionMirrorOption, TcActionOption, TcActionType, TcAttribute,
-            TcFilterU32, TcFilterU32Option, TcHandle, TcHeader, TcMessage,
-            TcMirror, TcMirrorActionType, TcOption, TcU32Key, TcU32Selector,
+            TcFilterU32, TcFilterU32Option, TcHandle, TcMessage, TcMirror,
+            TcMirrorActionType, TcOption, TcU32Key, TcU32Selector,
             TcU32SelectorFlags,
         },
         RouteNetlinkMessage,
@@ -81,46 +82,60 @@ impl TrafficFilterNewRequest {
         Ok(())
     }
 
-    /// Set interface index.
-    /// Equivalent to `dev STRING`, dev and block are mutually exclusive.
-    pub fn index(mut self, index: i32) -> Self {
-        self.message.header.index = index;
+    /// Set the target of the request.
+    pub fn target(mut self, target: TcTarget) -> Self {
+        target.apply(&mut self.message);
         self
     }
 
-    /// Set block index.
+    /// Restrict the request to the given interface index.
+    /// Equivalent to `dev STRING`, dev and block are mutually exclusive.
+    pub fn dev(self, index: u32) -> Self {
+        self.target(TcTarget::Dev(index))
+    }
+
+    /// Restrict the request to the given block index.
     /// Equivalent to `block BLOCK_INDEX`.
-    pub fn block(mut self, block_index: u32) -> Self {
-        self.message.header.index = TcHeader::TCM_IFINDEX_MAGIC_BLOCK as i32;
-        self.message.header.parent = block_index.into();
-        self
+    pub fn block(self, block_index: u32) -> Self {
+        self.target(TcTarget::Block(block_index))
     }
 
     /// Set parent.
-    /// Equivalent to `[ root | ingress | egress | parent CLASSID ]`
-    /// command args. They are mutually exclusive.
+    /// Equivalent to `[ root | ingress | egress | parent CLASSID ]`.
+    ///
+    /// Setting a parent cancels a previous block target.
     pub fn parent(mut self, parent: u32) -> Self {
-        self.message.header.parent = parent.into();
+        set_parent(&mut self.message, parent.into());
         self
     }
 
     /// Set parent to root.
     pub fn root(mut self) -> Self {
-        self.message.header.parent = TcHandle::ROOT;
+        set_parent(&mut self.message, TcHandle::ROOT);
         self
     }
 
-    /// Set parent to ingress.
-    pub fn ingress(mut self) -> Self {
-        self.message.header.parent =
-            TcHandle::new(0xffff, TcHandle::MIN_INGRESS);
+    /// Set parent to the ingress filter parent.
+    pub fn parent_ingress(mut self) -> Self {
+        set_parent(
+            &mut self.message,
+            TcHandle::new(0xffff, TcHandle::MIN_INGRESS),
+        );
         self
     }
 
-    /// Set parent to egress.
-    pub fn egress(mut self) -> Self {
-        self.message.header.parent =
-            TcHandle::new(0xffff, TcHandle::MIN_EGRESS);
+    /// Set parent to the egress filter parent.
+    pub fn parent_egress(mut self) -> Self {
+        set_parent(
+            &mut self.message,
+            TcHandle::new(0xffff, TcHandle::MIN_EGRESS),
+        );
+        self
+    }
+
+    /// Set the chain index.
+    pub fn chain(mut self, chain: u32) -> Self {
+        set_chain(&mut self.message, chain);
         self
     }
 
@@ -301,23 +316,23 @@ mod test {
         let (handle, test1, test2, _netns) = setup_env().await;
         handle
             .qdisc()
-            .add_iface(test1.header.index as i32)
-            .ingress()
+            .add_iface(test1.header.index)
+            .ingress_qdisc()
             .execute()
             .await
             .unwrap();
 
         handle
             .qdisc()
-            .add_iface(test2.header.index as i32)
-            .ingress()
+            .add_iface(test2.header.index)
+            .ingress_qdisc()
             .execute()
             .await
             .unwrap();
 
         handle
-            .traffic_filter(test1.header.index as i32)
-            .add_iface()
+            .traffic_filter()
+            .add_iface(test1.header.index)
             .parent(TEST_PARENT)
             .priority(0x1234)
             .protocol(ETH_P_IP)
@@ -328,8 +343,8 @@ mod test {
             .unwrap();
 
         handle
-            .traffic_filter(test1.header.index as i32)
-            .add_iface()
+            .traffic_filter()
+            .add_iface(test1.header.index)
             .parent(TEST_PARENT)
             .protocol(ETH_P_IPV6)
             .priority(0x5678)
@@ -341,8 +356,8 @@ mod test {
 
         // Creating a filter defaults to ETH_P_ALL.
         handle
-            .traffic_filter(test1.header.index as i32)
-            .add_iface()
+            .traffic_filter()
+            .add_iface(test1.header.index)
             .parent(TEST_PARENT)
             .redirect(test2.header.index)
             .unwrap()
@@ -352,8 +367,8 @@ mod test {
 
         // Verify that attempting to set 2 redirects causes and error
         assert!(handle
-            .traffic_filter(test1.header.index as i32)
-            .add_iface()
+            .traffic_filter()
+            .add_iface(test1.header.index)
             .parent(TEST_PARENT)
             .protocol(0x0003)
             .redirect(test2.header.index)
@@ -362,8 +377,9 @@ mod test {
             .is_err());
 
         let mut filters_iter = handle
-            .traffic_filter(test1.header.index as i32)
+            .traffic_filter()
             .get()
+            .dev(test1.header.index)
             .root()
             .execute();
 
