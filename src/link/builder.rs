@@ -5,7 +5,7 @@ use std::os::fd::RawFd;
 use crate::packet_route::{
     link::{
         InfoData, InfoKind, InfoPortData, InfoPortKind, LinkAttribute,
-        LinkFlags, LinkHeader, LinkInfo, LinkMessage,
+        LinkFlags, LinkHeader, LinkInfo, LinkMessage, Prop,
     },
     AddressFamily,
 };
@@ -324,6 +324,22 @@ impl<T> LinkMessageBuilder<T> {
         let mut ret = self;
         ret.port_data = Some(port_data);
         ret
+    }
+
+    /// Set the alternative names of the link.
+    ///
+    /// This is used by `RTM_NEWLINKPROP` and `RTM_DELLINKPROP`, equivalent to
+    /// `ip link property add altname ALT_IFNAME dev LINK` and
+    /// `ip link property del altname ALT_IFNAME dev LINK`.
+    pub fn alt_ifname(
+        self,
+        alt_ifnames: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        let props = alt_ifnames
+            .into_iter()
+            .map(|alt_ifname| Prop::AltIfName(alt_ifname.into()))
+            .collect();
+        self.append_extra_attribute(LinkAttribute::PropList(props))
     }
 
     pub fn build(self) -> LinkMessage {
