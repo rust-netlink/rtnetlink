@@ -1054,7 +1054,6 @@ pub struct rtnetlink::LinkNewRequest
 impl rtnetlink::LinkNewRequest
 pub async fn rtnetlink::LinkNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::LinkNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
-pub fn rtnetlink::LinkNewRequest::replace(self) -> Self
 pub fn rtnetlink::LinkNewRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::LinkNewRequest
 pub fn rtnetlink::LinkNewRequest::clone(&self) -> Self
