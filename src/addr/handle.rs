@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::net::IpAddr;
 
 use netlink_packet_route::address::AddressMessage;
 
@@ -63,14 +63,8 @@ fn build_address_message(
     address: IpAddr,
     prefix_len: u8,
 ) -> AddressMessage {
-    match address {
-        IpAddr::V4(address) => AddressMessageBuilder::<Ipv4Addr>::new()
-            .ifindex(ifindex)
-            .address(address, prefix_len)
-            .build(),
-        IpAddr::V6(address) => AddressMessageBuilder::<Ipv6Addr>::new()
-            .ifindex(ifindex)
-            .address(address, prefix_len)
-            .build(),
-    }
+    AddressMessageBuilder::<IpAddr>::new()
+        .ifindex(ifindex)
+        .address(address, prefix_len)
+        .build()
 }
