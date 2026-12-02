@@ -13,6 +13,7 @@ use netlink_packet_route::{
 
 /// Helper struct for building [NeighbourMessage].
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct NeighbourMessageBuilder {
     message: NeighbourMessage,
 }

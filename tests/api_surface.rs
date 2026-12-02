@@ -252,6 +252,59 @@ fn has_non_exhaustive_attribute(lines: &[&str], index: usize) -> bool {
     false
 }
 
+fn has_must_use_attribute(lines: &[&str], index: usize) -> bool {
+    for line in lines[..index].iter().rev() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            return false;
+        }
+        if trimmed == "#[must_use]" {
+            return true;
+        }
+        if trimmed.starts_with("pub ")
+            || trimmed.ends_with('}')
+            || trimmed.ends_with(';')
+        {
+            return false;
+        }
+    }
+    false
+}
+
+#[test]
+fn public_requests_and_builders_are_must_use() {
+    let mut missing = Vec::new();
+
+    for (path, source) in rust_sources() {
+        let lines: Vec<&str> = source.lines().collect();
+        for (index, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed
+                .strip_prefix("pub struct ")
+                .or_else(|| trimmed.strip_prefix("pub enum "))
+            else {
+                continue;
+            };
+            let name = rest
+                .split(|c: char| !c.is_alphanumeric() && c != '_')
+                .next()
+                .unwrap_or("");
+            if !(name.ends_with("Request") || name.ends_with("Builder"))
+                || has_must_use_attribute(&lines, index)
+            {
+                continue;
+            }
+            missing.push(format!("{}:{} `{name}`", path.display(), index + 1));
+        }
+    }
+
+    assert!(
+        missing.is_empty(),
+        "public request and builder types must be `#[must_use]`: \
+         {missing:#?}"
+    );
+}
+
 #[test]
 fn public_enums_are_non_exhaustive() {
     const INTENTIONALLY_CLOSED: &[&str] = &["IpVersion"];

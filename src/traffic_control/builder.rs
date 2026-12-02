@@ -16,6 +16,7 @@ use crate::Error;
 
 /// Helper struct for building [TcMessage].
 #[derive(Debug, Clone, Default)]
+#[must_use]
 pub struct TcMessageBuilder {
     message: TcMessage,
 }

@@ -13,6 +13,7 @@ use netlink_packet_route::{
 
 /// Helper struct for building [RuleMessage].
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RuleMessageBuilder<T> {
     message: RuleMessage,
     _phantom: PhantomData<T>,

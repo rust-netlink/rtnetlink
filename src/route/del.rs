@@ -9,6 +9,7 @@ use netlink_packet_route::{route::RouteMessage, RouteNetlinkMessage};
 use crate::{Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RouteDelRequest {
     handle: Handle,
     message: RouteMessage,

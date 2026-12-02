@@ -16,6 +16,7 @@ use crate::{
 /// interface, etc.) are provided, but custom requests can be made using the
 /// [`message_mut()`](#method.message_mut) accessor.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct LinkAddRequest {
     handle: Handle,
     message: LinkMessage,

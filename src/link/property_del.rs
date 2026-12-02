@@ -9,6 +9,7 @@ use netlink_packet_route::{link::LinkMessage, RouteNetlinkMessage};
 use crate::{Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct LinkDelPropRequest {
     handle: Handle,
     message: LinkMessage,

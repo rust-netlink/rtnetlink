@@ -9,6 +9,7 @@ use crate::{try_nl, Error, Handle};
 /// A request to delete an existing address label. This is equivalent to the
 /// `ip addrlabel del` command.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct AddrLabelDelRequest {
     handle: Handle,
     message: AddrLabelMessage,

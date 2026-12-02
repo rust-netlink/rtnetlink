@@ -7,6 +7,7 @@ use netlink_packet_route::{tc::TcMessage, RouteNetlinkMessage};
 use crate::{try_nl, Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct QDiscDelRequest {
     handle: Handle,
     message: TcMessage,

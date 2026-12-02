@@ -15,6 +15,7 @@ use netlink_packet_route::{
 use crate::{try_rtnl, Error, Handle, IpVersion};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct RuleGetRequest {
     handle: Handle,
     message: RuleMessage,

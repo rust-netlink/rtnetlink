@@ -70,6 +70,7 @@ impl NetnsHandle {
 ///
 /// Equivalent to iproute2's `netns_id_from_name()`.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct NetnsGetNsidRequest {
     handle: Handle,
     name: String,
@@ -121,6 +122,7 @@ impl NetnsGetNsidRequest {
 ///
 /// Equivalent to iproute2's `set_netns_id_from_name()`.
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct NetnsAssignNsidRequest {
     handle: Handle,
     name: String,

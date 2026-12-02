@@ -15,6 +15,7 @@ use super::target::{set_chain, set_parent, TcTarget};
 use crate::{try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct QDiscGetRequest {
     handle: Handle,
     message: TcMessage,
@@ -90,6 +91,7 @@ impl QDiscGetRequest {
 }
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct TrafficClassGetRequest {
     handle: Handle,
     message: TcMessage,
@@ -158,6 +160,7 @@ impl TrafficClassGetRequest {
 }
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct TrafficFilterGetRequest {
     handle: Handle,
     message: TcMessage,
@@ -254,6 +257,7 @@ impl TrafficFilterGetRequest {
 }
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct TrafficChainGetRequest {
     handle: Handle,
     message: TcMessage,

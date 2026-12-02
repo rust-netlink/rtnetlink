@@ -7,6 +7,7 @@ use netlink_packet_route::{link::LinkMessage, RouteNetlinkMessage};
 use crate::{flags::DEFAULT_NEW_FLAGS, Error, Handle};
 
 #[derive(Debug, Clone)]
+#[must_use]
 pub struct LinkNewPropRequest {
     handle: Handle,
     message: LinkMessage,
