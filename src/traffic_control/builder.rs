@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: MIT
 
 use netlink_packet_route::{
-    tc::{TcAttribute, TcHandle, TcMessage},
+    tc::{
+        TcAction, TcActionAttribute, TcActionGeneric, TcActionMirror,
+        TcActionMirrorOption, TcActionOption, TcActionType, TcAttribute,
+        TcFilterU32, TcFilterU32Option, TcHandle, TcMessage, TcMirror,
+        TcMirrorActionType, TcOption, TcU32Key, TcU32Selector,
+        TcU32SelectorFlags,
+    },
     AddressFamily,
 };
 
 use super::target::{set_chain, set_parent, TcTarget};
+use crate::Error;
 
 /// Helper struct for building [TcMessage].
 #[derive(Debug, Clone, Default)]
@@ -89,10 +96,95 @@ impl TcMessageBuilder {
         self
     }
 
+    /// Create an ingress qdisc.
+    pub fn ingress_qdisc(mut self) -> Self {
+        set_parent(&mut self.message, TcHandle::INGRESS);
+        self.message.header.handle = TcHandle::from(0xffff0000);
+        self.message
+            .attributes
+            .push(TcAttribute::Kind("ingress".to_string()));
+        self
+    }
+
     /// Sets the chain index.
     pub fn chain(mut self, chain: u32) -> Self {
         set_chain(&mut self.message, chain);
         self
+    }
+
+    /// Sets the priority.
+    ///
+    /// Equivalent to `priority PRIO` or `pref PRIO`.
+    pub fn priority(mut self, priority: u16) -> Self {
+        self.message.header.info =
+            (u32::from(priority) << 16) | (self.message.header.info & 0xffff);
+        self
+    }
+
+    /// Sets the protocol.
+    ///
+    /// Equivalent to `protocol PROT`. The protocol is converted to network
+    /// byte order.
+    pub fn protocol(mut self, protocol: u16) -> Self {
+        self.message.header.info = (self.message.header.info & 0xffff_0000)
+            | u32::from(protocol.to_be());
+        self
+    }
+
+    /// Use the 32-bit filter to match arbitrary bitfields in the packet.
+    ///
+    /// Equivalent to `tc filter ... u32`.
+    pub fn u32(mut self, options: &[TcFilterU32Option]) -> Result<Self, Error> {
+        if self
+            .message
+            .attributes
+            .iter()
+            .any(|nla| matches!(nla, TcAttribute::Kind(_)))
+        {
+            return Err(Error::InvalidNla(
+                "message kind has already been set.".to_string(),
+            ));
+        }
+        self.message
+            .attributes
+            .push(TcAttribute::Kind(TcFilterU32::KIND.to_string()));
+        let mut nla_opts = Vec::new();
+        for opt in options {
+            nla_opts.push(TcOption::U32(opt.clone()));
+        }
+        self.message.attributes.push(TcAttribute::Options(nla_opts));
+        Ok(self)
+    }
+
+    /// Use the 32-bit filter to redirect traffic.
+    ///
+    /// Equivalent to
+    /// `tc filter add [dev source] [parent ffff:] [protocol all] \
+    ///     u32 match u8 0 0 action mirred egress redirect dev dest`.
+    ///
+    /// The caller must set a compatible parent.
+    pub fn redirect(self, dst_index: u32) -> Result<Self, Error> {
+        let mut selector = TcU32Selector::default();
+        selector.flags = TcU32SelectorFlags::Terminal;
+        selector.nkeys = 1;
+        selector.keys = vec![TcU32Key::default()];
+        let mut mirror = TcMirror::default();
+        mirror.generic = TcActionGeneric::default();
+        mirror.generic.action = TcActionType::Stolen;
+        mirror.eaction = TcMirrorActionType::EgressRedir;
+        mirror.ifindex = dst_index;
+        let mut action = TcAction::default();
+        action.attributes = vec![
+            TcActionAttribute::Kind(TcActionMirror::KIND.to_string()),
+            TcActionAttribute::Options(vec![TcActionOption::Mirror(
+                TcActionMirrorOption::Parms(mirror),
+            )]),
+        ];
+        let options = vec![
+            TcFilterU32Option::Selector(selector),
+            TcFilterU32Option::Action(vec![action]),
+        ];
+        self.u32(&options)
     }
 
     /// Return a mutable reference to the message being built.
@@ -175,5 +267,46 @@ mod tests {
             message.header.parent,
             TcHandle::new(0xffff, TcHandle::MIN_INGRESS)
         );
+    }
+
+    #[test]
+    fn priority_and_protocol_share_info() {
+        let message = TcMessageBuilder::new()
+            .priority(0x1234)
+            .protocol(0x0800)
+            .build();
+        assert_eq!(message.header.info, 0x1234_0008);
+    }
+
+    #[test]
+    fn ingress_qdisc_sets_parent_handle_and_kind() {
+        let message = TcMessageBuilder::new().ingress_qdisc().build();
+        assert_eq!(message.header.parent, TcHandle::INGRESS);
+        assert_eq!(message.header.handle, 0xffff0000.into());
+        assert!(message.attributes.iter().any(|attribute| {
+            matches!(
+                attribute,
+                TcAttribute::Kind(kind) if kind == "ingress"
+            )
+        }));
+    }
+
+    #[test]
+    fn redirect_adds_u32_filter_once() {
+        let message = TcMessageBuilder::new().redirect(7).unwrap().build();
+        assert!(message
+            .attributes
+            .iter()
+            .any(|attribute| matches!(attribute, TcAttribute::Kind(_))));
+        assert!(message
+            .attributes
+            .iter()
+            .any(|attribute| matches!(attribute, TcAttribute::Options(_))));
+
+        assert!(TcMessageBuilder::new()
+            .redirect(7)
+            .unwrap()
+            .redirect(8)
+            .is_err());
     }
 }
