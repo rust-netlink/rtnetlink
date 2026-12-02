@@ -127,7 +127,6 @@ pub fn rtnetlink::AddrLabelDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>)
 pub struct rtnetlink::AddrLabelGetRequest
 impl rtnetlink::AddrLabelGetRequest
 pub fn rtnetlink::AddrLabelGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::addrlabel::message::AddrLabelMessage, rtnetlink::Error>> + core::marker::Send
-pub fn rtnetlink::AddrLabelGetRequest::match_family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
 pub fn rtnetlink::AddrLabelGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::addrlabel::message::AddrLabelMessage
 impl core::clone::Clone for rtnetlink::AddrLabelGetRequest
 pub fn rtnetlink::AddrLabelGetRequest::clone(&self) -> Self
@@ -145,10 +144,9 @@ impl core::fmt::Debug for rtnetlink::AddrLabelHandle
 pub fn rtnetlink::AddrLabelHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::AddrLabelMessageBuilder
 impl rtnetlink::AddrLabelMessageBuilder
-pub fn rtnetlink::AddrLabelMessageBuilder::address(self, core::net::ip_addr::IpAddr) -> Self
+pub fn rtnetlink::AddrLabelMessageBuilder::address(self, core::net::ip_addr::Ipv6Addr) -> Self
 pub fn rtnetlink::AddrLabelMessageBuilder::append_attribute(self, netlink_packet_route::addrlabel::attribute::AddrLabelAttribute) -> Self
 pub fn rtnetlink::AddrLabelMessageBuilder::build(self) -> netlink_packet_route::addrlabel::message::AddrLabelMessage
-pub fn rtnetlink::AddrLabelMessageBuilder::family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
 pub fn rtnetlink::AddrLabelMessageBuilder::get_mut(&mut self) -> &mut netlink_packet_route::addrlabel::message::AddrLabelMessage
 pub fn rtnetlink::AddrLabelMessageBuilder::ifindex(self, u32) -> Self
 pub fn rtnetlink::AddrLabelMessageBuilder::label(self, u32) -> Self
