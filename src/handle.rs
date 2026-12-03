@@ -48,8 +48,7 @@ impl Handle {
     ///
     /// Yields the terminal error when one is known, or `None` for a clean
     /// shutdown. This is the way to learn why the unsolicited messages stream
-    /// (returned by
-    /// [`new_multicast_connection`](crate::new_multicast_connection)) ended.
+    /// returned by `rtnetlink::new_multicast_connection()` ended.
     pub fn closed(
         &self,
     ) -> impl Future<Output = Option<Arc<NetlinkProtoError>>>

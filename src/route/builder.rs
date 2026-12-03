@@ -44,8 +44,11 @@ impl<T> RouteMessageBuilder<T> {
     ///  * scope: [RouteScope::Universe]
     ///  * kind: [RouteType::Unicast]
     ///
-    /// For using this message in querying routes, these settings
-    /// are ignored unless `NETLINK_GET_STRICT_CHK` been enabled.
+    /// These defaults are intended for route addition. When this builder is
+    /// used for a route dump, they become kernel-side filters if
+    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
+    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
+    /// `kind` to be reset to their unspecified values.
     fn new_no_address_family() -> Self {
         let mut message = RouteMessage::default();
         message.header.table = RouteHeader::RT_TABLE_MAIN;
@@ -390,8 +393,11 @@ impl RouteMessageBuilder<Ipv4Addr> {
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Inet]
     ///
-    /// For using this message in querying routes, these settings
-    /// are ignored unless `NETLINK_GET_STRICT_CHK` been enabled.
+    /// These defaults are intended for route addition. When this builder is
+    /// used for a route dump, they become kernel-side filters if
+    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
+    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
+    /// `kind` to be reset to their unspecified values.
     pub fn new() -> Self {
         let mut builder = Self::new_no_address_family();
         builder.get_mut().header.address_family = AddressFamily::Inet;
@@ -459,8 +465,11 @@ impl RouteMessageBuilder<Ipv6Addr> {
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Inet6]
     ///
-    /// For using this message in querying routes, these settings
-    /// are ignored unless `NETLINK_GET_STRICT_CHK` been enabled.
+    /// These defaults are intended for route addition. When this builder is
+    /// used for a route dump, they become kernel-side filters if
+    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
+    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
+    /// `kind` to be reset to their unspecified values.
     pub fn new() -> Self {
         let mut builder = Self::new_no_address_family();
         builder.get_mut().header.address_family = AddressFamily::Inet6;
@@ -699,8 +708,11 @@ impl RouteMessageBuilder<MplsLabel> {
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Mpls]
     ///
-    /// For using this message in querying routes, these settings
-    /// are ignored unless `NETLINK_GET_STRICT_CHK` been enabled.
+    /// These defaults are intended for route addition. When this builder is
+    /// used for a route dump, they become kernel-side filters if
+    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
+    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
+    /// `kind` to be reset to their unspecified values.
     pub fn new() -> Self {
         let mut builder = Self::new_no_address_family();
         builder.get_mut().header.address_family = AddressFamily::Mpls;

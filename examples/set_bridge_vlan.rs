@@ -101,7 +101,7 @@ async fn dump_bridge_vlan(
 ) -> Result<(), rtnetlink::Error> {
     let mut dump_link = handle
         .link()
-        .get()
+        .dump()
         .set_filter_mask(
             AddressFamily::Bridge,
             vec![LinkExtentMask::BrvlanCompressed],

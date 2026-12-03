@@ -13,17 +13,18 @@ use netlink_packet_route::{
 
 use crate::{try_rtnl, Error, Handle};
 
+/// A general `RTM_GETLINK` request.
+///
+/// Without a selector this is a dump. Calling
+/// [`LinkGetRequest::match_ifindex`] or [`LinkGetRequest::match_name`] turns
+/// it into an exact link lookup. This preserves the historical `get()` API;
+/// new code should prefer [`LinkHandle::dump`](crate::LinkHandle::dump) or the
+/// selector methods explicitly.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct LinkGetRequest {
     handle: Handle,
     message: LinkMessage,
-    // There are two ways to retrieve links: we can either dump them
-    // all and filter the result, or if we already know the index or
-    // the name of the link we're looking for, we can just retrieve
-    // that one. If `dump` is `true`, all the links are fetched.
-    // Otherwise, only the link that match the given index or name
-    // is fetched.
     dump: bool,
 }
 
@@ -36,20 +37,50 @@ impl LinkGetRequest {
         }
     }
 
-    /// Setting filter mask
+    /// Set `IFLA_EXT_MASK` and the interface family of the request.
+    ///
+    /// This controls which extended link information the kernel returns. It is
+    /// not a matching criterion.
     pub fn set_filter_mask(
         mut self,
         family: AddressFamily,
         filter_mask: Vec<LinkExtentMask>,
     ) -> Self {
         self.message.header.interface_family = family;
+        self.message.attributes.retain(|attribute| {
+            !matches!(attribute, LinkAttribute::ExtMask(_))
+        });
         self.message
             .attributes
             .push(LinkAttribute::ExtMask(filter_mask));
         self
     }
 
-    /// Execute the request
+    /// Look up a link by interface index.
+    pub fn match_ifindex(mut self, ifindex: u32) -> Self {
+        self.dump = false;
+        self.message.header.index = ifindex;
+        self
+    }
+
+    /// Look up a link by name.
+    pub fn match_name(mut self, name: impl Into<String>) -> Self {
+        self.dump = false;
+        self.message
+            .attributes
+            .retain(|attribute| !matches!(attribute, LinkAttribute::IfName(_)));
+        self.message
+            .attributes
+            .push(LinkAttribute::IfName(name.into()));
+        self
+    }
+
+    /// Return a mutable reference to the request message.
+    pub fn message_mut(&mut self) -> &mut LinkMessage {
+        &mut self.message
+    }
+
+    /// Execute the request.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<LinkMessage, Error>> + Send {
@@ -59,14 +90,7 @@ impl LinkGetRequest {
             dump,
         } = self;
 
-        let mut req =
-            NetlinkMessage::from(RouteNetlinkMessage::GetLink(message));
-
-        if dump {
-            req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
-        } else {
-            req.header.flags = NLM_F_REQUEST;
-        }
+        let req = request(message, dump);
 
         match handle.request(req) {
             Ok(response) => Either::Left(response.map(move |msg| {
@@ -77,28 +101,32 @@ impl LinkGetRequest {
             ),
         }
     }
+}
 
-    /// Return a mutable reference to the request
-    pub fn message_mut(&mut self) -> &mut LinkMessage {
-        &mut self.message
+fn request(
+    message: LinkMessage,
+    dump: bool,
+) -> NetlinkMessage<RouteNetlinkMessage> {
+    let mut req = NetlinkMessage::from(RouteNetlinkMessage::GetLink(message));
+    req.header.flags = NLM_F_REQUEST;
+    if dump {
+        req.header.flags |= NLM_F_DUMP;
     }
+    req
+}
 
-    /// Look up a link by interface index.
-    pub fn match_ifindex(mut self, ifindex: u32) -> Self {
-        self.dump = false;
-        self.message.header.index = ifindex;
-        self
-    }
+#[cfg(test)]
+mod tests {
+    use netlink_packet_core::NLM_F_DUMP;
 
-    /// Lookup a link by name
-    ///
-    /// This function requires support from your kernel (>= 2.6.33). If yours is
-    /// older, consider filtering the resulting stream of links.
-    pub fn match_name(mut self, name: impl Into<String>) -> Self {
-        self.dump = false;
-        self.message
-            .attributes
-            .push(LinkAttribute::IfName(name.into()));
-        self
+    use super::*;
+
+    #[test]
+    fn dump_flag_matches_request_mode() {
+        let dump = request(LinkMessage::default(), true);
+        assert_ne!(dump.header.flags & NLM_F_DUMP, 0);
+
+        let lookup = request(LinkMessage::default(), false);
+        assert_eq!(lookup.header.flags & NLM_F_DUMP, 0);
     }
 }

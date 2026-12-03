@@ -9,6 +9,19 @@
 //! upstream crates whose types are part of this crate's public API. `rtnetlink
 //! 1.x` relies on the `1.x` semver releases of those crates; an upstream major
 //! release requires a matching `rtnetlink` major release.
+//!
+//! # Query requests
+//!
+//! For backward compatibility, `get()` retains its historical behavior,
+//! including dump/lookup selection where it previously existed. New code
+//! should use the explicit `dump()` and `lookup()` methods where available.
+//!
+//! Requests expose only criteria that the kernel can apply itself. Additional
+//! filtering must be performed by the caller on the returned stream. Kernel
+//! dump filters generally require `NETLINK_GET_STRICT_CHK`; without it, the
+//! kernel may ignore unsupported fields. Use
+//! `rtnetlink::new_connection_with_strict_check()` when strict dump validation
+//! is required.
 
 #![allow(clippy::module_inception)]
 
@@ -58,8 +71,9 @@ pub use crate::traffic_control::{
 };
 pub use crate::{
     addr::{
-        AddressDelRequest, AddressGetRequest, AddressHandle,
-        AddressMessageBuilder, AddressNewRequest,
+        AddressDelRequest, AddressDumpRequest, AddressGetRequest,
+        AddressHandle, AddressLookupRequest, AddressMessageBuilder,
+        AddressNewRequest,
     },
     addrlabel::{
         AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelHandle,
@@ -74,23 +88,26 @@ pub use crate::{
     link::{
         AfstatsRequest, LinkAmt, LinkBareudp, LinkBatAdv, LinkBond,
         LinkBondPort, LinkBridge, LinkBridgePort, LinkCan, LinkDelPropRequest,
-        LinkDelRequest, LinkDsa, LinkDummy, LinkGeneve, LinkGetRequest,
-        LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr, LinkIfb, LinkIp6Tnl,
-        LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib, LinkMacSec, LinkMacVlan,
-        LinkMacVtap, LinkMessageBuilder, LinkNetdevsim, LinkNetkit,
-        LinkNewPropRequest, LinkNewRequest, LinkNlmon, LinkPfcp, LinkRmNet,
-        LinkSetRequest, LinkSit, LinkTeam, LinkTun, LinkUnspec, LinkVcan,
-        LinkVeth, LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6,
-        LinkVxcan, LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm, QosMapping,
+        LinkDelRequest, LinkDsa, LinkDummy, LinkDumpRequest, LinkGeneve,
+        LinkGetRequest, LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr,
+        LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib,
+        LinkMacSec, LinkMacVlan, LinkMacVtap, LinkMessageBuilder,
+        LinkNetdevsim, LinkNetkit, LinkNewPropRequest, LinkNewRequest,
+        LinkNlmon, LinkPfcp, LinkRmNet, LinkSetRequest, LinkSit, LinkTeam,
+        LinkTun, LinkUnspec, LinkVcan, LinkVeth, LinkVirtWifi, LinkVlan,
+        LinkVrf, LinkVti, LinkVti6, LinkVxcan, LinkVxlan, LinkWireguard,
+        LinkWwan, LinkXfrm, QosMapping,
     },
     multicast::MulticastGroup,
     neighbour::{
-        NeighbourDelRequest, NeighbourGetRequest, NeighbourHandle,
-        NeighbourMessageBuilder, NeighbourNewRequest,
+        NeighbourDelRequest, NeighbourDumpRequest, NeighbourGetRequest,
+        NeighbourHandle, NeighbourLookupRequest, NeighbourMessageBuilder,
+        NeighbourNewRequest,
     },
     route::{
-        InvalidRouteMessage, RouteDelRequest, RouteGetRequest, RouteHandle,
-        RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
+        InvalidRouteMessage, RouteDelRequest, RouteDumpRequest,
+        RouteGetRequest, RouteHandle, RouteLookupRequest, RouteMessageBuilder,
+        RouteNewRequest, RouteNextHopBuilder,
     },
     rule::{
         RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,

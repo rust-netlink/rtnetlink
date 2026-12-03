@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::{Ipv4Addr, Ipv6Addr};
-
 use futures_util::stream::TryStreamExt;
 use netlink_packet_route::AddressFamily;
-use rtnetlink::{new_connection, Error, Handle, RouteMessageBuilder};
+use rtnetlink::{new_connection, Error, Handle};
 
 #[tokio::main]
 async fn main() -> Result<(), ()> {
@@ -30,14 +28,7 @@ async fn dump_routes(
     handle: Handle,
     family: AddressFamily,
 ) -> Result<(), Error> {
-    let route = match family {
-        AddressFamily::Inet => RouteMessageBuilder::<Ipv4Addr>::new().build(),
-        AddressFamily::Inet6 => RouteMessageBuilder::<Ipv6Addr>::new().build(),
-        family => {
-            unreachable!("unsupported example address family: {family:?}")
-        }
-    };
-    let mut routes = handle.route().get(route).execute();
+    let mut routes = handle.route().dump().match_family(family).execute();
     while let Some(route) = routes.try_next().await? {
         println!("{route:?}");
     }
