@@ -12,9 +12,8 @@
 //!
 //! # Query requests
 //!
-//! For backward compatibility, `get()` retains its historical behavior,
-//! including dump/lookup selection where it previously existed. New code
-//! should use the explicit `dump()` and `lookup()` methods where available.
+//! Route queries use the explicit `dump()` and `lookup()` methods. The
+//! historical route-specific `get()` method has been removed.
 //!
 //! Requests expose only criteria that the kernel can apply itself. Additional
 //! filtering must be performed by the caller on the returned stream. Kernel
@@ -105,9 +104,9 @@ pub use crate::{
         NeighbourNewRequest,
     },
     route::{
-        InvalidRouteMessage, RouteDelRequest, RouteDumpRequest,
-        RouteGetRequest, RouteHandle, RouteLookupRequest, RouteMessageBuilder,
-        RouteNewRequest, RouteNextHopBuilder,
+        InvalidRouteMessage, RouteDelRequest, RouteDumpRequest, RouteHandle,
+        RouteLookupRequest, RouteMessageBuilder, RouteNewRequest,
+        RouteNextHopBuilder,
     },
     rule::{
         RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,

@@ -65,7 +65,7 @@ async fn add_route_seg6(
     segments: Vec<Ipv6Addr>,
     handle: Handle,
 ) -> Result<(), Error> {
-    let route = RouteMessageBuilder::<Ipv6Addr>::new()
+    let route = RouteMessageBuilder::<Ipv6Addr>::new_static()
         .destination_prefix(dst.ip(), dst.prefix())
         .gateway(*gateway)
         .output_seg6(mode, segments)

@@ -3,8 +3,8 @@
 use netlink_packet_route::route::RouteMessage;
 
 use crate::{
-    Handle, RouteDelRequest, RouteDumpRequest, RouteGetRequest,
-    RouteLookupRequest, RouteNewRequest,
+    Handle, RouteDelRequest, RouteDumpRequest, RouteLookupRequest,
+    RouteNewRequest,
 };
 
 #[derive(Debug, Clone)]
@@ -13,16 +13,6 @@ pub struct RouteHandle(Handle);
 impl RouteHandle {
     pub fn new(handle: Handle) -> Self {
         RouteHandle(handle)
-    }
-
-    /// Perform a general `RTM_GETROUTE` request.
-    ///
-    /// This preserves the historical behavior: the request is a dump unless
-    /// the message contains a `Destination` attribute, in which case it is an
-    /// exact route lookup. New code should prefer [`RouteHandle::dump`] or
-    /// [`RouteHandle::lookup`].
-    pub fn get(&self, route: RouteMessage) -> RouteGetRequest {
-        RouteGetRequest::new(self.0.clone(), route)
     }
 
     /// Dump routing table entries (equivalent to `ip route show`).
@@ -39,19 +29,38 @@ impl RouteHandle {
 
     /// Look up one route (equivalent to `ip route get`).
     ///
-    /// The [`RouteMessage`] is the full route lookup key and can be built with
-    /// [`crate::RouteMessageBuilder`]. This method never sets `NLM_F_DUMP`.
+    /// The [`RouteMessage`] is the full route lookup key. Use
+    /// `RouteMessageBuilder::new()` rather than
+    /// `RouteMessageBuilder::new_static()`: with `NETLINK_GET_STRICT_CHK`,
+    /// the kernel rejects nonzero table, protocol, and kind values in a
+    /// lookup request. This method never sets `NLM_F_DUMP`.
     pub fn lookup(&self, route: RouteMessage) -> RouteLookupRequest {
         RouteLookupRequest::new(self.0.clone(), route)
     }
 
     /// Add a routing table entry (equivalent to `ip route add`).
     ///
-    /// The `RouteMessage` could be built by [crate::RouteMessageBuilder].
-    /// Use [`RouteNewRequest::replace`] for `ip route replace`, or
-    /// [`RouteNewRequest::append`] for `ip route append`.
+    /// The [`RouteMessage`] can be built by `RouteMessageBuilder::new()`.
+    /// Use [`RouteHandle::add_static`] to fill the static route defaults for
+    /// unspecified fields, or `RouteMessageBuilder::new_static()` to
+    /// construct the message with those defaults. Use
+    /// [`RouteNewRequest::replace`] for
+    /// `ip route replace`, or [`RouteNewRequest::append`] for
+    /// `ip route append`.
     pub fn add(&self, route: RouteMessage) -> RouteNewRequest {
         RouteNewRequest::new(self.0.clone(), route)
+    }
+
+    /// Add a routing table entry using static route defaults.
+    ///
+    /// This is equivalent to [`RouteHandle::add`] after filling the main
+    /// table, [crate::packet_route::route::RouteProtocol::Static],
+    /// [crate::packet_route::route::RouteScope::Universe], and
+    /// [crate::packet_route::route::RouteType::Unicast] into fields left
+    /// unspecified. Explicit table, protocol, kind, or a table above 255 set
+    /// through `RTA_TABLE` is preserved.
+    pub fn add_static(&self, route: RouteMessage) -> RouteNewRequest {
+        RouteNewRequest::new_static(self.0.clone(), route)
     }
 
     /// Delete the given routing table entry (equivalent to `ip route del`)

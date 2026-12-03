@@ -40,7 +40,7 @@ async fn add_route(
     gateway: &Ipv4Network,
     handle: Handle,
 ) -> Result<(), Error> {
-    let route = RouteMessageBuilder::<Ipv4Addr>::new()
+    let route = RouteMessageBuilder::<Ipv4Addr>::new_static()
         .destination_prefix(dest.ip(), dest.prefix())
         .gateway(gateway.ip())
         .table_id(TEST_TABLE_ID)

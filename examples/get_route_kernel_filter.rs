@@ -2,12 +2,7 @@
 
 use futures_util::stream::TryStreamExt;
 use rtnetlink::{
-    new_connection,
-    packet_route::{
-        route::{RouteProtocol, RouteType},
-        AddressFamily,
-    },
-    sys::AsyncSocket,
+    new_connection, packet_route::AddressFamily, sys::AsyncSocket,
 };
 
 /// Dump IPv4 routes on table 254 only
@@ -28,8 +23,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .dump()
         .match_family(AddressFamily::Inet)
         .match_table(254)
-        .match_protocol(RouteProtocol::Unspec)
-        .match_kind(RouteType::Unspec)
         .execute();
     while let Some(route) = routes.try_next().await? {
         println!("{route:?}");

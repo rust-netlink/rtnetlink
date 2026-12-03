@@ -38,27 +38,23 @@ pub struct RouteNextHopBuilder {
 }
 
 impl<T> RouteMessageBuilder<T> {
-    /// Create default RouteMessage with header set to:
-    ///  * route: [RouteHeader::RT_TABLE_MAIN]
-    ///  * protocol: [RouteProtocol::Static]
-    ///  * scope: [RouteScope::Universe]
-    ///  * kind: [RouteType::Unicast]
+    /// Create a builder whose message contains only the default
+    /// [`RouteMessage`] values.
     ///
-    /// These defaults are intended for route addition. When this builder is
-    /// used for a route dump, they become kernel-side filters if
-    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
-    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
-    /// `kind` to be reset to their unspecified values.
+    /// In particular, the table, protocol, scope, and kind remain at their
+    /// defaults. This makes the built message suitable for route dumps and
+    /// lookups as well as operations which rely on kernel defaults. Use
+    /// `new_static()` for static route addition defaults.
     fn new_no_address_family() -> Self {
-        let mut message = RouteMessage::default();
-        message.header.table = RouteHeader::RT_TABLE_MAIN;
-        message.header.protocol = RouteProtocol::Static;
-        message.header.scope = RouteScope::Universe;
-        message.header.kind = RouteType::Unicast;
         Self {
-            message,
+            message: RouteMessage::default(),
             _phantom: Default::default(),
         }
+    }
+
+    fn with_static_defaults(mut self) -> Self {
+        apply_static_defaults(&mut self.message);
+        self
     }
 
     /// Sets the input interface index.
@@ -319,7 +315,8 @@ impl<T> RouteMessageBuilder<T> {
 
     /// Sets the route table ID.
     ///
-    /// Default is main route table.
+    /// The default is [RouteHeader::RT_TABLE_UNSPEC]. Use `new_static()` to
+    /// start with the main route table.
     pub fn table_id(mut self, table: u32) -> Self {
         if table > 255 {
             self.message.attributes.push(RouteAttribute::Table(table));
@@ -338,7 +335,8 @@ impl<T> RouteMessageBuilder<T> {
 
     /// Sets the route protocol.
     ///
-    /// Default is static route protocol.
+    /// The default is [RouteProtocol::Unspec]. Use `new_static()` to start
+    /// with [RouteProtocol::Static].
     pub fn protocol(mut self, protocol: RouteProtocol) -> Self {
         self.message.header.protocol = protocol;
         self
@@ -346,7 +344,8 @@ impl<T> RouteMessageBuilder<T> {
 
     /// Sets the route scope.
     ///
-    /// Default is universe route scope.
+    /// The default is [RouteScope::Universe]. `new_static()` also uses
+    /// [RouteScope::Universe].
     pub fn scope(mut self, scope: RouteScope) -> Self {
         self.message.header.scope = scope;
         self
@@ -354,7 +353,8 @@ impl<T> RouteMessageBuilder<T> {
 
     /// Sets the route kind.
     ///
-    /// Default is unicast route kind.
+    /// The default is [RouteType::Unspec]. Use `new_static()` to start with
+    /// [RouteType::Unicast].
     pub fn kind(mut self, kind: RouteType) -> Self {
         self.message.header.kind = kind;
         self
@@ -386,22 +386,31 @@ impl<T> RouteMessageBuilder<T> {
 }
 
 impl RouteMessageBuilder<Ipv4Addr> {
-    /// Create default RouteMessage with header set to:
-    ///  * route: [RouteHeader::RT_TABLE_MAIN]
+    /// Create a neutral `RouteMessageBuilder` with
+    /// [AddressFamily::Inet].
+    ///
+    /// The table, protocol, and kind remain unspecified. This is suitable for
+    /// route dumps and lookups. Use `new_static()` for static route addition
+    /// defaults.
+    pub fn new() -> Self {
+        let mut builder = Self::new_no_address_family();
+        builder.get_mut().header.address_family = AddressFamily::Inet;
+        builder
+    }
+
+    /// Create a `RouteMessageBuilder` with static IPv4 route addition
+    /// defaults:
+    ///  * table: [RouteHeader::RT_TABLE_MAIN]
     ///  * protocol: [RouteProtocol::Static]
     ///  * scope: [RouteScope::Universe]
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Inet]
     ///
-    /// These defaults are intended for route addition. When this builder is
-    /// used for a route dump, they become kernel-side filters if
-    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
-    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
-    /// `kind` to be reset to their unspecified values.
-    pub fn new() -> Self {
-        let mut builder = Self::new_no_address_family();
-        builder.get_mut().header.address_family = AddressFamily::Inet;
-        builder
+    /// These defaults are intended for route addition. Do not use this
+    /// message as a route lookup key; strict checking rejects nonzero table,
+    /// protocol, and kind values.
+    pub fn new_static() -> Self {
+        Self::new().with_static_defaults()
     }
 
     /// Sets the source address prefix.
@@ -458,22 +467,31 @@ impl Default for RouteMessageBuilder<Ipv4Addr> {
 }
 
 impl RouteMessageBuilder<Ipv6Addr> {
-    /// Create default RouteMessage with header set to:
-    ///  * route: [RouteHeader::RT_TABLE_MAIN]
+    /// Create a neutral `RouteMessageBuilder` with
+    /// [AddressFamily::Inet6].
+    ///
+    /// The table, protocol, and kind remain unspecified. This is suitable for
+    /// route dumps and lookups. Use `new_static()` for static route addition
+    /// defaults.
+    pub fn new() -> Self {
+        let mut builder = Self::new_no_address_family();
+        builder.get_mut().header.address_family = AddressFamily::Inet6;
+        builder
+    }
+
+    /// Create a `RouteMessageBuilder` with static IPv6 route addition
+    /// defaults:
+    ///  * table: [RouteHeader::RT_TABLE_MAIN]
     ///  * protocol: [RouteProtocol::Static]
     ///  * scope: [RouteScope::Universe]
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Inet6]
     ///
-    /// These defaults are intended for route addition. When this builder is
-    /// used for a route dump, they become kernel-side filters if
-    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
-    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
-    /// `kind` to be reset to their unspecified values.
-    pub fn new() -> Self {
-        let mut builder = Self::new_no_address_family();
-        builder.get_mut().header.address_family = AddressFamily::Inet6;
-        builder
+    /// These defaults are intended for route addition. Do not use this
+    /// message as a route lookup key; strict checking rejects nonzero table,
+    /// protocol, and kind values.
+    pub fn new_static() -> Self {
+        Self::new().with_static_defaults()
     }
 
     /// Sets the source address prefix.
@@ -560,8 +578,27 @@ impl fmt::Display for InvalidRouteMessage {
 impl std::error::Error for InvalidRouteMessage {}
 
 impl RouteMessageBuilder<IpAddr> {
+    /// Create a neutral `RouteMessageBuilder`.
+    ///
+    /// The address family, table, protocol, and kind remain unspecified until
+    /// they are set. This is suitable for route dumps and lookups. Use
+    /// `new_static()` for static route addition defaults.
     pub fn new() -> Self {
         Self::new_no_address_family()
+    }
+
+    /// Create a `RouteMessageBuilder` with static route addition defaults:
+    ///  * table: [RouteHeader::RT_TABLE_MAIN]
+    ///  * protocol: [RouteProtocol::Static]
+    ///  * scope: [RouteScope::Universe]
+    ///  * kind: [RouteType::Unicast]
+    ///
+    /// The address family remains [AddressFamily::Unspec] until an address is
+    /// supplied. These defaults are intended for route addition. Do not use
+    /// this message as a route lookup key; strict checking rejects nonzero
+    /// table, protocol, and kind values.
+    pub fn new_static() -> Self {
+        Self::new().with_static_defaults()
     }
 
     /// Sets the source address prefix.
@@ -701,22 +738,30 @@ impl Default for RouteMessageBuilder<IpAddr> {
 
 #[cfg(all(not(target_os = "android"), not(target_os = "freebsd")))]
 impl RouteMessageBuilder<MplsLabel> {
-    /// Create default RouteMessage with header set to:
-    ///  * route: [RouteHeader::RT_TABLE_MAIN]
+    /// Create a neutral `RouteMessageBuilder` with [AddressFamily::Mpls].
+    ///
+    /// The table, protocol, and kind remain unspecified. This is suitable for
+    /// route dumps and lookups. Use `new_static()` for static route addition
+    /// defaults.
+    pub fn new() -> Self {
+        let mut builder = Self::new_no_address_family();
+        builder.get_mut().header.address_family = AddressFamily::Mpls;
+        builder
+    }
+
+    /// Create a `RouteMessageBuilder` with static MPLS route addition
+    /// defaults:
+    ///  * table: [RouteHeader::RT_TABLE_MAIN]
     ///  * protocol: [RouteProtocol::Static]
     ///  * scope: [RouteScope::Universe]
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Mpls]
     ///
-    /// These defaults are intended for route addition. When this builder is
-    /// used for a route dump, they become kernel-side filters if
-    /// `NETLINK_GET_STRICT_CHK` is enabled. When used for an exact route
-    /// lookup, strict checking requires `table`, `protocol`, `scope`, and
-    /// `kind` to be reset to their unspecified values.
-    pub fn new() -> Self {
-        let mut builder = Self::new_no_address_family();
-        builder.get_mut().header.address_family = AddressFamily::Mpls;
-        builder
+    /// These defaults are intended for route addition. Do not use this
+    /// message as a route lookup key; strict checking rejects nonzero table,
+    /// protocol, and kind values.
+    pub fn new_static() -> Self {
+        Self::new().with_static_defaults()
     }
 
     #[cfg(not(target_os = "android"))]
@@ -742,6 +787,23 @@ impl RouteMessageBuilder<MplsLabel> {
 impl Default for RouteMessageBuilder<MplsLabel> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+pub(crate) fn apply_static_defaults(message: &mut RouteMessage) {
+    if message.header.table == RouteHeader::RT_TABLE_UNSPEC
+        && !message
+            .attributes
+            .iter()
+            .any(|attribute| matches!(attribute, RouteAttribute::Table(_)))
+    {
+        message.header.table = RouteHeader::RT_TABLE_MAIN;
+    }
+    if message.header.protocol == RouteProtocol::Unspec {
+        message.header.protocol = RouteProtocol::Static;
+    }
+    if message.header.kind == RouteType::Unspec {
+        message.header.kind = RouteType::Unicast;
     }
 }
 
@@ -878,5 +940,60 @@ impl RouteNextHopBuilder {
 
     pub fn build(self) -> RouteNextHop {
         self.nexthop
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_ipv4_builder_is_operation_neutral() {
+        let message = RouteMessageBuilder::<Ipv4Addr>::new().build();
+
+        assert_eq!(message.header.address_family, AddressFamily::Inet);
+        assert_eq!(message.header.table, RouteHeader::RT_TABLE_UNSPEC);
+        assert_eq!(message.header.protocol, RouteProtocol::Unspec);
+        assert_eq!(message.header.scope, RouteScope::Universe);
+        assert_eq!(message.header.kind, RouteType::Unspec);
+    }
+
+    #[test]
+    fn new_static_ipv4_builder_sets_route_add_defaults() {
+        let message = RouteMessageBuilder::<Ipv4Addr>::new_static().build();
+
+        assert_eq!(message.header.address_family, AddressFamily::Inet);
+        assert_eq!(message.header.table, RouteHeader::RT_TABLE_MAIN);
+        assert_eq!(message.header.protocol, RouteProtocol::Static);
+        assert_eq!(message.header.scope, RouteScope::Universe);
+        assert_eq!(message.header.kind, RouteType::Unicast);
+    }
+
+    #[test]
+    fn static_defaults_preserve_explicit_values() {
+        let mut message = RouteMessage::default();
+        message.header.table = 100;
+        message.header.protocol = RouteProtocol::Boot;
+        message.header.kind = RouteType::BlackHole;
+
+        apply_static_defaults(&mut message);
+
+        assert_eq!(message.header.table, 100);
+        assert_eq!(message.header.protocol, RouteProtocol::Boot);
+        assert_eq!(message.header.scope, RouteScope::Universe);
+        assert_eq!(message.header.kind, RouteType::BlackHole);
+    }
+
+    #[test]
+    fn static_defaults_preserve_rta_table() {
+        let mut message = RouteMessage::default();
+        message.attributes.push(RouteAttribute::Table(300));
+
+        apply_static_defaults(&mut message);
+
+        assert_eq!(message.header.table, RouteHeader::RT_TABLE_UNSPEC);
+        assert_eq!(message.attributes, vec![RouteAttribute::Table(300)]);
+        assert_eq!(message.header.protocol, RouteProtocol::Static);
+        assert_eq!(message.header.kind, RouteType::Unicast);
     }
 }

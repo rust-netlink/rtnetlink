@@ -54,7 +54,7 @@ async fn add_route(
         .header
         .index;
 
-    let route = RouteMessageBuilder::<Ipv4Addr>::new()
+    let route = RouteMessageBuilder::<Ipv4Addr>::new_static()
         .destination_prefix(dest.ip(), dest.prefix())
         .output_interface(iface_idx)
         .pref_source(source)

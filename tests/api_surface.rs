@@ -35,8 +35,8 @@ fn crate_root_types_are_nameable() {
         MulticastGroup, NeighbourDelRequest, NeighbourDumpRequest,
         NeighbourGetRequest, NeighbourHandle, NeighbourLookupRequest,
         NeighbourMessageBuilder, NeighbourNewRequest, NetlinkMessageStream,
-        QosMapping, RouteDelRequest, RouteDumpRequest, RouteGetRequest,
-        RouteHandle, RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
+        QosMapping, RouteDelRequest, RouteDumpRequest, RouteHandle,
+        RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
         RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,
         RuleNewRequest,
     };
