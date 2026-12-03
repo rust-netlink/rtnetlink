@@ -12,9 +12,11 @@ use crate::{try_rtnl, Error, Handle};
 
 /// A request to look up one route using `RTM_GETROUTE` without `NLM_F_DUMP`.
 ///
-/// The full [`RouteMessage`] is the route lookup key. It can be built with
-/// [`RouteMessageBuilder`](crate::RouteMessageBuilder) or
-/// [`RouteNextHopBuilder`](crate::RouteNextHopBuilder).
+/// The full [`RouteMessage`] is the route lookup key. Build the message with
+/// `RouteMessageBuilder::new()` or `RouteNextHopBuilder`. Do not use the
+/// add-oriented `RouteMessageBuilder::new_static()`: with
+/// `NETLINK_GET_STRICT_CHK`, the kernel rejects nonzero table, protocol, and
+/// kind values in a lookup request.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct RouteLookupRequest {

@@ -6,6 +6,7 @@ use netlink_packet_core::{
 };
 use netlink_packet_route::{route::RouteMessage, RouteNetlinkMessage};
 
+use super::builder::apply_static_defaults;
 use crate::{
     flags::{replacement_flags, DEFAULT_NEW_FLAGS},
     try_nl, Error, Handle,
@@ -14,6 +15,7 @@ use crate::{
 /// A request using `RTM_NEWROUTE`.
 ///
 /// Use [`crate::RouteHandle::add`] for `ip route add`,
+/// [`crate::RouteHandle::add_static`] for the static route defaults,
 /// [`RouteNewRequest::replace`] for `ip route replace`, or
 /// [`RouteNewRequest::append`] for `ip route append`.
 #[derive(Debug, Clone)]
@@ -31,6 +33,14 @@ impl RouteNewRequest {
             message,
             flags: DEFAULT_NEW_FLAGS,
         }
+    }
+
+    pub(crate) fn new_static(
+        handle: Handle,
+        mut message: RouteMessage,
+    ) -> Self {
+        apply_static_defaults(&mut message);
+        Self::new(handle, message)
     }
 
     pub fn message_mut(&mut self) -> &mut RouteMessage {

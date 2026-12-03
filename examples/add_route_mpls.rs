@@ -55,7 +55,7 @@ async fn add_route_mpls(
     output_label: MplsLabel,
     handle: Handle,
 ) -> Result<(), Error> {
-    let route = RouteMessageBuilder::<MplsLabel>::new()
+    let route = RouteMessageBuilder::<MplsLabel>::new_static()
         .label(input_label)
         .via(gateway.ip())
         .output_mpls(vec![output_label])
