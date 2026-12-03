@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::Ipv4Addr;
-
 use futures_util::stream::TryStreamExt;
 use rtnetlink::{
     new_connection,
-    packet_route::route::{RouteProtocol, RouteScope, RouteType},
+    packet_route::{
+        route::{RouteProtocol, RouteType},
+        AddressFamily,
+    },
     sys::AsyncSocket,
-    RouteMessageBuilder,
 };
 
 /// Dump IPv4 routes on table 254 only
@@ -23,13 +23,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(connection);
 
     println!("dumping routes for IPv4 in table 254");
-    let route = RouteMessageBuilder::<Ipv4Addr>::new()
-        .table_id(254)
-        .protocol(RouteProtocol::Unspec)
-        .scope(RouteScope::Universe)
-        .kind(RouteType::Unspec)
-        .build();
-    let mut routes = handle.route().get(route).execute();
+    let mut routes = handle
+        .route()
+        .dump()
+        .match_family(AddressFamily::Inet)
+        .match_table(254)
+        .match_protocol(RouteProtocol::Unspec)
+        .match_kind(RouteType::Unspec)
+        .execute();
     while let Some(route) = routes.try_next().await? {
         println!("{route:?}");
     }

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 use super::{
-    AfstatsRequest, LinkDelPropRequest, LinkDelRequest, LinkGetRequest,
-    LinkNewPropRequest, LinkNewRequest, LinkSetRequest, LinkUnspec,
+    AfstatsRequest, LinkDelPropRequest, LinkDelRequest, LinkDumpRequest,
+    LinkGetRequest, LinkNewPropRequest, LinkNewRequest, LinkSetRequest,
+    LinkUnspec,
 };
 use crate::{
     packet_core::{NLM_F_ACK, NLM_F_REQUEST},
@@ -81,9 +82,21 @@ impl LinkHandle {
         self.del(LinkUnspec::new_with_ifindex(ifindex).build())
     }
 
-    /// Retrieve the list of links (equivalent to `ip link show`)
+    /// Perform a general `RTM_GETLINK` request.
+    ///
+    /// Without a selector this dumps links. Calling
+    /// [`LinkGetRequest::match_ifindex`] or [`LinkGetRequest::match_name`]
+    /// turns it into an exact lookup.
     pub fn get(&self) -> LinkGetRequest {
         LinkGetRequest::new(self.0.clone())
+    }
+
+    /// Dump links (equivalent to `ip link show`).
+    ///
+    /// The kernel supports filtering the dump by master interface and link
+    /// kind. Other criteria must be applied to the returned stream.
+    pub fn dump(&self) -> LinkDumpRequest {
+        LinkDumpRequest::new(self.0.clone())
     }
 
     /// Retrieve address-family specific statistics (equivalent to `ip link

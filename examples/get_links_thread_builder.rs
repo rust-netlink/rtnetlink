@@ -83,7 +83,7 @@ async fn get_link_by_name(
 }
 
 async fn dump_links(handle: Handle) -> Result<(), Error> {
-    let mut links = handle.link().get().execute();
+    let mut links = handle.link().dump().execute();
     'outer: while let Some(msg) = links.try_next().await? {
         for nla in msg.attributes.into_iter() {
             if let LinkAttribute::IfName(name) = nla {
@@ -100,7 +100,7 @@ async fn dump_links(handle: Handle) -> Result<(), Error> {
 async fn dump_bridge_filter_info(handle: Handle) -> Result<(), Error> {
     let mut links = handle
         .link()
-        .get()
+        .dump()
         .set_filter_mask(AddressFamily::Bridge, vec![LinkExtentMask::Brvlan])
         .execute();
     'outer: while let Some(msg) = links.try_next().await? {

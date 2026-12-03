@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use futures_util::stream::TryStreamExt;
-use netlink_packet_route::{neighbour::NeighbourFlags, AddressFamily};
+use netlink_packet_route::AddressFamily;
 use rtnetlink::{new_connection, Error, Handle};
 
 #[tokio::main]
@@ -26,7 +26,7 @@ async fn main() -> Result<(), ()> {
 async fn dump_neighbours(handle: Handle) -> Result<(), Error> {
     let mut neighbours = handle
         .neighbour()
-        .get()
+        .dump()
         .match_family(AddressFamily::Inet)
         .execute();
     while let Some(route) = neighbours.try_next().await? {
@@ -38,9 +38,8 @@ async fn dump_neighbours(handle: Handle) -> Result<(), Error> {
 async fn dump_neighbours_bridge(handle: Handle) -> Result<(), Error> {
     let mut neighbours = handle
         .neighbour()
-        .get()
+        .dump()
         .match_family(AddressFamily::Bridge)
-        .match_flags(NeighbourFlags::Own)
         .execute();
     while let Some(route) = neighbours.try_next().await? {
         println!("{route:?}");

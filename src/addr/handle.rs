@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv6Addr};
 
 use netlink_packet_route::address::AddressMessage;
 
-use super::{AddressDelRequest, AddressGetRequest, AddressNewRequest};
+use super::{
+    AddressDelRequest, AddressDumpRequest, AddressGetRequest,
+    AddressLookupRequest, AddressNewRequest,
+};
 use crate::{AddressMessageBuilder, Handle};
 
 #[derive(Debug, Clone)]
@@ -15,9 +18,27 @@ impl AddressHandle {
         AddressHandle(handle)
     }
 
-    /// Retrieve the list of ip addresses (equivalent to `ip addr show`)
+    /// Dump addresses (equivalent to `ip addr show`).
+    ///
+    /// This is the historical `get()` operation and preserves its behavior.
     pub fn get(&self) -> AddressGetRequest {
-        AddressGetRequest::new(self.0.clone())
+        AddressDumpRequest::new(self.0.clone())
+    }
+
+    /// Dump addresses (equivalent to `ip addr show`).
+    ///
+    /// The kernel supports filtering the dump by address family and interface
+    /// index. Other criteria must be applied to the returned stream.
+    pub fn dump(&self) -> AddressDumpRequest {
+        AddressDumpRequest::new(self.0.clone())
+    }
+
+    /// Look up one IPv6 address.
+    ///
+    /// IPv4 does not provide a single-address `RTM_GETADDR` operation. Use
+    /// [`AddressHandle::dump`] for IPv4 addresses.
+    pub fn lookup(&self, address: Ipv6Addr) -> AddressLookupRequest {
+        AddressLookupRequest::new(self.0.clone(), address)
     }
 
     /// Add an ip address on an interface (equivalent to `ip addr add`).

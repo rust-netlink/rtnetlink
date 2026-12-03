@@ -5,8 +5,8 @@ use std::net::IpAddr;
 use netlink_packet_route::neighbour::NeighbourMessage;
 
 use crate::{
-    Handle, NeighbourDelRequest, NeighbourGetRequest, NeighbourMessageBuilder,
-    NeighbourNewRequest,
+    Handle, NeighbourDelRequest, NeighbourDumpRequest, NeighbourGetRequest,
+    NeighbourLookupRequest, NeighbourMessageBuilder, NeighbourNewRequest,
 };
 
 #[derive(Debug, Clone)]
@@ -17,9 +17,39 @@ impl NeighbourHandle {
         NeighbourHandle(handle)
     }
 
-    /// List neighbour entries (equivalent to `ip neighbour show`)
+    /// Dump neighbour entries (equivalent to `ip neighbour show`).
+    ///
+    /// This is the historical `get()` operation and preserves its behavior.
     pub fn get(&self) -> NeighbourGetRequest {
-        NeighbourGetRequest::new(self.0.clone())
+        NeighbourDumpRequest::new(self.0.clone())
+    }
+
+    /// Dump neighbour entries (equivalent to `ip neighbour show`).
+    ///
+    /// The kernel supports filtering the dump by family, proxy flag, interface
+    /// index, and master interface. Other criteria must be applied to the
+    /// returned stream.
+    pub fn dump(&self) -> NeighbourDumpRequest {
+        NeighbourDumpRequest::new(self.0.clone())
+    }
+
+    /// Look up one neighbour entry.
+    pub fn lookup(
+        &self,
+        ifindex: u32,
+        destination: IpAddr,
+    ) -> NeighbourLookupRequest {
+        NeighbourLookupRequest::new(
+            self.0.clone(),
+            Some(ifindex),
+            destination,
+            false,
+        )
+    }
+
+    /// Look up one proxy neighbour entry.
+    pub fn lookup_proxy(&self, destination: IpAddr) -> NeighbourLookupRequest {
+        NeighbourLookupRequest::new(self.0.clone(), None, destination, true)
     }
 
     /// Add a new neighbour entry (equivalent to `ip neighbour add`).
