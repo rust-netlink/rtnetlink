@@ -104,9 +104,8 @@ pub use crate::{
         NeighbourNewRequest,
     },
     route::{
-        InvalidRouteMessage, RouteDelRequest, RouteDumpRequest, RouteHandle,
-        RouteLookupRequest, RouteMessageBuilder, RouteNewRequest,
-        RouteNextHopBuilder,
+        RouteDelRequest, RouteDumpRequest, RouteHandle, RouteLookupRequest,
+        RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
     },
     rule::{
         RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,

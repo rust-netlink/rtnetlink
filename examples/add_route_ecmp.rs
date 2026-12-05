@@ -75,13 +75,11 @@ async fn add_route_ecmp(
                 .interface(iface_index)
                 .weight(weight1)
                 .via(via1.into())
-                .unwrap()
                 .build(),
             RouteNextHopBuilder::new_ipv4()
                 .interface(iface_index)
                 .weight(weight2)
                 .via(via2.into())
-                .unwrap()
                 .build(),
         ])
         .build();

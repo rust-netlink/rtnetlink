@@ -12,7 +12,6 @@ use netlink_packet_route::{
 };
 
 use super::target::{set_chain, set_parent, TcTarget};
-use crate::Error;
 
 /// Helper struct for building [TcMessage].
 #[derive(Debug, Clone, Default)]
@@ -134,27 +133,18 @@ impl TcMessageBuilder {
 
     /// Use the 32-bit filter to match arbitrary bitfields in the packet.
     ///
-    /// Equivalent to `tc filter ... u32`.
-    pub fn u32(mut self, options: &[TcFilterU32Option]) -> Result<Self, Error> {
-        if self
-            .message
-            .attributes
-            .iter()
-            .any(|nla| matches!(nla, TcAttribute::Kind(_)))
-        {
-            return Err(Error::InvalidNla(
-                "message kind has already been set.".to_string(),
-            ));
-        }
+    /// Equivalent to `tc filter ... u32`. Any previously configured filter
+    /// kind and options are replaced.
+    pub fn u32(mut self, options: &[TcFilterU32Option]) -> Self {
+        self.message.attributes.retain(|nla| {
+            !matches!(nla, TcAttribute::Kind(_) | TcAttribute::Options(_))
+        });
         self.message
             .attributes
             .push(TcAttribute::Kind(TcFilterU32::KIND.to_string()));
-        let mut nla_opts = Vec::new();
-        for opt in options {
-            nla_opts.push(TcOption::U32(opt.clone()));
-        }
+        let nla_opts = options.iter().cloned().map(TcOption::U32).collect();
         self.message.attributes.push(TcAttribute::Options(nla_opts));
-        Ok(self)
+        self
     }
 
     /// Use the 32-bit filter to redirect traffic.
@@ -163,8 +153,9 @@ impl TcMessageBuilder {
     /// `tc filter add [dev source] [parent ffff:] [protocol all] \
     ///     u32 match u8 0 0 action mirred egress redirect dev dest`.
     ///
-    /// The caller must set a compatible parent.
-    pub fn redirect(self, dst_ifindex: u32) -> Result<Self, Error> {
+    /// The caller must set a compatible parent. Any previously configured
+    /// filter kind and options are replaced.
+    pub fn redirect(self, dst_ifindex: u32) -> Self {
         let mut selector = TcU32Selector::default();
         selector.flags = TcU32SelectorFlags::Terminal;
         selector.nkeys = 1;
@@ -294,7 +285,7 @@ mod tests {
 
     #[test]
     fn redirect_adds_u32_filter_once() {
-        let message = TcMessageBuilder::new().redirect(7).unwrap().build();
+        let message = TcMessageBuilder::new().redirect(7).build();
         assert!(message
             .attributes
             .iter()
@@ -303,11 +294,22 @@ mod tests {
             .attributes
             .iter()
             .any(|attribute| matches!(attribute, TcAttribute::Options(_))));
+    }
 
-        assert!(TcMessageBuilder::new()
-            .redirect(7)
-            .unwrap()
-            .redirect(8)
-            .is_err());
+    #[test]
+    fn redirect_replaces_previous_u32_filter() {
+        let message = TcMessageBuilder::new().redirect(7).redirect(8).build();
+        let kind_count = message
+            .attributes
+            .iter()
+            .filter(|attribute| matches!(attribute, TcAttribute::Kind(_)))
+            .count();
+        let options_count = message
+            .attributes
+            .iter()
+            .filter(|attribute| matches!(attribute, TcAttribute::Options(_)))
+            .count();
+        assert_eq!(kind_count, 1);
+        assert_eq!(options_count, 1);
     }
 }

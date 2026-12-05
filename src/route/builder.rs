@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-    fmt,
     marker::PhantomData,
     net::{IpAddr, Ipv4Addr, Ipv6Addr},
 };
@@ -539,50 +538,17 @@ impl Default for RouteMessageBuilder<Ipv6Addr> {
     }
 }
 
-#[derive(Debug)]
-#[non_exhaustive]
-pub enum InvalidRouteMessage {
-    AddressFamily(AddressFamily),
-
-    Gateway(IpAddr),
-
-    PrefSource(IpAddr),
-
-    SourcePrefix(IpAddr, u8),
-
-    DestinationPrefix(IpAddr, u8),
-}
-
-impl fmt::Display for InvalidRouteMessage {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::AddressFamily(family) => {
-                write!(f, "invalid address family {family:?}")
-            }
-            Self::Gateway(gateway) => {
-                write!(f, "invalid gateway {gateway}")
-            }
-            Self::PrefSource(source) => {
-                write!(f, "invalid preferred source {source}")
-            }
-            Self::SourcePrefix(prefix, len) => {
-                write!(f, "invalid source prefix {prefix}/{len}")
-            }
-            Self::DestinationPrefix(prefix, len) => {
-                write!(f, "invalid destination prefix {prefix}/{len}")
-            }
-        }
-    }
-}
-
-impl std::error::Error for InvalidRouteMessage {}
-
 impl RouteMessageBuilder<IpAddr> {
     /// Create a neutral `RouteMessageBuilder`.
     ///
     /// The address family, table, protocol, and kind remain unspecified until
-    /// they are set. This is suitable for route dumps and lookups. Use
-    /// `new_static()` for static route addition defaults.
+    /// they are set. Address setters infer the address family from their
+    /// argument when it is still unspecified. They do not validate that later
+    /// addresses match that family; use the typed builders for compile-time
+    /// family checking.
+    ///
+    /// This is suitable for route dumps and lookups. Use `new_static()` for
+    /// static route addition defaults.
     pub fn new() -> Self {
         Self::new_no_address_family()
     }
@@ -602,122 +568,63 @@ impl RouteMessageBuilder<IpAddr> {
     }
 
     /// Sets the source address prefix.
-    pub fn source_prefix(
-        mut self,
-        addr: IpAddr,
-        prefix_length: u8,
-    ) -> Result<Self, InvalidRouteMessage> {
+    ///
+    /// The address family is inferred from `addr` when it is still
+    /// unspecified. The prefix length is not validated.
+    pub fn source_prefix(mut self, addr: IpAddr, prefix_length: u8) -> Self {
         self.set_address_family_from_ip_addr(addr);
-        match self.message.header.address_family {
-            AddressFamily::Inet => {
-                if addr.is_ipv6() || prefix_length > 32 {
-                    return Err(InvalidRouteMessage::SourcePrefix(
-                        addr,
-                        prefix_length,
-                    ));
-                }
-            }
-            AddressFamily::Inet6 => {
-                if addr.is_ipv4() || prefix_length > 128 {
-                    return Err(InvalidRouteMessage::SourcePrefix(
-                        addr,
-                        prefix_length,
-                    ));
-                }
-            }
-            af => return Err(InvalidRouteMessage::AddressFamily(af)),
-        };
+        self.message.header.source_prefix_length = prefix_length;
         self.message
             .attributes
             .push(RouteAttribute::Source(addr.into()));
-        self.message.header.source_prefix_length = prefix_length;
-        Ok(self)
+        self
     }
 
     /// Sets the preferred source address.
-    pub fn pref_source(
-        mut self,
-        addr: IpAddr,
-    ) -> Result<Self, InvalidRouteMessage> {
+    ///
+    /// The address family is inferred from `addr` when it is still
+    /// unspecified.
+    pub fn pref_source(mut self, addr: IpAddr) -> Self {
         self.set_address_family_from_ip_addr(addr);
-        match self.message.header.address_family {
-            AddressFamily::Inet => {
-                if addr.is_ipv6() {
-                    return Err(InvalidRouteMessage::PrefSource(addr));
-                };
-            }
-            AddressFamily::Inet6 => {
-                if addr.is_ipv4() {
-                    return Err(InvalidRouteMessage::PrefSource(addr));
-                };
-            }
-            af => {
-                return Err(InvalidRouteMessage::AddressFamily(af));
-            }
-        }
         self.message
             .attributes
             .push(RouteAttribute::PrefSource(addr.into()));
-        Ok(self)
+        self
     }
 
     /// Sets the destination address prefix.
+    ///
+    /// The address family is inferred from `addr` when it is still
+    /// unspecified. The prefix length is not validated.
     pub fn destination_prefix(
         mut self,
         addr: IpAddr,
         prefix_length: u8,
-    ) -> Result<Self, InvalidRouteMessage> {
+    ) -> Self {
         self.set_address_family_from_ip_addr(addr);
-        match self.message.header.address_family {
-            AddressFamily::Inet => {
-                if addr.is_ipv6() || prefix_length > 32 {
-                    return Err(InvalidRouteMessage::DestinationPrefix(
-                        addr,
-                        prefix_length,
-                    ));
-                }
-            }
-            AddressFamily::Inet6 => {
-                if addr.is_ipv4() || prefix_length > 128 {
-                    return Err(InvalidRouteMessage::DestinationPrefix(
-                        addr,
-                        prefix_length,
-                    ));
-                }
-            }
-            af => {
-                return Err(InvalidRouteMessage::AddressFamily(af));
-            }
-        };
         self.message.header.destination_prefix_length = prefix_length;
         self.message
             .attributes
             .push(RouteAttribute::Destination(addr.into()));
-        Ok(self)
+        self
     }
 
     /// Sets the gateway (via) address.
-    pub fn gateway(
-        mut self,
-        addr: IpAddr,
-    ) -> Result<Self, InvalidRouteMessage> {
-        let attr = match (self.message.header.address_family, addr) {
-            (AddressFamily::Inet, addr @ IpAddr::V4(_))
-            | (AddressFamily::Inet6, addr @ IpAddr::V6(_)) => {
-                RouteAttribute::Gateway(addr.into())
-            }
-            (AddressFamily::Inet, IpAddr::V6(v6)) => {
-                RouteAttribute::Via(RouteVia::Inet6(v6))
-            }
-            (af, _) => return Err(InvalidRouteMessage::AddressFamily(af)),
-        };
-        self.message.attributes.push(attr);
-        Ok(self)
+    ///
+    /// The address family is inferred from `addr` when it is still
+    /// unspecified. A gateway whose family differs from the route family is
+    /// encoded as `RTA_VIA`.
+    pub fn gateway(mut self, addr: IpAddr) -> Self {
+        self.set_address_family_from_ip_addr(addr);
+        self.message
+            .attributes
+            .push(gateway_attribute(self.message.header.address_family, addr));
+        self
     }
 
     /// If it is not set already, set the address family based on the
-    /// given IP address. This is a noop is the address family is
-    /// already set.
+    /// given IP address. This is a no-op if the address family is already
+    /// set.
     fn set_address_family_from_ip_addr(&mut self, addr: IpAddr) {
         if self.message.header.address_family != AddressFamily::Unspec {
             return;
@@ -807,8 +714,24 @@ pub(crate) fn apply_static_defaults(message: &mut RouteMessage) {
     }
 }
 
+fn gateway_attribute(
+    address_family: AddressFamily,
+    address: IpAddr,
+) -> RouteAttribute {
+    match (address_family, address) {
+        (AddressFamily::Inet, IpAddr::V4(_))
+        | (AddressFamily::Inet6, IpAddr::V6(_)) => {
+            RouteAttribute::Gateway(address.into())
+        }
+        _ => RouteAttribute::Via(address.into()),
+    }
+}
+
 impl RouteNextHopBuilder {
     /// Create default RouteNexthop for a route with the given address family.
+    ///
+    /// The family selects whether [`Self::via`] uses `RTA_GATEWAY` for a
+    /// matching address or `RTA_VIA` for a cross-family address.
     pub fn new(address_family: AddressFamily) -> Self {
         Self {
             address_family,
@@ -839,21 +762,14 @@ impl RouteNextHopBuilder {
     }
 
     /// Sets the nexthop (via) address.
-    pub fn via(mut self, addr: IpAddr) -> Result<Self, InvalidRouteMessage> {
-        let attr = match (self.address_family, addr) {
-            (AddressFamily::Inet, addr @ IpAddr::V4(_))
-            | (AddressFamily::Inet6, addr @ IpAddr::V6(_)) => {
-                RouteAttribute::Gateway(addr.into())
-            }
-            (AddressFamily::Inet, IpAddr::V6(v6)) => {
-                RouteAttribute::Via(RouteVia::Inet6(v6))
-            }
-            #[cfg(all(not(target_os = "android"), not(target_os = "freebsd")))]
-            (AddressFamily::Mpls, _) => RouteAttribute::Via(addr.into()),
-            (af, _) => return Err(InvalidRouteMessage::AddressFamily(af)),
-        };
-        self.nexthop.attributes.push(attr);
-        Ok(self)
+    ///
+    /// A gateway whose family differs from the nexthop family is encoded as
+    /// `RTA_VIA`.
+    pub fn via(mut self, addr: IpAddr) -> Self {
+        self.nexthop
+            .attributes
+            .push(gateway_attribute(self.address_family, addr));
+        self
     }
 
     /// Marks the nexthop as directly reachable (on-link).
@@ -995,5 +911,90 @@ mod tests {
         assert_eq!(message.attributes, vec![RouteAttribute::Table(300)]);
         assert_eq!(message.header.protocol, RouteProtocol::Static);
         assert_eq!(message.header.kind, RouteType::Unicast);
+    }
+
+    #[test]
+    fn runtime_builder_matches_concrete_builders() {
+        let address_v4 = Ipv4Addr::new(192, 0, 2, 1);
+        let runtime_v4 = RouteMessageBuilder::<IpAddr>::new()
+            .source_prefix(address_v4.into(), 24)
+            .destination_prefix(address_v4.into(), 24)
+            .pref_source(address_v4.into())
+            .gateway(address_v4.into())
+            .build();
+        let concrete_v4 = RouteMessageBuilder::<Ipv4Addr>::new()
+            .source_prefix(address_v4, 24)
+            .destination_prefix(address_v4, 24)
+            .pref_source(address_v4)
+            .gateway(address_v4)
+            .build();
+        assert_eq!(runtime_v4, concrete_v4);
+
+        let address_v6 = Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1);
+        let runtime_v6 = RouteMessageBuilder::<IpAddr>::new()
+            .source_prefix(address_v6.into(), 64)
+            .destination_prefix(address_v6.into(), 64)
+            .pref_source(address_v6.into())
+            .gateway(address_v6.into())
+            .build();
+        let concrete_v6 = RouteMessageBuilder::<Ipv6Addr>::new()
+            .source_prefix(address_v6, 64)
+            .destination_prefix(address_v6, 64)
+            .pref_source(address_v6)
+            .gateway(address_v6)
+            .build();
+        assert_eq!(runtime_v6, concrete_v6);
+    }
+
+    #[test]
+    fn runtime_builder_infers_family_from_gateway() {
+        let address = Ipv4Addr::new(198, 51, 100, 1);
+        let message = RouteMessageBuilder::<IpAddr>::new()
+            .gateway(address.into())
+            .build();
+
+        assert_eq!(message.header.address_family, AddressFamily::Inet);
+        assert_eq!(
+            message.attributes,
+            vec![RouteAttribute::Gateway(RouteAddress::Inet(address))]
+        );
+    }
+
+    #[test]
+    fn nexthop_via_encodes_matching_and_cross_family_gateways() {
+        let address_v4 = Ipv4Addr::new(192, 0, 2, 1);
+        let address_v6 = Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1);
+
+        let nexthop = RouteNextHopBuilder::new_ipv4()
+            .via(address_v4.into())
+            .build();
+        assert_eq!(
+            nexthop.attributes,
+            vec![RouteAttribute::Gateway(RouteAddress::Inet(address_v4))]
+        );
+
+        let nexthop = RouteNextHopBuilder::new_ipv4()
+            .via(address_v6.into())
+            .build();
+        assert_eq!(
+            nexthop.attributes,
+            vec![RouteAttribute::Via(RouteVia::Inet6(address_v6))]
+        );
+
+        let nexthop = RouteNextHopBuilder::new_ipv6()
+            .via(address_v6.into())
+            .build();
+        assert_eq!(
+            nexthop.attributes,
+            vec![RouteAttribute::Gateway(RouteAddress::Inet6(address_v6))]
+        );
+
+        let nexthop = RouteNextHopBuilder::new_ipv6()
+            .via(address_v4.into())
+            .build();
+        assert_eq!(
+            nexthop.attributes,
+            vec![RouteAttribute::Via(RouteVia::Inet(address_v4))]
+        );
     }
 }

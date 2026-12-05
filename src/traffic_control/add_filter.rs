@@ -191,7 +191,6 @@ mod test {
             .priority(0x1234)
             .protocol(ETH_P_IP)
             .redirect(test2.header.index)
-            .unwrap()
             .build();
         handle
             .traffic_filter()
@@ -205,7 +204,6 @@ mod test {
             .protocol(ETH_P_IPV6)
             .priority(0x5678)
             .redirect(test2.header.index)
-            .unwrap()
             .build();
         handle
             .traffic_filter()
@@ -218,7 +216,6 @@ mod test {
         let message = TcMessageBuilder::with_dev(test1.header.index)
             .parent(TEST_PARENT)
             .redirect(test2.header.index)
-            .unwrap()
             .build();
         handle
             .traffic_filter()
@@ -226,15 +223,6 @@ mod test {
             .execute()
             .await
             .unwrap();
-
-        // Verify that attempting to set 2 redirects causes and error
-        assert!(TcMessageBuilder::with_dev(test1.header.index)
-            .parent(TEST_PARENT)
-            .protocol(0x0003)
-            .redirect(test2.header.index)
-            .unwrap()
-            .redirect(test1.header.index)
-            .is_err());
 
         let mut filters_iter = handle
             .traffic_filter()
