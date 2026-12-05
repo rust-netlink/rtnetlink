@@ -1456,10 +1456,12 @@ pub struct rtnetlink::RouteHandle(_)
 impl rtnetlink::RouteHandle
 pub fn rtnetlink::RouteHandle::add(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
 pub fn rtnetlink::RouteHandle::add_static(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
+pub fn rtnetlink::RouteHandle::append(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
 pub fn rtnetlink::RouteHandle::del(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteDelRequest
 pub fn rtnetlink::RouteHandle::dump(&self) -> rtnetlink::RouteDumpRequest
 pub fn rtnetlink::RouteHandle::lookup(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteLookupRequest
 pub fn rtnetlink::RouteHandle::new(rtnetlink::Handle) -> Self
+pub fn rtnetlink::RouteHandle::replace(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
 impl core::clone::Clone for rtnetlink::RouteHandle
 pub fn rtnetlink::RouteHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteHandle
@@ -1545,10 +1547,8 @@ impl<T: core::fmt::Debug> core::fmt::Debug for rtnetlink::RouteMessageBuilder<T>
 pub fn rtnetlink::RouteMessageBuilder<T>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteNewRequest
 impl rtnetlink::RouteNewRequest
-pub fn rtnetlink::RouteNewRequest::append(self) -> Self
 pub async fn rtnetlink::RouteNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::RouteNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
-pub fn rtnetlink::RouteNewRequest::replace(self) -> Self
 pub fn rtnetlink::RouteNewRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::RouteNewRequest
 pub fn rtnetlink::RouteNewRequest::clone(&self) -> Self
