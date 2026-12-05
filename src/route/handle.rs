@@ -3,6 +3,7 @@
 use netlink_packet_route::route::RouteMessage;
 
 use crate::{
+    flags::{append_flags, replacement_flags, DEFAULT_NEW_FLAGS},
     Handle, RouteDelRequest, RouteDumpRequest, RouteLookupRequest,
     RouteNewRequest,
 };
@@ -44,11 +45,30 @@ impl RouteHandle {
     /// Use [`RouteHandle::add_static`] to fill the static route defaults for
     /// unspecified fields, or `RouteMessageBuilder::new_static()` to
     /// construct the message with those defaults. Use
-    /// [`RouteNewRequest::replace`] for
-    /// `ip route replace`, or [`RouteNewRequest::append`] for
-    /// `ip route append`.
+    /// [`RouteHandle::replace`] for `ip route replace`, or
+    /// [`RouteHandle::append`] for `ip route append`.
     pub fn add(&self, route: RouteMessage) -> RouteNewRequest {
         RouteNewRequest::new(self.0.clone(), route)
+    }
+
+    /// Replace a routing table entry (equivalent to `ip route replace`).
+    ///
+    /// The route replaces the existing matching entry or is created when none
+    /// exists. Use `RouteMessageBuilder::new_static()` to construct a message
+    /// with the static route defaults.
+    pub fn replace(&self, route: RouteMessage) -> RouteNewRequest {
+        RouteNewRequest::new(self.0.clone(), route)
+            .set_flags(replacement_flags(DEFAULT_NEW_FLAGS))
+    }
+
+    /// Append a routing table entry (equivalent to `ip route append`).
+    ///
+    /// The route is appended after existing routes with the same prefix and
+    /// priority. Use `RouteMessageBuilder::new_static()` to construct a
+    /// message with the static route defaults.
+    pub fn append(&self, route: RouteMessage) -> RouteNewRequest {
+        RouteNewRequest::new(self.0.clone(), route)
+            .set_flags(append_flags(DEFAULT_NEW_FLAGS))
     }
 
     /// Add a routing table entry using static route defaults.
