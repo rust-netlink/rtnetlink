@@ -24,17 +24,6 @@ impl core::fmt::Debug for rtnetlink::Error
 pub fn rtnetlink::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl core::fmt::Display for rtnetlink::Error
 pub fn rtnetlink::Error::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-#[non_exhaustive] pub enum rtnetlink::InvalidRouteMessage
-pub rtnetlink::InvalidRouteMessage::AddressFamily(netlink_packet_route::address_family_linux::AddressFamily)
-pub rtnetlink::InvalidRouteMessage::DestinationPrefix(core::net::ip_addr::IpAddr, u8)
-pub rtnetlink::InvalidRouteMessage::Gateway(core::net::ip_addr::IpAddr)
-pub rtnetlink::InvalidRouteMessage::PrefSource(core::net::ip_addr::IpAddr)
-pub rtnetlink::InvalidRouteMessage::SourcePrefix(core::net::ip_addr::IpAddr, u8)
-impl core::error::Error for rtnetlink::InvalidRouteMessage
-impl core::fmt::Debug for rtnetlink::InvalidRouteMessage
-pub fn rtnetlink::InvalidRouteMessage::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl core::fmt::Display for rtnetlink::InvalidRouteMessage
-pub fn rtnetlink::InvalidRouteMessage::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] #[repr(u32)] pub enum rtnetlink::MulticastGroup
 pub rtnetlink::MulticastGroup::Brvlan = 33
 pub rtnetlink::MulticastGroup::Dcb = 23
@@ -1463,20 +1452,12 @@ impl core::clone::Clone for rtnetlink::RouteDumpRequest
 pub fn rtnetlink::RouteDumpRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RouteDumpRequest
 pub fn rtnetlink::RouteDumpRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::RouteGetRequest
-impl rtnetlink::RouteGetRequest
-pub fn rtnetlink::RouteGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::route::message::RouteMessage, rtnetlink::Error>> + core::marker::Send
-pub fn rtnetlink::RouteGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::route::message::RouteMessage
-impl core::clone::Clone for rtnetlink::RouteGetRequest
-pub fn rtnetlink::RouteGetRequest::clone(&self) -> Self
-impl core::fmt::Debug for rtnetlink::RouteGetRequest
-pub fn rtnetlink::RouteGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteHandle(_)
 impl rtnetlink::RouteHandle
 pub fn rtnetlink::RouteHandle::add(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
+pub fn rtnetlink::RouteHandle::add_static(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
 pub fn rtnetlink::RouteHandle::del(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteDelRequest
 pub fn rtnetlink::RouteHandle::dump(&self) -> rtnetlink::RouteDumpRequest
-pub fn rtnetlink::RouteHandle::get(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteGetRequest
 pub fn rtnetlink::RouteHandle::lookup(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteLookupRequest
 pub fn rtnetlink::RouteHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::RouteHandle
@@ -1493,15 +1474,17 @@ impl core::fmt::Debug for rtnetlink::RouteLookupRequest
 pub fn rtnetlink::RouteLookupRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RouteMessageBuilder<T>
 impl rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>
-pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::destination_prefix(self, core::net::ip_addr::IpAddr, u8) -> core::result::Result<Self, rtnetlink::InvalidRouteMessage>
-pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::gateway(self, core::net::ip_addr::IpAddr) -> core::result::Result<Self, rtnetlink::InvalidRouteMessage>
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::destination_prefix(self, core::net::ip_addr::IpAddr, u8) -> Self
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::gateway(self, core::net::ip_addr::IpAddr) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::new() -> Self
-pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::pref_source(self, core::net::ip_addr::IpAddr) -> core::result::Result<Self, rtnetlink::InvalidRouteMessage>
-pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::source_prefix(self, core::net::ip_addr::IpAddr, u8) -> core::result::Result<Self, rtnetlink::InvalidRouteMessage>
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::new_static() -> Self
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::pref_source(self, core::net::ip_addr::IpAddr) -> Self
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::IpAddr>::source_prefix(self, core::net::ip_addr::IpAddr, u8) -> Self
 impl rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::destination_prefix(self, core::net::ip_addr::Ipv4Addr, u8) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::gateway(self, core::net::ip_addr::Ipv4Addr) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::new() -> Self
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::new_static() -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::pref_source(self, core::net::ip_addr::Ipv4Addr) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::source_prefix(self, core::net::ip_addr::Ipv4Addr, u8) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv4Addr>::via(self, core::net::ip_addr::Ipv6Addr) -> Self
@@ -1509,11 +1492,13 @@ impl rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::destination_prefix(self, core::net::ip_addr::Ipv6Addr, u8) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::gateway(self, core::net::ip_addr::Ipv6Addr) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::new() -> Self
+pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::new_static() -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::pref_source(self, core::net::ip_addr::Ipv6Addr) -> Self
 pub fn rtnetlink::RouteMessageBuilder<core::net::ip_addr::Ipv6Addr>::source_prefix(self, core::net::ip_addr::Ipv6Addr, u8) -> Self
 impl rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>
 pub fn rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>::label(self, netlink_packet_route::route::mpls::MplsLabel) -> Self
 pub fn rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>::new() -> Self
+pub fn rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>::new_static() -> Self
 pub fn rtnetlink::RouteMessageBuilder<netlink_packet_route::route::mpls::MplsLabel>::via(self, core::net::ip_addr::IpAddr) -> Self
 impl<T> rtnetlink::RouteMessageBuilder<T>
 pub fn rtnetlink::RouteMessageBuilder<T>::build(self) -> netlink_packet_route::route::message::RouteMessage
@@ -1581,7 +1566,7 @@ pub fn rtnetlink::RouteNextHopBuilder::new_ipv6() -> Self
 pub fn rtnetlink::RouteNextHopBuilder::onlink(self) -> Self
 pub fn rtnetlink::RouteNextHopBuilder::pervasive(self, bool) -> Self
 pub fn rtnetlink::RouteNextHopBuilder::seg6(self, netlink_packet_route::route::seg6::Seg6Mode, alloc::vec::Vec<core::net::ip_addr::Ipv6Addr>) -> Self
-pub fn rtnetlink::RouteNextHopBuilder::via(self, core::net::ip_addr::IpAddr) -> core::result::Result<Self, rtnetlink::InvalidRouteMessage>
+pub fn rtnetlink::RouteNextHopBuilder::via(self, core::net::ip_addr::IpAddr) -> Self
 pub fn rtnetlink::RouteNextHopBuilder::weight(self, u8) -> Self
 impl core::clone::Clone for rtnetlink::RouteNextHopBuilder
 pub fn rtnetlink::RouteNextHopBuilder::clone(&self) -> Self
@@ -1673,10 +1658,10 @@ pub fn rtnetlink::TcMessageBuilder::parent_egress(self) -> Self
 pub fn rtnetlink::TcMessageBuilder::parent_ingress(self) -> Self
 pub fn rtnetlink::TcMessageBuilder::priority(self, u16) -> Self
 pub fn rtnetlink::TcMessageBuilder::protocol(self, u16) -> Self
-pub fn rtnetlink::TcMessageBuilder::redirect(self, u32) -> core::result::Result<Self, rtnetlink::Error>
+pub fn rtnetlink::TcMessageBuilder::redirect(self, u32) -> Self
 pub fn rtnetlink::TcMessageBuilder::root(self) -> Self
 pub fn rtnetlink::TcMessageBuilder::target(self, rtnetlink::TcTarget) -> Self
-pub fn rtnetlink::TcMessageBuilder::u32(self, &[netlink_packet_route::tc::filters::cls_u32::TcFilterU32Option]) -> core::result::Result<Self, rtnetlink::Error>
+pub fn rtnetlink::TcMessageBuilder::u32(self, &[netlink_packet_route::tc::filters::cls_u32::TcFilterU32Option]) -> Self
 pub fn rtnetlink::TcMessageBuilder::with_dev(u32) -> Self
 pub fn rtnetlink::TcMessageBuilder::with_target(rtnetlink::TcTarget) -> Self
 impl core::clone::Clone for rtnetlink::TcMessageBuilder

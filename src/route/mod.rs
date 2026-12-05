@@ -9,7 +9,7 @@ mod lookup;
 
 pub use self::{
     add::RouteNewRequest,
-    builder::{InvalidRouteMessage, RouteMessageBuilder, RouteNextHopBuilder},
+    builder::{RouteMessageBuilder, RouteNextHopBuilder},
     del::RouteDelRequest,
     dump::RouteDumpRequest,
     handle::RouteHandle,
