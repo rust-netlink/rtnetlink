@@ -451,8 +451,10 @@ pub fn rtnetlink::LinkHandle::dump(&self) -> rtnetlink::LinkDumpRequest
 pub fn rtnetlink::LinkHandle::get(&self) -> rtnetlink::LinkGetRequest
 pub fn rtnetlink::LinkHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::LinkHandle::property_add(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkNewPropRequest
+pub fn rtnetlink::LinkHandle::property_add_altname(&self, u32, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::AsRef<str>>) -> rtnetlink::LinkNewPropRequest
 pub fn rtnetlink::LinkHandle::property_add_ifindex(&self, u32) -> rtnetlink::LinkNewPropRequest
 pub fn rtnetlink::LinkHandle::property_del(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkDelPropRequest
+pub fn rtnetlink::LinkHandle::property_del_altname(&self, u32, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::AsRef<str>>) -> rtnetlink::LinkDelPropRequest
 pub fn rtnetlink::LinkHandle::property_del_ifindex(&self, u32) -> rtnetlink::LinkDelPropRequest
 pub fn rtnetlink::LinkHandle::set(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkSetRequest
 pub fn rtnetlink::LinkHandle::set_port(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkNewRequest
@@ -1004,7 +1006,7 @@ impl<T> rtnetlink::LinkMessageBuilder<T>
 pub fn rtnetlink::LinkMessageBuilder<T>::address(self, alloc::vec::Vec<u8>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::alias(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::allmulticast(self, bool) -> Self
-pub fn rtnetlink::LinkMessageBuilder<T>::alt_ifname(self, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::Into<alloc::string::String>>) -> Self
+pub fn rtnetlink::LinkMessageBuilder<T>::alt_ifname(self, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::AsRef<str>>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::append_attribute(self, netlink_packet_route::link::attribute::LinkAttribute) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::arp(self, bool) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::broadcast(self, alloc::vec::Vec<u8>) -> Self

@@ -331,14 +331,16 @@ impl<T> LinkMessageBuilder<T> {
     ///
     /// This is used by `RTM_NEWLINKPROP` and `RTM_DELLINKPROP`, equivalent to
     /// `ip link property add altname ALT_IFNAME dev LINK` and
-    /// `ip link property del altname ALT_IFNAME dev LINK`.
+    /// `ip link property del altname ALT_IFNAME dev LINK`. Both owned and
+    /// borrowed strings are accepted, including a borrowed iterator of
+    /// strings.
     pub fn alt_ifname(
         self,
-        alt_ifnames: impl IntoIterator<Item = impl Into<String>>,
+        alt_ifnames: impl IntoIterator<Item = impl AsRef<str>>,
     ) -> Self {
         let props = alt_ifnames
             .into_iter()
-            .map(|alt_ifname| Prop::AltIfName(alt_ifname.into()))
+            .map(|alt_ifname| Prop::AltIfName(alt_ifname.as_ref().to_string()))
             .collect();
         self.append_attribute(LinkAttribute::PropList(props))
     }
@@ -383,5 +385,28 @@ impl<T> LinkMessageBuilder<T> {
 impl LinkMessageBuilder<LinkUnspec> {
     pub fn new() -> Self {
         Self::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn alt_ifname_accepts_borrowed_strings() {
+        let alt_ifnames = vec!["alt0", "alt1"];
+
+        let message = LinkUnspec::new_with_ifindex(7)
+            .alt_ifname(&alt_ifnames)
+            .build();
+
+        assert_eq!(message.header.index, 7);
+        assert_eq!(
+            message.attributes,
+            vec![LinkAttribute::PropList(vec![
+                Prop::AltIfName("alt0".to_string()),
+                Prop::AltIfName("alt1".to_string()),
+            ])]
+        );
     }
 }

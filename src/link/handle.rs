@@ -52,27 +52,65 @@ impl LinkHandle {
             .set_flags(NLM_F_REQUEST | NLM_F_ACK)
     }
 
-    /// Add a property to the link with `message`.
+    /// Build an `RTM_NEWLINKPROP` request from `message`.
     pub fn property_add(&self, message: LinkMessage) -> LinkNewPropRequest {
         LinkNewPropRequest::new(self.0.clone(), message)
     }
 
-    /// Add a property to the link with the given interface index.
+    /// Build an empty `RTM_NEWLINKPROP` request for the given interface index.
     pub fn property_add_ifindex(&self, ifindex: u32) -> LinkNewPropRequest {
         self.property_add(LinkUnspec::new_with_ifindex(ifindex).build())
     }
 
-    /// Delete a property from the link with `message`.
+    /// Add alternative names to the link with the given interface index.
+    ///
+    /// This is equivalent to `ip link property add altname NAME dev LINK`.
+    /// The names may be owned or borrowed strings.
+    pub fn property_add_altname(
+        &self,
+        ifindex: u32,
+        alt_ifnames: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> LinkNewPropRequest {
+        self.property_add(
+            LinkUnspec::new_with_ifindex(ifindex)
+                .alt_ifname(alt_ifnames)
+                .build(),
+        )
+    }
+
+    /// Build an `RTM_DELLINKPROP` request from `message`.
     pub fn property_del(&self, message: LinkMessage) -> LinkDelPropRequest {
         LinkDelPropRequest::new(self.0.clone(), message)
     }
 
-    /// Delete a property from the link with the given interface index.
+    /// Build an empty `RTM_DELLINKPROP` request for the given interface index.
     pub fn property_del_ifindex(&self, ifindex: u32) -> LinkDelPropRequest {
         self.property_del(LinkUnspec::new_with_ifindex(ifindex).build())
     }
 
-    /// Delete the link with `message`.
+    /// Remove alternative names from the link with the given interface index.
+    ///
+    /// This is equivalent to `ip link property del altname NAME dev LINK`.
+    /// The names may be owned or borrowed strings.
+    pub fn property_del_altname(
+        &self,
+        ifindex: u32,
+        alt_ifnames: impl IntoIterator<Item = impl AsRef<str>>,
+    ) -> LinkDelPropRequest {
+        self.property_del(
+            LinkUnspec::new_with_ifindex(ifindex)
+                .alt_ifname(alt_ifnames)
+                .build(),
+        )
+    }
+
+    /// Build a generic `RTM_DELLINK` request from `message`.
+    ///
+    /// `RTM_DELLINK` is not limited to deleting a whole link. The kernel also
+    /// uses it to remove bridge VLAN entries when the message carries bridge
+    /// `AF_SPEC` attributes, as built by `LinkBridgeVlan`. For the common
+    /// operation of deleting a link by index, use
+    /// [`LinkHandle::del_ifindex()`].
     pub fn del(&self, message: LinkMessage) -> LinkDelRequest {
         LinkDelRequest::new(self.0.clone(), message)
     }

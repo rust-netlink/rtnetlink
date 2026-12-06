@@ -124,6 +124,16 @@ fn namespace_name_arguments_accept_owned_strings() {
 }
 
 #[test]
+fn link_alt_ifname_accepts_borrowed_strings() {
+    use rtnetlink::LinkUnspec;
+
+    let alt_ifnames = vec!["alt0", "alt1"];
+    let _ = LinkUnspec::new_with_ifindex(1)
+        .alt_ifname(&alt_ifnames)
+        .build();
+}
+
+#[test]
 fn link_message_builders_are_clone() {
     use rtnetlink::{
         LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,
