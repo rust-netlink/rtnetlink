@@ -32,7 +32,20 @@ impl Handle {
         }
     }
 
-    pub(crate) fn mark_has_kernel_dump_filter(&mut self) {
+    /// Mark this handle as using a socket with `NETLINK_GET_STRICT_CHK`
+    /// enabled.
+    ///
+    /// This makes dump requests rely on the kernel to apply their `match_*`
+    /// filters instead of filtering results in userspace. Call it after
+    /// enabling `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible
+    /// through `connection.socket_ref().socket_ref()`) with
+    /// `set_netlink_get_strict_chk(true)`.
+    ///
+    /// `new_connection_with_strict_check()` calls this automatically. Callers
+    /// that create a connection with `new_connection_with_socket()` or
+    /// `from_socket()` must call it manually; otherwise dump requests keep
+    /// filtering in userspace even when strict checking is enabled.
+    pub fn mark_has_kernel_dump_filter(&mut self) {
         self.has_kernel_dump_filter = true;
     }
 

@@ -86,6 +86,22 @@ pub fn new_connection() -> io::Result<(
 /// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function
 /// returns; doing so bypasses the handle's knowledge and makes filtered dumps
 /// return unfiltered results.
+///
+/// # Custom and non-Tokio sockets
+///
+/// This function is only available with the `tokio_socket` feature. Callers
+/// using [`new_connection_with_socket()`] or [`from_socket()`] with a custom
+/// or non-Tokio socket can get the same behavior manually:
+///
+/// 1. Enable `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible
+///    through `connection.socket_ref().socket_ref()`) with
+///    `set_netlink_get_strict_chk(true)`.
+/// 2. Call [`Handle::mark_has_kernel_dump_filter()`] on the handle returned by
+///    the constructor.
+///
+/// As with this function, `NETLINK_GET_STRICT_CHK` must remain enabled after
+/// the handle is marked. Without the mark, dump requests apply their
+/// `match_*` filters in userspace even when strict checking is enabled.
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection_with_strict_check() -> io::Result<(
@@ -197,7 +213,13 @@ where
 
 #[cfg(all(test, feature = "tokio_socket", target_os = "linux"))]
 mod tests {
-    use super::{new_connection, new_connection_with_strict_check};
+    use netlink_packet_route::RouteNetlinkMessage;
+    use netlink_proto::{sys::AsyncSocket, Connection};
+
+    use super::{
+        new_connection, new_connection_with_socket,
+        new_connection_with_strict_check, Handle, NetlinkMessageStream,
+    };
 
     #[tokio::test]
     async fn strict_connection_marks_kernel_dump_filtering() {
@@ -207,5 +229,21 @@ mod tests {
 
         let (_connection, handle, _) = new_connection().unwrap();
         assert!(!handle.has_kernel_dump_filter());
+    }
+
+    #[tokio::test]
+    async fn custom_socket_can_use_kernel_dump_filtering() {
+        let (connection, mut handle, _): (
+            Connection<RouteNetlinkMessage>,
+            Handle,
+            NetlinkMessageStream,
+        ) = new_connection_with_socket().unwrap();
+        connection
+            .socket_ref()
+            .socket_ref()
+            .set_netlink_get_strict_chk(true)
+            .unwrap();
+        handle.mark_has_kernel_dump_filter();
+        assert!(handle.has_kernel_dump_filter());
     }
 }
