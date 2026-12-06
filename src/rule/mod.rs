@@ -3,10 +3,13 @@
 mod add;
 mod builder;
 mod del;
-mod get;
+mod dump;
 mod handle;
 
 pub use self::{
     add::RuleNewRequest, builder::RuleMessageBuilder, del::RuleDelRequest,
-    get::RuleGetRequest, handle::RuleHandle,
+    dump::RuleDumpRequest, handle::RuleHandle,
 };
+
+/// Historical name for the route rule dump request.
+pub type RuleGetRequest = RuleDumpRequest;

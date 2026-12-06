@@ -14,42 +14,50 @@ use netlink_packet_route::{
 
 use crate::{try_rtnl, Error, Handle};
 
+/// A request to dump route rules using `RTM_GETRULE` with `NLM_F_DUMP`.
+///
+/// The request defaults to the IPv4 address family. Use
+/// [`RuleDumpRequest::match_family`] to select another family or
+/// [`AddressFamily::Unspec`] to dump all supported families.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct RuleGetRequest {
+pub struct RuleDumpRequest {
     handle: Handle,
     message: RuleMessage,
 }
 
-impl RuleGetRequest {
+impl RuleDumpRequest {
     pub(crate) fn new(handle: Handle) -> Self {
-        RuleGetRequest {
+        RuleDumpRequest {
             handle,
             message: new_query_message(),
         }
     }
 
-    /// Return only rules with the given address family.
+    /// Select the address family.
+    ///
+    /// The request defaults to [`AddressFamily::Inet`]. Set
+    /// [`AddressFamily::Unspec`] to dump all supported families.
     pub fn match_family(mut self, family: AddressFamily) -> Self {
         self.message.header.family = family;
         self
     }
 
+    /// Return a mutable reference to the dump request message.
     pub fn message_mut(&mut self) -> &mut RuleMessage {
         &mut self.message
     }
 
+    /// Execute the dump request.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RuleMessage, Error>> + Send {
-        let RuleGetRequest {
+        let RuleDumpRequest {
             mut handle,
             message,
         } = self;
 
-        let mut req =
-            NetlinkMessage::from(RouteNetlinkMessage::GetRule(message));
-        req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
+        let req = request(message);
 
         match handle.request(req) {
             Ok(response) => Either::Left(response.map(move |msg| {
@@ -60,6 +68,12 @@ impl RuleGetRequest {
             ),
         }
     }
+}
+
+fn request(message: RuleMessage) -> NetlinkMessage<RouteNetlinkMessage> {
+    let mut req = NetlinkMessage::from(RouteNetlinkMessage::GetRule(message));
+    req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
+    req
 }
 
 fn new_query_message() -> RuleMessage {
@@ -80,5 +94,11 @@ mod tests {
     #[test]
     fn query_defaults_to_ipv4() {
         assert_eq!(new_query_message().header.family, AddressFamily::Inet);
+    }
+
+    #[test]
+    fn dump_sets_dump_flag() {
+        let req = request(new_query_message());
+        assert_ne!(req.header.flags & NLM_F_DUMP, 0);
     }
 }

@@ -28,7 +28,7 @@ async fn dump_rules(
     handle: Handle,
     family: AddressFamily,
 ) -> Result<(), Error> {
-    let mut rules = handle.rule().get().match_family(family).execute();
+    let mut rules = handle.rule().dump().match_family(family).execute();
     while let Some(rule) = rules.try_next().await? {
         println!("{rule:?}");
     }

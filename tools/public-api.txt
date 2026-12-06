@@ -1582,19 +1582,20 @@ impl core::clone::Clone for rtnetlink::RuleDelRequest
 pub fn rtnetlink::RuleDelRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RuleDelRequest
 pub fn rtnetlink::RuleDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::RuleGetRequest
-impl rtnetlink::RuleGetRequest
-pub fn rtnetlink::RuleGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::rule::message::RuleMessage, rtnetlink::Error>> + core::marker::Send
-pub fn rtnetlink::RuleGetRequest::match_family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
-pub fn rtnetlink::RuleGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
-impl core::clone::Clone for rtnetlink::RuleGetRequest
-pub fn rtnetlink::RuleGetRequest::clone(&self) -> Self
-impl core::fmt::Debug for rtnetlink::RuleGetRequest
-pub fn rtnetlink::RuleGetRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct rtnetlink::RuleDumpRequest
+impl rtnetlink::RuleDumpRequest
+pub fn rtnetlink::RuleDumpRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::rule::message::RuleMessage, rtnetlink::Error>> + core::marker::Send
+pub fn rtnetlink::RuleDumpRequest::match_family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
+pub fn rtnetlink::RuleDumpRequest::message_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
+impl core::clone::Clone for rtnetlink::RuleDumpRequest
+pub fn rtnetlink::RuleDumpRequest::clone(&self) -> Self
+impl core::fmt::Debug for rtnetlink::RuleDumpRequest
+pub fn rtnetlink::RuleDumpRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleHandle(_)
 impl rtnetlink::RuleHandle
 pub fn rtnetlink::RuleHandle::add(&self, netlink_packet_route::rule::message::RuleMessage) -> rtnetlink::RuleNewRequest
 pub fn rtnetlink::RuleHandle::del(&self, netlink_packet_route::rule::message::RuleMessage) -> rtnetlink::RuleDelRequest
+pub fn rtnetlink::RuleHandle::dump(&self) -> rtnetlink::RuleDumpRequest
 pub fn rtnetlink::RuleHandle::get(&self) -> rtnetlink::RuleGetRequest
 pub fn rtnetlink::RuleHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::RuleHandle
@@ -1617,12 +1618,20 @@ pub fn rtnetlink::RuleMessageBuilder<T>::action(self, netlink_packet_route::rule
 pub fn rtnetlink::RuleMessageBuilder<T>::append_attribute(self, netlink_packet_route::rule::attribute::RuleAttribute) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::build(self) -> netlink_packet_route::rule::message::RuleMessage
 pub fn rtnetlink::RuleMessageBuilder<T>::fw_mark(self, u32) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::fw_mask(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::get_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
+pub fn rtnetlink::RuleMessageBuilder<T>::goto(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::input_interface(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::l3mdev(self, bool) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::output_interface(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::priority(self, u32) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::protocol(self, netlink_packet_route::route::header::RouteProtocol) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::realm(self, netlink_packet_route::route::realm::RouteRealm) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::suppress_if_group(self, u32) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::suppress_prefix_len(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::table_id(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::tos(self, u8) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::tun_id(self, u64) -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<()>
 pub fn rtnetlink::RuleMessageBuilder<()>::default() -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>
@@ -1775,3 +1784,4 @@ pub fn rtnetlink::new_multicast_connection(&[rtnetlink::MulticastGroup]) -> core
 pub fn rtnetlink::new_multicast_connection_with_socket<S>(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
 pub type rtnetlink::AddressGetRequest = rtnetlink::AddressDumpRequest
 pub type rtnetlink::NeighbourGetRequest = rtnetlink::NeighbourDumpRequest
+pub type rtnetlink::RuleGetRequest = rtnetlink::RuleDumpRequest

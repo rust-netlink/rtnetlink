@@ -37,8 +37,8 @@ fn crate_root_types_are_nameable() {
         NeighbourMessageBuilder, NeighbourNewRequest, NetlinkMessageStream,
         QosMapping, RouteDelRequest, RouteDumpRequest, RouteHandle,
         RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
-        RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,
-        RuleNewRequest,
+        RuleDelRequest, RuleDumpRequest, RuleGetRequest, RuleHandle,
+        RuleMessageBuilder, RuleNewRequest,
     };
     #[cfg(not(target_os = "freebsd"))]
     use rtnetlink::{
