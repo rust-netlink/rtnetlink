@@ -19,11 +19,25 @@ use crate::{
 };
 
 #[derive(Clone, Debug)]
-pub struct Handle(ConnectionHandle<RouteNetlinkMessage>);
+pub struct Handle {
+    connection: ConnectionHandle<RouteNetlinkMessage>,
+    has_kernel_dump_filter: bool,
+}
 
 impl Handle {
     pub(crate) fn new(conn: ConnectionHandle<RouteNetlinkMessage>) -> Self {
-        Handle(conn)
+        Handle {
+            connection: conn,
+            has_kernel_dump_filter: false,
+        }
+    }
+
+    pub(crate) fn mark_has_kernel_dump_filter(&mut self) {
+        self.has_kernel_dump_filter = true;
+    }
+
+    pub(crate) fn has_kernel_dump_filter(&self) -> bool {
+        self.has_kernel_dump_filter
     }
 
     pub fn request(
@@ -38,7 +52,7 @@ impl Handle {
         Error,
     > {
         let response = self
-            .0
+            .connection
             .request(message, SocketAddr::new(0, 0))
             .map_err(Error::NetlinkProtoError)?;
         Ok(response.map(|item| item.map_err(Error::NetlinkProtoError)))
@@ -56,14 +70,14 @@ impl Handle {
            // `use<>` captures no generic parameters or lifetimes, so the
            // returned future does not borrow `self`.
            + use<> {
-        self.0.closed()
+        self.connection.closed()
     }
 
     pub fn notify(
         &mut self,
         msg: NetlinkMessage<RouteNetlinkMessage>,
     ) -> Result<(), Error> {
-        self.0
+        self.connection
             .notify(msg, SocketAddr::new(0, 0))
             .map_err(Error::NetlinkProtoError)?;
         Ok(())

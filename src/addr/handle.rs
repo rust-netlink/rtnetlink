@@ -27,8 +27,10 @@ impl AddressHandle {
 
     /// Dump addresses (equivalent to `ip addr show`).
     ///
-    /// The kernel supports filtering the dump by address family and interface
-    /// index. Other criteria must be applied to the returned stream.
+    /// The dump can be filtered by address family and interface index. The
+    /// kernel applies those filters when `NETLINK_GET_STRICT_CHK` is enabled;
+    /// otherwise `execute()` applies them in userspace. Other criteria must be
+    /// applied to the returned stream.
     pub fn dump(&self) -> AddressDumpRequest {
         AddressDumpRequest::new(self.0.clone())
     }

@@ -2,18 +2,13 @@
 
 use futures_util::stream::TryStreamExt;
 use rtnetlink::{
-    new_connection, packet_route::AddressFamily, sys::AsyncSocket,
+    new_connection_with_strict_check, packet_route::AddressFamily,
 };
 
 /// Dump IPv4 routes on table 254 only
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let (connection, handle, _) = new_connection().unwrap();
-
-    connection
-        .socket_ref()
-        .socket_ref()
-        .set_netlink_get_strict_chk(true)?;
+    let (connection, handle, _) = new_connection_with_strict_check().unwrap();
 
     tokio::spawn(connection);
 
