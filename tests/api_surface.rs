@@ -52,6 +52,14 @@ fn crate_root_types_are_nameable() {
 }
 
 #[test]
+fn handle_can_be_marked_for_kernel_dump_filtering() {
+    // Custom and non-Tokio socket users call this manually after enabling
+    // NETLINK_GET_STRICT_CHK on the underlying socket.
+    let _mark: fn(&mut rtnetlink::Handle) =
+        rtnetlink::Handle::mark_has_kernel_dump_filter;
+}
+
+#[test]
 fn netlink_message_stream_is_send_and_unpin() {
     fn assert_send_unpin<T: Send + Unpin>() {}
 
