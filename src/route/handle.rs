@@ -4,7 +4,7 @@ use netlink_packet_route::route::RouteMessage;
 
 use crate::{
     flags::{append_flags, replacement_flags, DEFAULT_NEW_FLAGS},
-    Handle, RouteDelRequest, RouteDumpRequest, RouteLookupRequest,
+    Error, Handle, RouteDelRequest, RouteDumpRequest, RouteLookupRequest,
     RouteNewRequest,
 };
 
@@ -32,10 +32,14 @@ impl RouteHandle {
     ///
     /// The [`RouteMessage`] is the full route lookup key. Use
     /// `RouteMessageBuilder::new()` rather than
-    /// `RouteMessageBuilder::new_static()`: with `NETLINK_GET_STRICT_CHK`,
-    /// the kernel rejects nonzero table, protocol, and kind values in a
-    /// lookup request. This method never sets `NLM_F_DUMP`.
-    pub fn lookup(&self, route: RouteMessage) -> RouteLookupRequest {
+    /// `RouteMessageBuilder::new_static()`: add-oriented fields such as a
+    /// main table, static protocol, and unicast route type are invalid for a
+    /// lookup request. Such messages are rejected with
+    /// [`Error::InvalidRouteLookup`]. This method never sets `NLM_F_DUMP`.
+    pub fn lookup(
+        &self,
+        route: RouteMessage,
+    ) -> Result<RouteLookupRequest, Error> {
         RouteLookupRequest::new(self.0.clone(), route)
     }
 

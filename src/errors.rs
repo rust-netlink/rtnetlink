@@ -33,6 +33,8 @@ pub enum Error {
 
     InvalidNsid(u32),
 
+    InvalidRouteLookup(String),
+
     UnsupportedDumpFilter(String),
 }
 
@@ -80,6 +82,9 @@ impl fmt::Display for Error {
                     "Invalid network namespace ID {nsid}: maximum is {}",
                     i32::MAX
                 )
+            }
+            Self::InvalidRouteLookup(err) => {
+                write!(f, "Invalid route lookup: {err}")
             }
             Self::UnsupportedDumpFilter(err) => {
                 write!(f, "Cannot apply dump filter in userspace: {err}")
@@ -140,6 +145,17 @@ mod tests {
             )
             .to_string(),
             "Namespace thread error: namespace creation thread panicked"
+        );
+    }
+
+    #[test]
+    fn display_names_invalid_route_lookups_correctly() {
+        assert_eq!(
+            Error::InvalidRouteLookup(
+                "table must be unset for a route lookup".to_string()
+            )
+            .to_string(),
+            "Invalid route lookup: table must be unset for a route lookup"
         );
     }
 

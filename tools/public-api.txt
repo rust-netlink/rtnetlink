@@ -11,6 +11,7 @@ pub rtnetlink::Error::InvalidHardwareAddress(alloc::vec::Vec<u8>)
 pub rtnetlink::Error::InvalidIp(alloc::vec::Vec<u8>)
 pub rtnetlink::Error::InvalidNla(alloc::string::String)
 pub rtnetlink::Error::InvalidNsid(u32)
+pub rtnetlink::Error::InvalidRouteLookup(alloc::string::String)
 pub rtnetlink::Error::NamespaceError(alloc::string::String)
 pub rtnetlink::Error::NamespaceIoError(alloc::string::String)
 pub rtnetlink::Error::NamespaceThreadError(alloc::string::String)
@@ -1460,7 +1461,7 @@ pub fn rtnetlink::RouteHandle::add_static(&self, netlink_packet_route::route::me
 pub fn rtnetlink::RouteHandle::append(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
 pub fn rtnetlink::RouteHandle::del(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteDelRequest
 pub fn rtnetlink::RouteHandle::dump(&self) -> rtnetlink::RouteDumpRequest
-pub fn rtnetlink::RouteHandle::lookup(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteLookupRequest
+pub fn rtnetlink::RouteHandle::lookup(&self, netlink_packet_route::route::message::RouteMessage) -> core::result::Result<rtnetlink::RouteLookupRequest, rtnetlink::Error>
 pub fn rtnetlink::RouteHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::RouteHandle::replace(&self, netlink_packet_route::route::message::RouteMessage) -> rtnetlink::RouteNewRequest
 impl core::clone::Clone for rtnetlink::RouteHandle

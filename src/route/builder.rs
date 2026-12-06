@@ -405,9 +405,9 @@ impl RouteMessageBuilder<Ipv4Addr> {
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Inet]
     ///
-    /// These defaults are intended for route addition. Do not use this
-    /// message as a route lookup key; strict checking rejects nonzero table,
-    /// protocol, and kind values.
+    /// These defaults are intended for route addition.
+    /// [`RouteHandle::lookup`](crate::RouteHandle::lookup) rejects messages
+    /// containing these nonzero table, protocol, and kind values.
     pub fn new_static() -> Self {
         Self::new().with_static_defaults()
     }
@@ -486,9 +486,9 @@ impl RouteMessageBuilder<Ipv6Addr> {
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Inet6]
     ///
-    /// These defaults are intended for route addition. Do not use this
-    /// message as a route lookup key; strict checking rejects nonzero table,
-    /// protocol, and kind values.
+    /// These defaults are intended for route addition.
+    /// [`RouteHandle::lookup`](crate::RouteHandle::lookup) rejects messages
+    /// containing these nonzero table, protocol, and kind values.
     pub fn new_static() -> Self {
         Self::new().with_static_defaults()
     }
@@ -560,9 +560,9 @@ impl RouteMessageBuilder<IpAddr> {
     ///  * kind: [RouteType::Unicast]
     ///
     /// The address family remains [AddressFamily::Unspec] until an address is
-    /// supplied. These defaults are intended for route addition. Do not use
-    /// this message as a route lookup key; strict checking rejects nonzero
-    /// table, protocol, and kind values.
+    /// supplied. These defaults are intended for route addition.
+    /// [`RouteHandle::lookup`](crate::RouteHandle::lookup) rejects messages
+    /// containing these nonzero table, protocol, and kind values.
     pub fn new_static() -> Self {
         Self::new().with_static_defaults()
     }
@@ -664,9 +664,9 @@ impl RouteMessageBuilder<MplsLabel> {
     ///  * kind: [RouteType::Unicast]
     ///  * address_family: [AddressFamily::Mpls]
     ///
-    /// These defaults are intended for route addition. Do not use this
-    /// message as a route lookup key; strict checking rejects nonzero table,
-    /// protocol, and kind values.
+    /// These defaults are intended for route addition.
+    /// [`RouteHandle::lookup`](crate::RouteHandle::lookup) rejects messages
+    /// containing these nonzero table, protocol, and kind values.
     pub fn new_static() -> Self {
         Self::new().with_static_defaults()
     }
