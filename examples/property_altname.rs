@@ -4,7 +4,7 @@ use std::env;
 
 use futures_util::stream::TryStreamExt;
 use netlink_packet_route::link::{LinkAttribute, LinkMessage, Prop};
-use rtnetlink::{new_connection, Error, Handle, LinkUnspec};
+use rtnetlink::{new_connection, Error, Handle};
 
 #[tokio::main]
 async fn main() -> Result<(), ()> {
@@ -78,10 +78,11 @@ async fn add_property_alt_ifnames(
 ) -> Result<(), Error> {
     let link_index = get_link_index(link_name, handle.clone()).await?;
 
-    let message = LinkUnspec::new_with_ifindex(link_index)
-        .alt_ifname(alt_ifnames)
-        .build();
-    handle.link().property_add(message).execute().await?;
+    handle
+        .link()
+        .property_add_altname(link_index, &alt_ifnames)
+        .execute()
+        .await?;
 
     Ok(())
 }
@@ -93,10 +94,11 @@ async fn del_property_alt_ifnames(
 ) -> Result<(), Error> {
     let link_index = get_link_index(link_name, handle.clone()).await?;
 
-    let message = LinkUnspec::new_with_ifindex(link_index)
-        .alt_ifname(alt_ifnames)
-        .build();
-    handle.link().property_del(message).execute().await?;
+    handle
+        .link()
+        .property_del_altname(link_index, &alt_ifnames)
+        .execute()
+        .await?;
 
     Ok(())
 }
