@@ -32,6 +32,8 @@ pub enum Error {
     InvalidNla(String),
 
     InvalidNsid(u32),
+
+    UnsupportedDumpFilter(String),
 }
 
 impl fmt::Display for Error {
@@ -78,6 +80,9 @@ impl fmt::Display for Error {
                     "Invalid network namespace ID {nsid}: maximum is {}",
                     i32::MAX
                 )
+            }
+            Self::UnsupportedDumpFilter(err) => {
+                write!(f, "Cannot apply dump filter in userspace: {err}")
             }
         }
     }
@@ -135,6 +140,15 @@ mod tests {
             )
             .to_string(),
             "Namespace thread error: namespace creation thread panicked"
+        );
+    }
+
+    #[test]
+    fn display_names_unsupported_dump_filters_correctly() {
+        assert_eq!(
+            Error::UnsupportedDumpFilter("no visible nexthop".to_string())
+                .to_string(),
+            "Cannot apply dump filter in userspace: no visible nexthop"
         );
     }
 }

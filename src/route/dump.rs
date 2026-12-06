@@ -7,18 +7,22 @@ use futures_util::{
 };
 use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
 use netlink_packet_route::{
-    route::{RouteAttribute, RouteMessage, RouteProtocol, RouteType},
+    route::{
+        RouteAttribute, RouteHeader, RouteMessage, RouteProtocol, RouteType,
+    },
     AddressFamily, RouteNetlinkMessage,
 };
 
-use crate::{try_rtnl, Error, Handle};
+use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
 
 /// A request to dump routes using `RTM_GETROUTE` with `NLM_F_DUMP`.
 ///
-/// The kernel supports filtering route dumps by address family, table,
-/// protocol, route type, and output interface when strict checking is enabled.
-/// Destination, source, TOS, and scope matching are not supported for dumps.
-/// Apply those criteria to the returned stream instead.
+/// Route dumps can be filtered by address family, table, protocol, route type,
+/// and output interface. When strict checking is enabled on the connection,
+/// the kernel applies these filters. Otherwise, [`Self::execute`] applies them
+/// in userspace before yielding messages. Destination, source, TOS, and scope
+/// matching are not supported for dumps; apply those criteria to the returned
+/// stream instead.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct RouteDumpRequest {
@@ -34,7 +38,10 @@ impl RouteDumpRequest {
         }
     }
 
-    /// Select the address family handled by the kernel.
+    /// Select the address family.
+    ///
+    /// The kernel applies this filter when strict checking is enabled.
+    /// Otherwise, [`Self::execute`] filters the returned routes in userspace.
     pub fn match_family(mut self, family: AddressFamily) -> Self {
         self.message.header.address_family = family;
         self
@@ -43,25 +50,39 @@ impl RouteDumpRequest {
     /// Restrict the dump to the given routing table.
     ///
     /// This sets `RTA_TABLE` and therefore also supports table identifiers
-    /// greater than 255.
+    /// greater than 255. The kernel applies this filter when strict checking
+    /// is enabled. Otherwise, [`Self::execute`] filters the returned routes in
+    /// userspace.
     pub fn match_table(mut self, table: u32) -> Self {
         set_table(&mut self.message, table);
         self
     }
 
     /// Restrict the dump to routes with the given protocol.
+    ///
+    /// The kernel applies this filter when strict checking is enabled.
+    /// Otherwise, [`Self::execute`] filters the returned routes in userspace.
     pub fn match_protocol(mut self, protocol: RouteProtocol) -> Self {
         self.message.header.protocol = protocol;
         self
     }
 
     /// Restrict the dump to routes with the given route type.
+    ///
+    /// The kernel applies this filter when strict checking is enabled.
+    /// Otherwise, [`Self::execute`] filters the returned routes in userspace.
     pub fn match_kind(mut self, kind: RouteType) -> Self {
         self.message.header.kind = kind;
         self
     }
 
     /// Restrict the dump to routes using the given output interface.
+    ///
+    /// The kernel applies this filter when strict checking is enabled.
+    /// Otherwise, [`Self::execute`] filters the returned routes in userspace.
+    /// If a returned route only exposes its nexthop through `RTA_NH_ID`, the
+    /// userspace filter cannot determine whether the selected interface is
+    /// used and yields an [`crate::Error::UnsupportedDumpFilter`].
     pub fn match_oif(mut self, ifindex: u32) -> Self {
         set_oif(&mut self.message, ifindex);
         self
@@ -81,12 +102,29 @@ impl RouteDumpRequest {
             message,
         } = self;
 
+        let filter = if handle.has_kernel_dump_filter() {
+            None
+        } else {
+            RouteDumpFilter::from_message(&message)
+        };
         let req = request(message);
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewRoute))
-            })),
+            Ok(response) => {
+                let response = response.map(|msg| {
+                    Ok::<RouteMessage, Error>(try_rtnl!(
+                        msg,
+                        RouteNetlinkMessage::NewRoute
+                    ))
+                });
+                Either::Left(match filter {
+                    Some(filter) => Either::Left(FilterDump::new(
+                        response,
+                        move |message: &RouteMessage| filter.matches(message),
+                    )),
+                    None => Either::Right(response),
+                })
+            }
             Err(e) => Either::Right(
                 future::err::<RouteMessage, Error>(e).into_stream(),
             ),
@@ -98,6 +136,132 @@ fn request(message: RouteMessage) -> NetlinkMessage<RouteNetlinkMessage> {
     let mut req = NetlinkMessage::from(RouteNetlinkMessage::GetRoute(message));
     req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
     req
+}
+
+#[derive(Debug, Clone)]
+struct RouteDumpFilter {
+    family: Option<AddressFamily>,
+    table: Option<u32>,
+    protocol: Option<RouteProtocol>,
+    kind: Option<RouteType>,
+    oif: Option<u32>,
+}
+
+impl RouteDumpFilter {
+    fn from_message(message: &RouteMessage) -> Option<Self> {
+        let family = (message.header.address_family != AddressFamily::Unspec)
+            .then_some(message.header.address_family);
+        let table = route_table(message);
+        let protocol = (message.header.protocol != RouteProtocol::Unspec)
+            .then_some(message.header.protocol);
+        let kind = (message.header.kind != RouteType::Unspec)
+            .then_some(message.header.kind);
+        let oif =
+            message.attributes.iter().rev().find_map(
+                |attribute| match attribute {
+                    RouteAttribute::Oif(ifindex) => Some(*ifindex),
+                    _ => None,
+                },
+            );
+
+        (family.is_some()
+            || table.is_some()
+            || protocol.is_some()
+            || kind.is_some()
+            || oif.is_some())
+        .then_some(Self {
+            family,
+            table,
+            protocol,
+            kind,
+            oif,
+        })
+    }
+
+    fn matches(&self, message: &RouteMessage) -> Result<bool, Error> {
+        if let Some(family) = self.family {
+            if message.header.address_family != family {
+                return Ok(false);
+            }
+        }
+
+        if let Some(table) = self.table {
+            if route_table(message) != Some(table) {
+                return Ok(false);
+            }
+        }
+
+        if let Some(protocol) = self.protocol {
+            if message.header.protocol != protocol {
+                return Ok(false);
+            }
+        }
+
+        if let Some(kind) = self.kind {
+            if message.header.kind != kind {
+                return Ok(false);
+            }
+        }
+
+        if let Some(oif) = self.oif {
+            return route_matches_oif(message, oif);
+        }
+
+        Ok(true)
+    }
+}
+
+fn route_table(message: &RouteMessage) -> Option<u32> {
+    message
+        .attributes
+        .iter()
+        .rev()
+        .find_map(|attribute| match attribute {
+            RouteAttribute::Table(table) => Some(*table),
+            _ => None,
+        })
+        .filter(|table| *table != 0)
+        .or_else(|| {
+            (message.header.table != RouteHeader::RT_TABLE_UNSPEC)
+                .then_some(u32::from(message.header.table))
+        })
+}
+
+fn route_matches_oif(
+    message: &RouteMessage,
+    ifindex: u32,
+) -> Result<bool, Error> {
+    let mut matched = false;
+    let mut has_nh_id = false;
+    let mut has_visible_nexthop = false;
+
+    for attribute in &message.attributes {
+        match attribute {
+            RouteAttribute::Oif(actual) => {
+                has_visible_nexthop = true;
+                matched |= *actual == ifindex;
+            }
+            RouteAttribute::MultiPath(next_hops) => {
+                for next_hop in next_hops {
+                    has_visible_nexthop = true;
+                    matched |= next_hop.interface_index == ifindex;
+                }
+            }
+            RouteAttribute::NhId(_) => has_nh_id = true,
+            _ => {}
+        }
+    }
+
+    if matched || !has_nh_id || has_visible_nexthop {
+        Ok(matched)
+    } else {
+        Err(Error::UnsupportedDumpFilter(
+            "route has RTA_NH_ID and no visible output interface; enable \
+             NETLINK_GET_STRICT_CHK to filter by output interface in the \
+             kernel"
+                .to_string(),
+        ))
+    }
 }
 
 fn set_table(message: &mut RouteMessage, table: u32) {
@@ -118,7 +282,7 @@ fn set_oif(message: &mut RouteMessage, ifindex: u32) {
 mod tests {
     use netlink_packet_core::NLM_F_DUMP;
     use netlink_packet_route::route::{
-        RouteAttribute, RouteProtocol, RouteType,
+        RouteAttribute, RouteNextHop, RouteProtocol, RouteType,
     };
 
     use super::*;
@@ -155,5 +319,70 @@ mod tests {
 
         assert_eq!(message.header.protocol, RouteProtocol::Static);
         assert_eq!(message.header.kind, RouteType::Unicast);
+    }
+
+    #[test]
+    fn default_message_does_not_create_userspace_filter() {
+        assert!(
+            RouteDumpFilter::from_message(&RouteMessage::default()).is_none()
+        );
+    }
+
+    #[test]
+    fn route_filter_matches_header_and_table_fields() {
+        let mut request = RouteMessage::default();
+        request.header.address_family = AddressFamily::Inet;
+        request.header.protocol = RouteProtocol::Static;
+        request.header.kind = RouteType::Unicast;
+        set_table(&mut request, 254);
+        let filter = RouteDumpFilter::from_message(&request).unwrap();
+
+        let mut matching = RouteMessage::default();
+        matching.header.address_family = AddressFamily::Inet;
+        matching.header.protocol = RouteProtocol::Static;
+        matching.header.kind = RouteType::Unicast;
+        matching.attributes.push(RouteAttribute::Table(254));
+        assert!(filter.matches(&matching).unwrap());
+
+        matching.attributes = vec![RouteAttribute::Table(255)];
+        assert!(!filter.matches(&matching).unwrap());
+    }
+
+    #[test]
+    fn route_filter_matches_direct_and_multipath_oif() {
+        let mut request = RouteMessage::default();
+        set_oif(&mut request, 7);
+        let filter = RouteDumpFilter::from_message(&request).unwrap();
+
+        let mut direct = RouteMessage::default();
+        direct.attributes.push(RouteAttribute::Oif(7));
+        assert!(filter.matches(&direct).unwrap());
+
+        let mut multipath = RouteMessage::default();
+        let mut next_hop = RouteNextHop::default();
+        next_hop.interface_index = 7;
+        multipath
+            .attributes
+            .push(RouteAttribute::MultiPath(vec![next_hop]));
+        assert!(filter.matches(&multipath).unwrap());
+
+        let mut other_interface = RouteMessage::default();
+        other_interface.attributes.push(RouteAttribute::Oif(8));
+        assert!(!filter.matches(&other_interface).unwrap());
+    }
+
+    #[test]
+    fn route_filter_rejects_opaquely_resolved_nexthop() {
+        let mut request = RouteMessage::default();
+        set_oif(&mut request, 7);
+        let filter = RouteDumpFilter::from_message(&request).unwrap();
+
+        let mut message = RouteMessage::default();
+        message.attributes.push(RouteAttribute::NhId(42));
+
+        assert!(matches!(
+            filter.matches(&message),
+            Err(Error::UnsupportedDumpFilter(_))
+        ));
     }
 }

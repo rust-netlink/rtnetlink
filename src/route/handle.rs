@@ -19,11 +19,11 @@ impl RouteHandle {
     /// Dump routing table entries (equivalent to `ip route show`).
     ///
     /// Use [`RouteDumpRequest::match_family`],
-    /// [`RouteDumpRequest::match_table`], and the other kernel-side filters to
-    /// restrict the dump. In order to perform kernel-side dump filtering,
-    /// enable `NETLINK_GET_STRICT_CHK` via
-    /// `rtnetlink::sys::Socket::set_netlink_get_strict_chk(true)` or use
-    /// `rtnetlink::new_connection_with_strict_check()`.
+    /// [`RouteDumpRequest::match_table`], and the other match methods to
+    /// restrict the dump. The filters are enforced by the kernel when
+    /// `NETLINK_GET_STRICT_CHK` is enabled and by `execute()` in userspace
+    /// otherwise. Use `rtnetlink::new_connection_with_strict_check()` to
+    /// enable kernel-side filtering and strict request validation.
     pub fn dump(&self) -> RouteDumpRequest {
         RouteDumpRequest::new(self.0.clone())
     }

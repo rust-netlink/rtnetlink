@@ -15,12 +15,12 @@
 //! Route queries use the explicit `dump()` and `lookup()` methods. The
 //! historical route-specific `get()` method has been removed.
 //!
-//! Requests expose only criteria that the kernel can apply itself. Additional
-//! filtering must be performed by the caller on the returned stream. Kernel
-//! dump filters generally require `NETLINK_GET_STRICT_CHK`; without it, the
-//! kernel may ignore unsupported fields. Use
-//! `rtnetlink::new_connection_with_strict_check()` when strict dump validation
-//! is required.
+//! Route and address dump requests expose only criteria that can be applied to
+//! dump results. When `NETLINK_GET_STRICT_CHK` is enabled, the kernel applies
+//! these filters directly. Otherwise, the request applies them in userspace
+//! before yielding messages. Use
+//! `rtnetlink::new_connection_with_strict_check()` to enable kernel-side
+//! filtering and strict request validation.
 
 #![allow(clippy::module_inception)]
 
@@ -32,6 +32,7 @@ pub use netlink_proto::sys;
 mod addr;
 mod addrlabel;
 mod connection;
+mod dump_filter;
 mod errors;
 mod flags;
 mod handle;

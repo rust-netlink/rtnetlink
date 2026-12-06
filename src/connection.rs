@@ -61,6 +61,11 @@ impl FusedStream for NetlinkMessageStream {
     }
 }
 
+/// Create a new route netlink connection without `NETLINK_GET_STRICT_CHK`.
+///
+/// Dump request `match_*` filters are applied in userspace by the request's
+/// `execute()` method. Use [`new_connection_with_strict_check()`] when
+/// kernel-side dump filtering is desired.
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection() -> io::Result<(
@@ -73,7 +78,14 @@ pub fn new_connection() -> io::Result<(
 
 /// Same as [`new_connection()`] but with `NETLINK_GET_STRICT_CHK` enabled,
 /// making the kernel reject unsupported attributes of route requests instead
-/// of silently ignoring them, like `rtnl_set_strict_dump()` of iproute2.
+/// of silently ignoring them, like `rtnl_set_strict_dump()` of iproute2. Dump
+/// requests created from the returned handle rely on the kernel to apply
+/// their `match_*` filters instead of filtering results in userspace.
+///
+/// The handle records this configuration. Do not disable
+/// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function
+/// returns; doing so bypasses the handle's knowledge and makes filtered dumps
+/// return unfiltered results.
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection_with_strict_check() -> io::Result<(
@@ -81,7 +93,7 @@ pub fn new_connection_with_strict_check() -> io::Result<(
     Handle,
     NetlinkMessageStream,
 )> {
-    let (conn, handle, messages): (
+    let (conn, mut handle, messages): (
         Connection<RouteNetlinkMessage>,
         Handle,
         NetlinkMessageStream,
@@ -89,6 +101,7 @@ pub fn new_connection_with_strict_check() -> io::Result<(
     conn.socket_ref()
         .socket_ref()
         .set_netlink_get_strict_chk(true)?;
+    handle.mark_has_kernel_dump_filter();
     Ok((conn, handle, messages))
 }
 
@@ -180,4 +193,19 @@ where
         Handle::new(handle),
         NetlinkMessageStream::new(messages),
     )
+}
+
+#[cfg(all(test, feature = "tokio_socket", target_os = "linux"))]
+mod tests {
+    use super::{new_connection, new_connection_with_strict_check};
+
+    #[tokio::test]
+    async fn strict_connection_marks_kernel_dump_filtering() {
+        let (_connection, handle, _) =
+            new_connection_with_strict_check().unwrap();
+        assert!(handle.has_kernel_dump_filter());
+
+        let (_connection, handle, _) = new_connection().unwrap();
+        assert!(!handle.has_kernel_dump_filter());
+    }
 }

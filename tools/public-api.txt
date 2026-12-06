@@ -18,6 +18,7 @@ pub rtnetlink::Error::NetlinkError(netlink_packet_core::error::ErrorMessage)
 pub rtnetlink::Error::NetlinkProtoError(netlink_proto::errors::NetlinkProtoError)
 pub rtnetlink::Error::RequestFailed
 pub rtnetlink::Error::UnexpectedMessage(netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>)
+pub rtnetlink::Error::UnsupportedDumpFilter(alloc::string::String)
 impl core::error::Error for rtnetlink::Error
 pub fn rtnetlink::Error::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
 impl core::fmt::Debug for rtnetlink::Error
@@ -241,7 +242,7 @@ impl core::clone::Clone for rtnetlink::AfstatsRequest
 pub fn rtnetlink::AfstatsRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AfstatsRequest
 pub fn rtnetlink::AfstatsRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::Handle(_)
+pub struct rtnetlink::Handle
 impl rtnetlink::Handle
 pub fn rtnetlink::Handle::address(&self) -> rtnetlink::AddressHandle
 pub fn rtnetlink::Handle::addrlabel(&self) -> rtnetlink::AddrLabelHandle
