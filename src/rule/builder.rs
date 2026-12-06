@@ -6,7 +6,7 @@ use std::{
 };
 
 use netlink_packet_route::{
-    route::RouteHeader,
+    route::{RouteHeader, RouteProtocol, RouteRealm},
     rule::{RuleAction, RuleAttribute, RuleMessage},
     AddressFamily,
 };
@@ -85,6 +85,64 @@ impl<T> RuleMessageBuilder<T> {
     /// Set the fwmark
     pub fn fw_mark(mut self, fw_mark: u32) -> Self {
         self.message.attributes.push(RuleAttribute::FwMark(fw_mark));
+        self
+    }
+
+    /// Set the fwmark mask.
+    pub fn fw_mask(mut self, fw_mask: u32) -> Self {
+        self.message.attributes.push(RuleAttribute::FwMask(fw_mask));
+        self
+    }
+
+    /// Suppress the interface group for the rule lookup.
+    pub fn suppress_if_group(mut self, group: u32) -> Self {
+        self.message
+            .attributes
+            .push(RuleAttribute::SuppressIfGroup(group));
+        self
+    }
+
+    /// Suppress the prefix length for the rule lookup.
+    pub fn suppress_prefix_len(mut self, prefix_length: u32) -> Self {
+        self.message
+            .attributes
+            .push(RuleAttribute::SuppressPrefixLen(prefix_length));
+        self
+    }
+
+    /// Set the priority of the rule to jump to.
+    ///
+    /// The rule action must also be set to [`RuleAction::Goto`].
+    pub fn goto(mut self, priority: u32) -> Self {
+        self.message.attributes.push(RuleAttribute::Goto(priority));
+        self
+    }
+
+    /// Set the rule protocol.
+    ///
+    /// This is the `FRA_PROTOCOL` attribute, not the IP protocol selector.
+    pub fn protocol(mut self, protocol: RouteProtocol) -> Self {
+        self.message
+            .attributes
+            .push(RuleAttribute::Protocol(protocol));
+        self
+    }
+
+    /// Match rules by the L3 master device.
+    pub fn l3mdev(mut self, value: bool) -> Self {
+        self.message.attributes.push(RuleAttribute::L3MDev(value));
+        self
+    }
+
+    /// Set the tunnel ID.
+    pub fn tun_id(mut self, tun_id: u64) -> Self {
+        self.message.attributes.push(RuleAttribute::TunId(tun_id));
+        self
+    }
+
+    /// Set the IPv4 route realm.
+    pub fn realm(mut self, realm: RouteRealm) -> Self {
+        self.message.attributes.push(RuleAttribute::Realm(realm));
         self
     }
 
@@ -190,5 +248,39 @@ impl RuleMessageBuilder<Ipv6Addr> {
             .attributes
             .push(RuleAttribute::Destination(addr.into()));
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn common_attributes_are_added_to_message() {
+        let realm = RouteRealm::new(1, 2);
+        let message = RuleMessageBuilder::<Ipv4Addr>::new()
+            .fw_mask(0xff00)
+            .suppress_if_group(3)
+            .suppress_prefix_len(0)
+            .goto(1000)
+            .protocol(RouteProtocol::Static)
+            .l3mdev(true)
+            .tun_id(42)
+            .realm(realm)
+            .build();
+
+        assert_eq!(
+            message.attributes,
+            vec![
+                RuleAttribute::FwMask(0xff00),
+                RuleAttribute::SuppressIfGroup(3),
+                RuleAttribute::SuppressPrefixLen(0),
+                RuleAttribute::Goto(1000),
+                RuleAttribute::Protocol(RouteProtocol::Static),
+                RuleAttribute::L3MDev(true),
+                RuleAttribute::TunId(42),
+                RuleAttribute::Realm(realm),
+            ]
+        );
     }
 }

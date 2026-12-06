@@ -14,6 +14,8 @@
 //!
 //! Route queries use the explicit `dump()` and `lookup()` methods. The
 //! historical route-specific `get()` method has been removed.
+//! Rule queries use [`RuleHandle::dump()`]; [`RuleHandle::get()`] remains as a
+//! compatibility alias for the same dump operation.
 //!
 //! Route and address dump requests expose only criteria that can be applied to
 //! dump results. When `NETLINK_GET_STRICT_CHK` is enabled, the kernel applies
@@ -109,7 +111,7 @@ pub use crate::{
         RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
     },
     rule::{
-        RuleDelRequest, RuleGetRequest, RuleHandle, RuleMessageBuilder,
-        RuleNewRequest,
+        RuleDelRequest, RuleDumpRequest, RuleGetRequest, RuleHandle,
+        RuleMessageBuilder, RuleNewRequest,
     },
 };

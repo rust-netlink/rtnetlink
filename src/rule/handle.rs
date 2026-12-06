@@ -2,7 +2,9 @@
 
 use netlink_packet_route::rule::RuleMessage;
 
-use crate::{Handle, RuleDelRequest, RuleGetRequest, RuleNewRequest};
+use crate::{
+    Handle, RuleDelRequest, RuleDumpRequest, RuleGetRequest, RuleNewRequest,
+};
 
 #[derive(Debug, Clone)]
 pub struct RuleHandle(Handle);
@@ -12,12 +14,19 @@ impl RuleHandle {
         RuleHandle(handle)
     }
 
-    /// Retrieve the list of route rule entries (equivalent to `ip rule show`).
+    /// Dump route rule entries (equivalent to `ip rule show`).
+    ///
+    /// This is the historical `get()` operation and preserves its behavior.
+    pub fn get(&self) -> RuleGetRequest {
+        RuleDumpRequest::new(self.0.clone())
+    }
+
+    /// Dump route rule entries (equivalent to `ip rule show`).
     ///
     /// The request defaults to the IPv4 address family. Use
-    /// [`RuleGetRequest::match_family`] to select another family.
-    pub fn get(&self) -> RuleGetRequest {
-        RuleGetRequest::new(self.0.clone())
+    /// [`RuleDumpRequest::match_family`] to select another family.
+    pub fn dump(&self) -> RuleDumpRequest {
+        RuleDumpRequest::new(self.0.clone())
     }
 
     /// Add a route rule entry (equivalent to `ip rule add`).
