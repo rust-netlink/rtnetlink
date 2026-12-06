@@ -6,7 +6,7 @@ use std::{
 };
 
 use netlink_packet_route::{
-    address::{AddressAttribute, AddressMessage},
+    address::{AddressAttribute, AddressMessage, AddressProtocol, CacheInfo},
     AddressFamily,
 };
 
@@ -31,6 +31,22 @@ impl<T> AddressMessageBuilder<T> {
     /// Sets the interface index.
     pub fn ifindex(mut self, ifindex: u32) -> Self {
         self.message.header.index = ifindex;
+        self
+    }
+
+    /// Sets the address protocol (`IFA_PROTO`).
+    pub fn protocol(mut self, protocol: AddressProtocol) -> Self {
+        self.message
+            .attributes
+            .push(AddressAttribute::Protocol(protocol));
+        self
+    }
+
+    /// Sets the cache information (`IFA_CACHEINFO`).
+    pub fn cache_info(mut self, cache_info: CacheInfo) -> Self {
+        self.message
+            .attributes
+            .push(AddressAttribute::CacheInfo(cache_info));
         self
     }
 
@@ -220,5 +236,25 @@ mod tests {
 
         assert_eq!(message.header.family, AddressFamily::Inet);
         assert_eq!(message.header.prefix_len, 8);
+    }
+
+    #[test]
+    fn protocol_and_cache_info_are_added_to_message() {
+        let mut cache_info = CacheInfo::default();
+        cache_info.ifa_preferred = 100;
+        cache_info.ifa_valid = 200;
+
+        let message = AddressMessageBuilder::<Ipv4Addr>::new()
+            .protocol(AddressProtocol::Other(42))
+            .cache_info(cache_info)
+            .build();
+
+        assert_eq!(
+            message.attributes,
+            vec![
+                AddressAttribute::Protocol(AddressProtocol::Other(42)),
+                AddressAttribute::CacheInfo(cache_info),
+            ]
+        );
     }
 }

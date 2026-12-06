@@ -134,6 +134,29 @@ fn link_alt_ifname_accepts_borrowed_strings() {
 }
 
 #[test]
+fn address_builder_accepts_common_attributes() {
+    use std::net::IpAddr;
+
+    use rtnetlink::{
+        packet_route::address::{AddressAttribute, AddressProtocol, CacheInfo},
+        AddressMessageBuilder,
+    };
+
+    let message = AddressMessageBuilder::<IpAddr>::new()
+        .protocol(AddressProtocol::Other(42))
+        .cache_info(CacheInfo::default())
+        .build();
+
+    assert!(matches!(
+        message.attributes.as_slice(),
+        [
+            AddressAttribute::Protocol(AddressProtocol::Other(42)),
+            AddressAttribute::CacheInfo(_),
+        ]
+    ));
+}
+
+#[test]
 fn link_message_builders_are_clone() {
     use rtnetlink::{
         LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,
