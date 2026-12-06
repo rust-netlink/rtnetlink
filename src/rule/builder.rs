@@ -26,7 +26,7 @@ impl<T> RuleMessageBuilder<T> {
         let mut message = RuleMessage::default();
 
         message.header.table = RouteHeader::RT_TABLE_MAIN;
-        message.header.action = RuleAction::Unspec;
+        message.header.action = RuleAction::ToTable;
 
         RuleMessageBuilder {
             message,
@@ -172,6 +172,9 @@ impl Default for RuleMessageBuilder<()> {
 impl RuleMessageBuilder<()> {
     /// Create a new [RuleMessageBuilder] without specifying the address
     /// family.
+    ///
+    /// The default action is [`RuleAction::ToTable`] and the default table
+    /// is the main table.
     pub fn new() -> Self {
         Self::new_no_address_family()
     }
@@ -254,6 +257,14 @@ impl RuleMessageBuilder<Ipv6Addr> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_rule_looks_up_the_main_table() {
+        let message = RuleMessageBuilder::<Ipv4Addr>::new().build();
+
+        assert_eq!(message.header.action, RuleAction::ToTable);
+        assert_eq!(message.header.table, RouteHeader::RT_TABLE_MAIN);
+    }
 
     #[test]
     fn common_attributes_are_added_to_message() {
