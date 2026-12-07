@@ -83,6 +83,7 @@ mod test {
     use tokio::runtime::Runtime;
 
     use crate::{
+        netns::{NETNS_PATH, SELF_NS_PATH},
         new_connection,
         packet_route::{
             link::LinkMessage,
@@ -91,8 +92,7 @@ mod test {
                 TcU32Key, TcU32SelectorFlags,
             },
         },
-        Handle, LinkVeth, NetworkNamespace, TcMessageBuilder, NETNS_PATH,
-        SELF_NS_PATH,
+        Handle, LinkVeth, NetworkNamespace, TcMessageBuilder,
     };
 
     const TEST_NS: &str = "netlink_test_filter_ns";
