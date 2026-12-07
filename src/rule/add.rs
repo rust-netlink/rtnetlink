@@ -4,14 +4,13 @@ use futures_util::stream::StreamExt;
 use netlink_packet_core::NetlinkMessage;
 use netlink_packet_route::{rule::RuleMessage, RouteNetlinkMessage};
 
-use crate::{
-    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
-    try_nl, Error, Handle,
-};
+use crate::{flags::DEFAULT_NEW_FLAGS, try_nl, Error, Handle};
 
 /// A request using `RTM_NEWRULE`.
 ///
-/// This supports adding a rule and selecting replacement semantics.
+/// This is equivalent to `ip rule add`. Linux does not implement replacement
+/// semantics for `RTM_NEWRULE`; use [`crate::RuleHandle::del`] followed by
+/// [`crate::RuleHandle::add`] if a rule must be replaced.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct RuleNewRequest {
@@ -29,17 +28,9 @@ impl RuleNewRequest {
         }
     }
 
-    /// Replace existing matching rule.
-    pub fn replace(self) -> Self {
-        let mut ret = self;
-        ret.flags = replacement_flags(ret.flags);
-        ret
-    }
-
     /// Override the netlink header flags for this request.
     ///
-    /// This replaces the default flags and any operation flags selected by
-    /// [`Self::replace`].
+    /// This replaces the default flags.
     pub fn set_flags(self, flags: u16) -> Self {
         let mut ret = self;
         ret.flags = flags;

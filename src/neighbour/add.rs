@@ -4,14 +4,12 @@ use futures_util::stream::StreamExt;
 use netlink_packet_core::{NetlinkMessage, NetlinkPayload};
 use netlink_packet_route::{neighbour::NeighbourMessage, RouteNetlinkMessage};
 
-use crate::{
-    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
-    Error, Handle,
-};
+use crate::{flags::DEFAULT_NEW_FLAGS, Error, Handle};
 
 /// A request using `RTM_NEWNEIGH`.
 ///
-/// This supports adding a neighbour and selecting replacement semantics.
+/// Use [`crate::NeighbourHandle::add`] for `ip neighbour add` or
+/// [`crate::NeighbourHandle::replace`] for `ip neighbour replace`.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct NeighbourNewRequest {
@@ -29,17 +27,10 @@ impl NeighbourNewRequest {
         }
     }
 
-    /// Replace existing matching neighbor.
-    pub fn replace(self) -> Self {
-        let mut ret = self;
-        ret.flags = replacement_flags(ret.flags);
-        ret
-    }
-
     /// Override the netlink header flags for this request.
     ///
-    /// This replaces the default flags and any operation flags selected by
-    /// [`Self::replace`].
+    /// This replaces the flags selected by the operation on
+    /// [`crate::NeighbourHandle`].
     pub fn set_flags(self, flags: u16) -> Self {
         let mut ret = self;
         ret.flags = flags;

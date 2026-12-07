@@ -5,6 +5,7 @@ use std::net::IpAddr;
 use netlink_packet_route::neighbour::NeighbourMessage;
 
 use crate::{
+    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
     Handle, NeighbourDelRequest, NeighbourDumpRequest, NeighbourGetRequest,
     NeighbourLookupRequest, NeighbourMessageBuilder, NeighbourNewRequest,
 };
@@ -56,9 +57,20 @@ impl NeighbourHandle {
     /// Add a new neighbour entry (equivalent to `ip neighbour add`).
     ///
     /// The [NeighbourMessage] can be built with
-    /// [crate::NeighbourMessageBuilder].
+    /// [crate::NeighbourMessageBuilder]. Use [`NeighbourHandle::replace`] for
+    /// `ip neighbour replace`.
     pub fn add(&self, message: NeighbourMessage) -> NeighbourNewRequest {
         NeighbourNewRequest::new(self.0.clone(), message)
+    }
+
+    /// Replace an existing matching neighbour entry, or create it if none
+    /// exists (equivalent to `ip neighbour replace`).
+    ///
+    /// The [NeighbourMessage] can be built with
+    /// [crate::NeighbourMessageBuilder].
+    pub fn replace(&self, message: NeighbourMessage) -> NeighbourNewRequest {
+        NeighbourNewRequest::new(self.0.clone(), message)
+            .set_flags(replacement_flags(DEFAULT_NEW_FLAGS))
     }
 
     /// Add a new neighbour entry (equivalent to `ip neighbour add`).
