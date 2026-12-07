@@ -132,7 +132,9 @@ impl LinkHandle {
     /// Dump links (equivalent to `ip link show`).
     ///
     /// The kernel supports filtering the dump by master interface and link
-    /// kind. Other criteria must be applied to the returned stream.
+    /// kind even without strict checking. This request has no userspace
+    /// filtering fallback. Other criteria must be applied to the returned
+    /// stream.
     pub fn dump(&self) -> LinkDumpRequest {
         LinkDumpRequest::new(self.0.clone())
     }

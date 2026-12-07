@@ -27,8 +27,9 @@ impl NeighbourHandle {
     /// Dump neighbour entries (equivalent to `ip neighbour show`).
     ///
     /// The kernel supports filtering the dump by family, proxy flag, interface
-    /// index, and master interface. Other criteria must be applied to the
-    /// returned stream.
+    /// index, and master interface even without strict checking. This request
+    /// has no userspace filtering fallback. Other criteria must be applied to
+    /// the returned stream.
     pub fn dump(&self) -> NeighbourDumpRequest {
         NeighbourDumpRequest::new(self.0.clone())
     }
