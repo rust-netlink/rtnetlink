@@ -6,9 +6,6 @@ pub use rtnetlink::sys
 pub macro rtnetlink::try_nl!
 pub macro rtnetlink::try_rtnl!
 #[non_exhaustive] pub enum rtnetlink::Error
-pub rtnetlink::Error::InvalidAddress(alloc::vec::Vec<u8>, alloc::vec::Vec<u8>)
-pub rtnetlink::Error::InvalidHardwareAddress(alloc::vec::Vec<u8>)
-pub rtnetlink::Error::InvalidIp(alloc::vec::Vec<u8>)
 pub rtnetlink::Error::InvalidNla(alloc::string::String)
 pub rtnetlink::Error::InvalidNsid(u32)
 pub rtnetlink::Error::InvalidRouteLookup(alloc::string::String)

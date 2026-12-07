@@ -23,12 +23,6 @@ pub enum Error {
 
     NamespaceThreadError(String),
 
-    InvalidHardwareAddress(Vec<u8>),
-
-    InvalidIp(Vec<u8>),
-
-    InvalidAddress(Vec<u8>, Vec<u8>),
-
     InvalidNla(String),
 
     InvalidNsid(u32),
@@ -60,19 +54,6 @@ impl fmt::Display for Error {
             Self::NamespaceThreadError(err) => {
                 write!(f, "Namespace thread error: {err}")
             }
-            Self::InvalidHardwareAddress(addr) => write!(
-                f,
-                "Received a link message (RTM_GETLINK, RTM_NEWLINK, \
-                 RTM_SETLINK or RTM_DELLINK) with an invalid hardware address \
-                 attribute: {addr:?}."
-            ),
-            Self::InvalidIp(addr) => {
-                write!(f, "Failed to parse an IP address: {addr:?}")
-            }
-            Self::InvalidAddress(ip, mask) => write!(
-                f,
-                "Failed to parse a network address (IP and mask): {ip:?}/{mask:?}"
-            ),
             Self::InvalidNla(nla) => {
                 write!(f, "Attempting to set an invalid NLA: {nla}")
             }
@@ -105,15 +86,6 @@ impl std::error::Error for Error {
 #[cfg(test)]
 mod tests {
     use super::Error;
-
-    #[test]
-    fn display_names_invalid_link_messages_correctly() {
-        assert_eq!(
-            Error::InvalidHardwareAddress(vec![1]).to_string(),
-            "Received a link message (RTM_GETLINK, RTM_NEWLINK, RTM_SETLINK \
-             or RTM_DELLINK) with an invalid hardware address attribute: [1]."
-        );
-    }
 
     #[test]
     fn display_names_invalid_nla_correctly() {
