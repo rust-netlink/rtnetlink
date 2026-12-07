@@ -4,14 +4,12 @@ use futures_util::stream::StreamExt;
 use netlink_packet_core::NetlinkMessage;
 use netlink_packet_route::{address::AddressMessage, RouteNetlinkMessage};
 
-use crate::{
-    flags::{replacement_flags, DEFAULT_NEW_FLAGS},
-    try_nl, Error, Handle,
-};
+use crate::{flags::DEFAULT_NEW_FLAGS, try_nl, Error, Handle};
 
 /// A request using `RTM_NEWADDRESS`.
 ///
-/// This supports adding an address and selecting replacement semantics.
+/// Use [`crate::AddressHandle::add`] for `ip addr add` or
+/// [`crate::AddressHandle::replace`] for `ip addr replace`.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct AddressNewRequest {
@@ -29,17 +27,10 @@ impl AddressNewRequest {
         }
     }
 
-    /// Replace existing matching address.
-    pub fn replace(self) -> Self {
-        let mut ret = self;
-        ret.flags = replacement_flags(ret.flags);
-        ret
-    }
-
     /// Override the netlink header flags for this request.
     ///
-    /// This replaces the default flags and any operation flags selected by
-    /// [`Self::replace`].
+    /// This replaces the flags selected by the operation on
+    /// [`crate::AddressHandle`].
     pub fn set_flags(self, flags: u16) -> Self {
         let mut ret = self;
         ret.flags = flags;

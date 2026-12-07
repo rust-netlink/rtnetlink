@@ -33,7 +33,10 @@ impl RuleHandle {
 
     /// Add a route rule entry (equivalent to `ip rule add`).
     ///
-    /// The [RuleMessage] can be built with [crate::RuleMessageBuilder].
+    /// The [RuleMessage] can be built with [crate::RuleMessageBuilder]. Linux
+    /// does not implement replacement semantics for `RTM_NEWRULE`; use
+    /// [`RuleHandle::del`] followed by [`RuleHandle::add`] if a rule must be
+    /// replaced.
     pub fn add(&self, message: RuleMessage) -> RuleNewRequest {
         RuleNewRequest::new(self.0.clone(), message)
     }

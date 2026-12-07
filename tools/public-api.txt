@@ -186,6 +186,7 @@ pub fn rtnetlink::AddressHandle::dump(&self) -> rtnetlink::AddressDumpRequest
 pub fn rtnetlink::AddressHandle::get(&self) -> rtnetlink::AddressGetRequest
 pub fn rtnetlink::AddressHandle::lookup(&self, core::net::ip_addr::Ipv6Addr) -> rtnetlink::AddressLookupRequest
 pub fn rtnetlink::AddressHandle::new(rtnetlink::Handle) -> Self
+pub fn rtnetlink::AddressHandle::replace(&self, netlink_packet_route::address::message::AddressMessage) -> rtnetlink::AddressNewRequest
 impl core::clone::Clone for rtnetlink::AddressHandle
 pub fn rtnetlink::AddressHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddressHandle
@@ -230,7 +231,6 @@ pub struct rtnetlink::AddressNewRequest
 impl rtnetlink::AddressNewRequest
 pub async fn rtnetlink::AddressNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::AddressNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::address::message::AddressMessage
-pub fn rtnetlink::AddressNewRequest::replace(self) -> Self
 pub fn rtnetlink::AddressNewRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::AddressNewRequest
 pub fn rtnetlink::AddressNewRequest::clone(&self) -> Self
@@ -1284,6 +1284,7 @@ pub fn rtnetlink::NeighbourHandle::get(&self) -> rtnetlink::NeighbourGetRequest
 pub fn rtnetlink::NeighbourHandle::lookup(&self, u32, core::net::ip_addr::IpAddr) -> rtnetlink::NeighbourLookupRequest
 pub fn rtnetlink::NeighbourHandle::lookup_proxy(&self, core::net::ip_addr::IpAddr) -> rtnetlink::NeighbourLookupRequest
 pub fn rtnetlink::NeighbourHandle::new(rtnetlink::Handle) -> Self
+pub fn rtnetlink::NeighbourHandle::replace(&self, netlink_packet_route::neighbour::message::NeighbourMessage) -> rtnetlink::NeighbourNewRequest
 impl core::clone::Clone for rtnetlink::NeighbourHandle
 pub fn rtnetlink::NeighbourHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourHandle
@@ -1320,7 +1321,6 @@ pub struct rtnetlink::NeighbourNewRequest
 impl rtnetlink::NeighbourNewRequest
 pub async fn rtnetlink::NeighbourNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::NeighbourNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::neighbour::message::NeighbourMessage
-pub fn rtnetlink::NeighbourNewRequest::replace(self) -> Self
 pub fn rtnetlink::NeighbourNewRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::NeighbourNewRequest
 pub fn rtnetlink::NeighbourNewRequest::clone(&self) -> Self
@@ -1652,7 +1652,6 @@ pub struct rtnetlink::RuleNewRequest
 impl rtnetlink::RuleNewRequest
 pub async fn rtnetlink::RuleNewRequest::execute(self) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::RuleNewRequest::message_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
-pub fn rtnetlink::RuleNewRequest::replace(self) -> Self
 pub fn rtnetlink::RuleNewRequest::set_flags(self, u16) -> Self
 impl core::clone::Clone for rtnetlink::RuleNewRequest
 pub fn rtnetlink::RuleNewRequest::clone(&self) -> Self

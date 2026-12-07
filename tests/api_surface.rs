@@ -59,6 +59,19 @@ fn handle_can_be_marked_for_kernel_dump_filtering() {
 }
 
 #[test]
+fn replacement_is_selected_on_resource_handles() {
+    use rtnetlink::{
+        packet_route::{address::AddressMessage, neighbour::NeighbourMessage},
+        AddressHandle, AddressNewRequest, NeighbourHandle, NeighbourNewRequest,
+    };
+
+    let _: fn(&AddressHandle, AddressMessage) -> AddressNewRequest =
+        AddressHandle::replace;
+    let _: fn(&NeighbourHandle, NeighbourMessage) -> NeighbourNewRequest =
+        NeighbourHandle::replace;
+}
+
+#[test]
 #[allow(clippy::type_complexity)]
 fn from_socket_with_strict_check_accepts_custom_sockets() {
     // This function is available without the `tokio_socket` feature and
