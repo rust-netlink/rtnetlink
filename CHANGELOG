@@ -1,4 +1,108 @@
 # Changelog
+## [1.0.0-rc1] - 2026-12-07
+### Breaking changes
+ - Adopt `netlink-packet-core`, `netlink-proto` and
+   `netlink-packet-route` 1.0.0-rc2. Check their release notes for the
+   upstream 1.0 API changes. (2c49050, 2e8fa42)
+ - Adapt request streams and the `try_rtnl!`/`try_nl!` macros to the
+   fallible `netlink-proto` request API. (90e9fa1)
+ - Normalize `RTM_NEW*` request names, `match_*` query methods,
+   interface-index terminology and address-family selectors. (c742711)
+ - Use pre-built messages and builders for address, neighbour,
+   addrlabel, rule, link and traffic-control operations. Fluent
+   message-construction setters are removed. (d70ac4c, cefb1f7, 8bd087a,
+   908a30d, d72bb18, 2c1cfc4, 45d24a1, 007b962, 1818c9b, 8105add,
+   e44a589, 72c32b9)
+ - Add explicit dump and lookup requests, remove the historical route
+   `get()` API, and unify link queries on `LinkGetRequest`. (893f2f8,
+   754b5e2, ed6c56b)
+ - Move operation and replacement selection to resource handles. Remove
+   `LinkNewRequest::replace()` and `RuleNewRequest::replace()`.
+   (2585c1c, 1dfce0e, 7ae490a)
+ - Make route and traffic-control message builder methods infallible.
+   (9a79ea9)
+ - Make traffic-control handles targetless and store targets in request
+   messages, with typed `TcTarget` helpers. (474b49e)
+ - Make growable public enums non-exhaustive, and do the same for marker
+   types, `QosMapping` and `NetworkNamespace`. (049204d, 3f5fd61,
+   8d7dd2c)
+ - Hide implementation details and remove the public `constants` module,
+   deprecated aliases, an unused type parameter and unused error
+   variants. (7ddeec7, e9309e0, ac1299c, 83c0742, bdd30b1, f2b0f30,
+   ce833cf)
+ - Rename the plural neighbour accessor to `Handle::neighbour()`.
+   (d5fe163)
+ - Replace the public message channel with `NetlinkMessageStream`.
+   (180c60c)
+ - Restrict addrlabel APIs to IPv6. (fc0e6e2)
+ - Change netns ID assignment to use `NetnsHandle` and
+   `NsidAssignment`. (c03b0c0)
+
+### New features
+ - Add `TcMessageBuilder`, `AddrLabelMessageBuilder`,
+   `RuleMessageBuilder`, `NeighbourMessageBuilder`, runtime-family
+   address and rule builders, and family-agnostic rule builders.
+   (70d9130, cefb1f7, 8bd087a, d70ac4c, 3acea38, 538128b, 98df70c)
+ - Add dump filters for link, address, neighbour, route and rule
+   requests, with userspace filtering for address and route dumps when
+   strict checking is disabled. (893f2f8, e6bd625, 6b3c457)
+ - Add `from_socket_with_strict_check()` and
+   `Handle::mark_has_kernel_dump_filter()` for custom socket users.
+   (9fe9c11, a4d0e1c)
+ - Add raw `message_mut()`, `get_mut()` and `append_attribute()` access
+   to requests and builders. (59f12c5, 119b084)
+ - Add simple address, neighbour and FDB helpers, plus alternative-name
+   property helpers. (5f83a07, c0f47bb, daffe40)
+ - Add route append support and route static-default builders.
+   (0e40c5f, 754b5e2)
+ - Add address scope, peer, protocol and cache-information builders.
+   (adc529a, f9d500c)
+ - Add rule dump requests and builders for fwmark, suppression, goto,
+   protocol, L3MDEV, tunnel ID, realm, IP protocol, ports and UID ranges.
+   (6b3c457, 98df70c)
+ - Keep address query criteria in the request message so filters and
+   `message_mut()` share state. (2903981)
+ - Accept `Into<String>` names and `AsRef<str>` alternative names.
+   (e7b88ee, daffe40)
+ - Expose `set_flags()` on every `RTM_NEW*` request. (cd6d920)
+ - Add `#[must_use]` to public requests and builders, and guarantee
+   `Send` on request streams and futures. (6f85136, e8b7b83)
+ - Add `NetlinkMessageStream::close()` and `Handle::closed()` for stream
+   termination handling. (180c60c, 90e9fa1)
+ - Add `QosMapping::new()` and common trait derives on public types and
+   builder specializations. (3f5fd61, 274c162, 6df4498, 8186176,
+   b590b0d)
+ - Add namespace I/O and thread error categories. (dc0c71e)
+ - Re-export missing public request and error types. (69a2b04)
+
+### Bug fixes
+ - Validate network namespace names before constructing paths or
+   performing privileged operations. (c679089)
+ - Create namespaces outside the async executor and serialize
+   `/run/netns` mount setup with iproute2-compatible locking. (25c6cf1)
+ - Resolve `RTA_NH_ID` in the userspace route dump output-interface
+   filter, including nexthop groups and VRF masters. (821039d)
+ - Reject add-oriented route lookup messages and enforce dump filters
+   when strict checking is disabled. (5918d2e, e6bd625)
+ - Fix repeated table IDs in `RouteMessageBuilder`. (a139848)
+ - Reject mismatched peer address families. (642f1a2)
+ - Preserve traffic filter priority and protocol fields and encode the
+   protocol in network byte order. (cd09ab3)
+ - Make link replacement flag handling idempotent. (5d8ff4d)
+ - Default new rules to table lookup and fix extended table handling.
+   (e1d1e3f, 98df70c)
+ - Correct error display messages and distinguish invalid NLAs from
+   nexthop parse errors. (e2118da, ea0b811, 7d710e1)
+ - Make exported macros hygienic for callers without direct upstream
+   crate dependencies. (2c97013)
+ - Correct `LinkHandle::set()` to send `RTM_SETLINK` with request/ack
+   flags and document its difference from `change()`. (fabb8c0, 8e00804)
+ - Fix FreeBSD compilation, CI coverage and platform-specific
+   dependencies. (e042f49, 36a716d, ebe3db7, 04155ae)
+ - Update `nix` to 0.32.0. (9b992ed)
+ - Fix broken documentation links and clarify dump-filter behavior.
+   (3cfcf9b, 855718f, b237b11)
+
 ## [0.24.0] - 2026-11-04
 ### Breaking changes
  - use netlink-packet-route 0.34. (6dae39f)
