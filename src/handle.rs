@@ -43,8 +43,9 @@ impl Handle {
     /// `connection.socket_ref().socket_ref()`) with
     /// `set_netlink_get_strict_chk(true)`.
     ///
-    /// `new_connection_with_strict_check()` calls this automatically. Callers
-    /// that create a connection with `new_connection_with_socket()` or
+    /// `new_connection_with_strict_check()` and
+    /// `from_socket_with_strict_check()` call this automatically. Callers that
+    /// create a connection with `new_connection_with_socket()` or
     /// `from_socket()` must call it manually; otherwise route and address dump
     /// requests keep filtering in userspace even when strict checking is
     /// enabled.

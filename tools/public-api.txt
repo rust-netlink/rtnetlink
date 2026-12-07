@@ -1792,6 +1792,7 @@ pub const rtnetlink::NETNS_PATH: &str
 pub const rtnetlink::NONE_FS: &str
 pub const rtnetlink::SELF_NS_PATH: &str
 pub fn rtnetlink::from_socket<S>(S) -> (netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream) where S: netlink_sys::async_socket::AsyncSocket
+pub fn rtnetlink::from_socket_with_strict_check<S>(S) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
 pub fn rtnetlink::new_connection() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)>
 pub fn rtnetlink::new_connection_with_socket<S>() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
 pub fn rtnetlink::new_connection_with_strict_check() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)>

@@ -26,7 +26,8 @@
 //! `match_*` criteria are sent to the kernel, which applies them even when
 //! strict checking is disabled. Use
 //! `rtnetlink::new_connection_with_strict_check()` to enable kernel-side route
-//! and address filtering as well as strict request validation.
+//! and address filtering as well as strict request validation. Non-Tokio
+//! callers can use `rtnetlink::from_socket_with_strict_check()` instead.
 
 #![allow(clippy::module_inception)]
 
@@ -86,7 +87,7 @@ pub use crate::{
         AddrLabelMessageBuilder, AddrLabelNewRequest,
     },
     connection::{
-        from_socket, new_connection_with_socket,
+        from_socket, from_socket_with_strict_check, new_connection_with_socket,
         new_multicast_connection_with_socket, NetlinkMessageStream,
     },
     errors::Error,

@@ -53,10 +53,33 @@ fn crate_root_types_are_nameable() {
 
 #[test]
 fn handle_can_be_marked_for_kernel_dump_filtering() {
-    // Custom and non-Tokio socket users call this manually after enabling
+    // Custom socket users call this manually after enabling
     // NETLINK_GET_STRICT_CHK on the underlying socket.
     let _mark: fn(&mut rtnetlink::Handle) =
         rtnetlink::Handle::mark_has_kernel_dump_filter;
+}
+
+#[test]
+#[allow(clippy::type_complexity)]
+fn from_socket_with_strict_check_accepts_custom_sockets() {
+    // This function is available without the `tokio_socket` feature and
+    // accepts any async socket implementation.
+    #[allow(dead_code)]
+    fn check_signature<S>()
+    where
+        S: rtnetlink::sys::AsyncSocket,
+    {
+        let _: fn(
+            S,
+        ) -> std::io::Result<(
+            rtnetlink::proto::Connection<
+                rtnetlink::packet_route::RouteNetlinkMessage,
+                S,
+            >,
+            rtnetlink::Handle,
+            rtnetlink::NetlinkMessageStream,
+        )> = rtnetlink::from_socket_with_strict_check::<S>;
+    }
 }
 
 #[test]
