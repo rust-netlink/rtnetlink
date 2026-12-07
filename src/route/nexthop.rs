@@ -101,8 +101,8 @@ impl NexthopTable {
         visiting: &mut HashSet<u32>,
     ) -> Result<bool, Error> {
         if !visiting.insert(id) {
-            return Err(Error::InvalidNla(format!(
-                "nexthop group cycle involving ID {id}"
+            return Err(Error::InvalidNexthopData(format!(
+                "group cycle involving ID {id}"
             )));
         }
 
@@ -144,8 +144,8 @@ fn parse_nexthop(
 ) -> Result<(u32, NexthopEntry), Error> {
     let payload = message.payload();
     if payload.len() < NHMSG_SIZE {
-        return Err(Error::InvalidNla(format!(
-            "nexthop message is shorter than {} bytes",
+        return Err(Error::InvalidNexthopData(format!(
+            "message is shorter than {} bytes",
             NHMSG_SIZE
         )));
     }
@@ -155,7 +155,7 @@ fn parse_nexthop(
     let mut group = None;
 
     let nlas = NlasIterator::new(&payload[NHMSG_SIZE..]).map_err(|err| {
-        Error::InvalidNla(format!("invalid nexthop attributes: {err}"))
+        Error::InvalidNexthopData(format!("invalid attributes: {err}"))
     })?;
     for nla in nlas {
         match nla.kind() {
@@ -173,7 +173,7 @@ fn parse_nexthop(
     }
 
     let id = id.ok_or_else(|| {
-        Error::InvalidNla("nexthop message has no NHA_ID".to_string())
+        Error::InvalidNexthopData("message has no NHA_ID".to_string())
     })?;
     let entry = match group {
         Some(members) => NexthopEntry::Group(members),
@@ -185,7 +185,7 @@ fn parse_nexthop(
 fn parse_group(nla: &NlaBuffer<'_>) -> Result<Vec<u32>, Error> {
     let value = nla.value();
     if value.len() % NEXTHOP_GRP_SIZE != 0 {
-        return Err(Error::InvalidNla(format!(
+        return Err(Error::InvalidNexthopData(format!(
             "NHA_GROUP length {} is not a multiple of {}",
             value.len(),
             NEXTHOP_GRP_SIZE
@@ -196,15 +196,18 @@ fn parse_group(nla: &NlaBuffer<'_>) -> Result<Vec<u32>, Error> {
         .chunks_exact(NEXTHOP_GRP_SIZE)
         .map(|entry| {
             parse_u32(&entry[..4]).map_err(|err| {
-                Error::InvalidNla(format!("invalid NHA_GROUP entry: {err}"))
+                Error::InvalidNexthopData(format!(
+                    "invalid NHA_GROUP entry: {err}"
+                ))
             })
         })
         .collect()
 }
 
 fn parse_nla_u32(nla: &NlaBuffer<'_>, name: &str) -> Result<u32, Error> {
-    parse_u32(nla.value())
-        .map_err(|err| Error::InvalidNla(format!("invalid {name}: {err}")))
+    parse_u32(nla.value()).map_err(|err| {
+        Error::InvalidNexthopData(format!("invalid {name}: {err}"))
+    })
 }
 
 #[cfg(test)]
@@ -305,7 +308,7 @@ mod tests {
         let matcher = OifMatcher::new(1);
         assert!(matches!(
             table.uses_dev(42, &matcher),
-            Err(Error::InvalidNla(_))
+            Err(Error::InvalidNexthopData(_))
         ));
     }
 }

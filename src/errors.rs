@@ -25,6 +25,8 @@ pub enum Error {
 
     InvalidNla(String),
 
+    InvalidNexthopData(String),
+
     InvalidNsid(u32),
 
     InvalidRouteLookup(String),
@@ -55,7 +57,10 @@ impl fmt::Display for Error {
                 write!(f, "Namespace thread error: {err}")
             }
             Self::InvalidNla(nla) => {
-                write!(f, "Attempting to set an invalid NLA: {nla}")
+                write!(f, "Invalid netlink attribute: {nla}")
+            }
+            Self::InvalidNexthopData(err) => {
+                write!(f, "Invalid nexthop data: {err}")
             }
             Self::InvalidNsid(nsid) => {
                 write!(
@@ -91,7 +96,16 @@ mod tests {
     fn display_names_invalid_nla_correctly() {
         assert_eq!(
             Error::InvalidNla("bad attribute".to_string()).to_string(),
-            "Attempting to set an invalid NLA: bad attribute"
+            "Invalid netlink attribute: bad attribute"
+        );
+    }
+
+    #[test]
+    fn display_names_invalid_nexthop_data_correctly() {
+        assert_eq!(
+            Error::InvalidNexthopData("message has no NHA_ID".to_string())
+                .to_string(),
+            "Invalid nexthop data: message has no NHA_ID"
         );
     }
 
