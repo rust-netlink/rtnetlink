@@ -381,17 +381,6 @@ impl core::default::Default for rtnetlink::LinkDummy
 pub fn rtnetlink::LinkDummy::default() -> Self
 impl core::fmt::Debug for rtnetlink::LinkDummy
 pub fn rtnetlink::LinkDummy::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::LinkDumpRequest
-impl rtnetlink::LinkDumpRequest
-pub fn rtnetlink::LinkDumpRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::link::message::LinkMessage, rtnetlink::Error>> + core::marker::Send
-pub fn rtnetlink::LinkDumpRequest::match_kind(self, netlink_packet_route::link::link_info::infos::InfoKind) -> Self
-pub fn rtnetlink::LinkDumpRequest::match_master(self, u32) -> Self
-pub fn rtnetlink::LinkDumpRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
-pub fn rtnetlink::LinkDumpRequest::set_filter_mask(self, netlink_packet_route::address_family_linux::AddressFamily, alloc::vec::Vec<netlink_packet_route::link::ext_mask::LinkExtentMask>) -> Self
-impl core::clone::Clone for rtnetlink::LinkDumpRequest
-pub fn rtnetlink::LinkDumpRequest::clone(&self) -> Self
-impl core::fmt::Debug for rtnetlink::LinkDumpRequest
-pub fn rtnetlink::LinkDumpRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 #[non_exhaustive] pub struct rtnetlink::LinkGeneve
 impl rtnetlink::LinkGeneve
 pub fn rtnetlink::LinkGeneve::new(impl core::convert::Into<alloc::string::String>, u32) -> rtnetlink::LinkMessageBuilder<Self>
@@ -405,6 +394,8 @@ pub struct rtnetlink::LinkGetRequest
 impl rtnetlink::LinkGetRequest
 pub fn rtnetlink::LinkGetRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::link::message::LinkMessage, rtnetlink::Error>> + core::marker::Send
 pub fn rtnetlink::LinkGetRequest::match_ifindex(self, u32) -> Self
+pub fn rtnetlink::LinkGetRequest::match_kind(self, netlink_packet_route::link::link_info::infos::InfoKind) -> Self
+pub fn rtnetlink::LinkGetRequest::match_master(self, u32) -> Self
 pub fn rtnetlink::LinkGetRequest::match_name(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::LinkGetRequest::message_mut(&mut self) -> &mut netlink_packet_route::link::message::LinkMessage
 pub fn rtnetlink::LinkGetRequest::set_filter_mask(self, netlink_packet_route::address_family_linux::AddressFamily, alloc::vec::Vec<netlink_packet_route::link::ext_mask::LinkExtentMask>) -> Self
@@ -450,7 +441,7 @@ pub fn rtnetlink::LinkHandle::afstats(&self) -> rtnetlink::AfstatsRequest
 pub fn rtnetlink::LinkHandle::change(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkNewRequest
 pub fn rtnetlink::LinkHandle::del(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkDelRequest
 pub fn rtnetlink::LinkHandle::del_ifindex(&self, u32) -> rtnetlink::LinkDelRequest
-pub fn rtnetlink::LinkHandle::dump(&self) -> rtnetlink::LinkDumpRequest
+pub fn rtnetlink::LinkHandle::dump(&self) -> rtnetlink::LinkGetRequest
 pub fn rtnetlink::LinkHandle::get(&self) -> rtnetlink::LinkGetRequest
 pub fn rtnetlink::LinkHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::LinkHandle::property_add(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkNewPropRequest

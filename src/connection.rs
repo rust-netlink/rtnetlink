@@ -64,9 +64,12 @@ impl FusedStream for NetlinkMessageStream {
 /// Create a new route netlink connection without `NETLINK_GET_STRICT_CHK`.
 ///
 /// Route and address dump requests apply their `match_*` filters in
-/// userspace in `execute()`. Link, neighbour, and rule dump requests rely on
-/// kernel-side filtering and have no userspace fallback; their filters are
-/// passed to the kernel even when strict checking is disabled. Use
+/// userspace in `execute()`. Link dumps send master and kind filters to the
+/// kernel; link name and interface-index selectors perform an exact lookup and
+/// check any combined master or kind filters in userspace. Neighbour and rule
+/// dump requests rely on kernel-side filtering and have no userspace fallback;
+/// their filters are passed to the kernel even when strict checking is
+/// disabled. Use
 /// [`new_connection_with_strict_check()`] when kernel-side route and address
 /// dump filtering or strict request validation is desired.
 #[cfg(feature = "tokio_socket")]
@@ -83,8 +86,10 @@ pub fn new_connection() -> io::Result<(
 /// making the kernel reject unsupported attributes of route requests instead
 /// of silently ignoring them, like `rtnl_set_strict_dump()` of iproute2.
 /// Route and address dump requests created from the returned handle use
-/// kernel-side filtering instead of the userspace fallback. Link, neighbour,
-/// and rule dump requests already rely on kernel-side filtering.
+/// kernel-side filtering instead of the userspace fallback. Link master and
+/// kind dump filters are already applied by the kernel; name and interface
+/// index selectors use exact lookups. Neighbour and rule dump requests already
+/// rely on kernel-side filtering.
 ///
 /// The handle records this configuration. Do not disable
 /// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function
@@ -108,8 +113,9 @@ pub fn new_connection() -> io::Result<(
 /// As with this function, `NETLINK_GET_STRICT_CHK` must remain enabled after
 /// the handle is marked. Without the mark, route and address dump requests
 /// apply their `match_*` filters in userspace even when strict checking is
-/// enabled. Link, neighbour, and rule dumps are unaffected because they have
-/// no userspace fallback.
+/// enabled. Link name and interface-index selectors always use exact lookups;
+/// neighbour and rule dumps are unaffected because they have no userspace
+/// fallback.
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection_with_strict_check() -> io::Result<(
@@ -227,8 +233,9 @@ where
 /// This is the non-Tokio counterpart to
 /// `new_connection_with_strict_check()`. It enables strict checking on the
 /// supplied socket and marks the returned handle so route and address dump
-/// requests use kernel-side filtering. Link, neighbour, and rule dump
-/// requests already rely on kernel-side filtering.
+/// requests use kernel-side filtering. Link name and interface-index selectors
+/// use exact lookups, while link, neighbour, and rule dump filters otherwise
+/// rely on kernel-side filtering.
 ///
 /// The handle records this configuration. Do not disable
 /// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function

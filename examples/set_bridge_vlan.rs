@@ -108,8 +108,8 @@ async fn dump_bridge_vlan(
         )
         .execute();
     while let Some(link_msg) = dump_link.try_next().await? {
-        // With set_filter_mask(), we cannot use match_name to filter due to
-        // linux kernel limitation.
+        // A request can match only one name. Keep one dump for both links and
+        // select the two interfaces here.
         let iface_name = if let Some(name) =
             link_msg.attributes.iter().find_map(|attr| match attr {
                 LinkAttribute::IfName(name)

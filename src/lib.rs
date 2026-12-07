@@ -14,6 +14,7 @@
 //!
 //! Route queries use the explicit `dump()` and `lookup()` methods. The
 //! historical route-specific `get()` method has been removed.
+//! Link queries use [`LinkGetRequest`] for both dumps and exact lookups.
 //! Rule queries use [`RuleHandle::dump()`]; [`RuleHandle::get()`] remains as a
 //! compatibility alias for the same dump operation.
 //!
@@ -22,7 +23,10 @@
 //! these filters directly. Otherwise, the request applies them in userspace
 //! before yielding messages.
 //!
-//! Link, neighbour, and rule dump requests have no userspace fallback. Their
+//! Link name and interface-index selectors turn a request into an exact
+//! `RTM_GETLINK` lookup. Master and kind filters are sent to the kernel for
+//! link dumps and checked in userspace when combined with an exact lookup.
+//! Neighbour and rule dump requests have no userspace fallback; their
 //! `match_*` criteria are sent to the kernel, which applies them even when
 //! strict checking is disabled. Use
 //! `rtnetlink::new_connection_with_strict_check()` to enable kernel-side route
@@ -95,15 +99,14 @@ pub use crate::{
     link::{
         AfstatsRequest, LinkAmt, LinkBareudp, LinkBatAdv, LinkBond,
         LinkBondPort, LinkBridge, LinkBridgePort, LinkCan, LinkDelPropRequest,
-        LinkDelRequest, LinkDsa, LinkDummy, LinkDumpRequest, LinkGeneve,
-        LinkGetRequest, LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr,
-        LinkIfb, LinkIp6Tnl, LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib,
-        LinkMacSec, LinkMacVlan, LinkMacVtap, LinkMessageBuilder,
-        LinkNetdevsim, LinkNetkit, LinkNewPropRequest, LinkNewRequest,
-        LinkNlmon, LinkPfcp, LinkRmNet, LinkSetRequest, LinkSit, LinkTeam,
-        LinkTun, LinkUnspec, LinkVcan, LinkVeth, LinkVirtWifi, LinkVlan,
-        LinkVrf, LinkVti, LinkVti6, LinkVxcan, LinkVxlan, LinkWireguard,
-        LinkWwan, LinkXfrm, QosMapping,
+        LinkDelRequest, LinkDsa, LinkDummy, LinkGeneve, LinkGetRequest,
+        LinkGre, LinkGre6, LinkGtp, LinkHandle, LinkHsr, LinkIfb, LinkIp6Tnl,
+        LinkIpIp, LinkIpVlan, LinkIpVtap, LinkIpoib, LinkMacSec, LinkMacVlan,
+        LinkMacVtap, LinkMessageBuilder, LinkNetdevsim, LinkNetkit,
+        LinkNewPropRequest, LinkNewRequest, LinkNlmon, LinkPfcp, LinkRmNet,
+        LinkSetRequest, LinkSit, LinkTeam, LinkTun, LinkUnspec, LinkVcan,
+        LinkVeth, LinkVirtWifi, LinkVlan, LinkVrf, LinkVti, LinkVti6,
+        LinkVxcan, LinkVxlan, LinkWireguard, LinkWwan, LinkXfrm, QosMapping,
     },
     multicast::MulticastGroup,
     neighbour::{
