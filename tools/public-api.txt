@@ -1610,6 +1610,10 @@ pub fn rtnetlink::RuleHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core:
 pub struct rtnetlink::RuleMessageBuilder<T>
 impl rtnetlink::RuleMessageBuilder<()>
 pub fn rtnetlink::RuleMessageBuilder<()>::new() -> Self
+impl rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>
+pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::destination_prefix(self, core::net::ip_addr::IpAddr, u8) -> Self
+pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::new() -> Self
+pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::source_prefix(self, core::net::ip_addr::IpAddr, u8) -> Self
 impl rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>::destination_prefix(self, core::net::ip_addr::Ipv4Addr, u8) -> Self
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>::new() -> Self
@@ -1622,23 +1626,29 @@ impl<T> rtnetlink::RuleMessageBuilder<T>
 pub fn rtnetlink::RuleMessageBuilder<T>::action(self, netlink_packet_route::rule::action::RuleAction) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::append_attribute(self, netlink_packet_route::rule::attribute::RuleAttribute) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::build(self) -> netlink_packet_route::rule::message::RuleMessage
+pub fn rtnetlink::RuleMessageBuilder<T>::destination_port_range(self, netlink_packet_route::rule::port_range::RulePortRange) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::fw_mark(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::fw_mask(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::get_mut(&mut self) -> &mut netlink_packet_route::rule::message::RuleMessage
 pub fn rtnetlink::RuleMessageBuilder<T>::goto(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::input_interface(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::ip_protocol(self, netlink_packet_route::ip::IpProtocol) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::l3mdev(self, bool) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::output_interface(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::priority(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::protocol(self, netlink_packet_route::route::header::RouteProtocol) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::realm(self, netlink_packet_route::route::realm::RouteRealm) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::source_port_range(self, netlink_packet_route::rule::port_range::RulePortRange) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::suppress_if_group(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::suppress_prefix_len(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::table_id(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::tos(self, u8) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::tun_id(self, u64) -> Self
+pub fn rtnetlink::RuleMessageBuilder<T>::uid_range(self, netlink_packet_route::rule::uid_range::RuleUidRange) -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<()>
 pub fn rtnetlink::RuleMessageBuilder<()>::default() -> Self
+impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>
+pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::default() -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>::default() -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv6Addr>

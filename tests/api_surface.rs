@@ -165,6 +165,33 @@ fn address_builder_accepts_common_attributes() {
 }
 
 #[test]
+fn rule_builder_accepts_runtime_addresses_and_common_attributes() {
+    use std::net::{IpAddr, Ipv6Addr};
+
+    use rtnetlink::{
+        packet_route::{
+            rule::{RulePortRange, RuleUidRange},
+            AddressFamily, IpProtocol,
+        },
+        RuleMessageBuilder,
+    };
+
+    let address = Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1);
+    let message = RuleMessageBuilder::<IpAddr>::new()
+        .source_prefix(address.into(), 64)
+        .destination_prefix(address.into(), 64)
+        .ip_protocol(IpProtocol::Tcp)
+        .source_port_range(RulePortRange::new(80, 8080))
+        .destination_port_range(RulePortRange::new(443, 444))
+        .uid_range(RuleUidRange::new(1000, 1999))
+        .build();
+
+    assert_eq!(message.header.family, AddressFamily::Inet6);
+    assert_eq!(message.header.src_len, 64);
+    assert_eq!(message.header.dst_len, 64);
+}
+
+#[test]
 fn link_message_builders_are_clone() {
     use rtnetlink::{
         LinkAmt, LinkBareudp, LinkBatAdv, LinkBond, LinkBondPort, LinkBridge,
