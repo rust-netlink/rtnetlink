@@ -13,6 +13,8 @@ use netlink_packet_route::{
     AddressFamily,
 };
 
+use crate::Error;
+
 #[derive(Debug, Clone)]
 /// Helper struct for building [AddressMessage].
 #[must_use]
@@ -240,9 +242,22 @@ impl AddressMessageBuilder<IpAddr> {
     /// This replaces the `IFA_ADDRESS` attribute populated by
     /// [`Self::address`], so call this after setting the local address. The
     /// peer address must use the same address family as the local address.
-    pub fn peer(mut self, peer: IpAddr) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidNla`] if `peer` does not use the same address
+    /// family as the local address set by [`Self::address`].
+    pub fn peer(mut self, peer: IpAddr) -> Result<Self, Error> {
+        let peer_family = AddressFamily::from(peer);
+        if self.message.header.family != peer_family {
+            return Err(Error::InvalidNla(format!(
+                "peer address {peer} does not use the same address family as \
+                 the local address: expected {}, got {peer_family}",
+                self.message.header.family,
+            )));
+        }
         self.set_peer(peer);
-        self
+        Ok(self)
     }
 }
 
@@ -340,6 +355,7 @@ mod tests {
         let message = AddressMessageBuilder::<IpAddr>::new()
             .address(local, 64)
             .peer(peer)
+            .unwrap()
             .build();
 
         assert!(message
@@ -357,6 +373,18 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn runtime_peer_rejects_mismatched_address_family() {
+        let local = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 1));
+        let peer = IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 2));
+        let error = AddressMessageBuilder::<IpAddr>::new()
+            .address(local, 24)
+            .peer(peer)
+            .unwrap_err();
+
+        assert!(matches!(error, crate::Error::InvalidNla(_)));
     }
 
     #[test]
