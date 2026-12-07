@@ -204,12 +204,15 @@ pub struct rtnetlink::AddressMessageBuilder<T>
 impl rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::address(self, core::net::ip_addr::IpAddr, u8) -> Self
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::new() -> Self
+pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::peer(self, core::net::ip_addr::IpAddr) -> Self
 impl rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>::address(self, core::net::ip_addr::Ipv4Addr, u8) -> Self
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>::new() -> Self
+pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>::peer(self, core::net::ip_addr::Ipv4Addr) -> Self
 impl rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv6Addr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv6Addr>::address(self, core::net::ip_addr::Ipv6Addr, u8) -> Self
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv6Addr>::new() -> Self
+pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv6Addr>::peer(self, core::net::ip_addr::Ipv6Addr) -> Self
 impl<T> rtnetlink::AddressMessageBuilder<T>
 pub fn rtnetlink::AddressMessageBuilder<T>::append_attribute(self, netlink_packet_route::address::attribute::AddressAttribute) -> Self
 pub fn rtnetlink::AddressMessageBuilder<T>::build(self) -> netlink_packet_route::address::message::AddressMessage
@@ -217,6 +220,7 @@ pub fn rtnetlink::AddressMessageBuilder<T>::cache_info(self, netlink_packet_rout
 pub fn rtnetlink::AddressMessageBuilder<T>::get_mut(&mut self) -> &mut netlink_packet_route::address::message::AddressMessage
 pub fn rtnetlink::AddressMessageBuilder<T>::ifindex(self, u32) -> Self
 pub fn rtnetlink::AddressMessageBuilder<T>::protocol(self, netlink_packet_route::address::attribute::AddressProtocol) -> Self
+pub fn rtnetlink::AddressMessageBuilder<T>::scope(self, netlink_packet_route::address::addr_scope::AddressScope) -> Self
 impl core::default::Default for rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::default() -> Self
 impl core::default::Default for rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>

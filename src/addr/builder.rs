@@ -6,7 +6,10 @@ use std::{
 };
 
 use netlink_packet_route::{
-    address::{AddressAttribute, AddressMessage, AddressProtocol, CacheInfo},
+    address::{
+        AddressAttribute, AddressMessage, AddressProtocol, AddressScope,
+        CacheInfo,
+    },
     AddressFamily,
 };
 
@@ -31,6 +34,12 @@ impl<T> AddressMessageBuilder<T> {
     /// Sets the interface index.
     pub fn ifindex(mut self, ifindex: u32) -> Self {
         self.message.header.index = ifindex;
+        self
+    }
+
+    /// Sets the address scope (`ifa_scope`).
+    pub fn scope(mut self, scope: AddressScope) -> Self {
+        self.message.header.scope = scope;
         self
     }
 
@@ -112,6 +121,27 @@ impl<T> AddressMessageBuilder<T> {
                 .push(AddressAttribute::Local(address.into()));
         }
     }
+
+    fn set_peer(&mut self, peer: IpAddr) {
+        let peer = AddressAttribute::Address(peer);
+        let mut replaced = false;
+        self.message.attributes.retain_mut(|attribute| {
+            if matches!(attribute, AddressAttribute::Address(_)) {
+                if replaced {
+                    false
+                } else {
+                    *attribute = peer.clone();
+                    replaced = true;
+                    true
+                }
+            } else {
+                true
+            }
+        });
+        if !replaced {
+            self.message.attributes.push(peer);
+        }
+    }
 }
 
 impl Default for AddressMessageBuilder<Ipv4Addr> {
@@ -133,6 +163,15 @@ impl AddressMessageBuilder<Ipv4Addr> {
         self.set_ipv4_address(address, prefix_len);
         self
     }
+
+    /// Sets the peer address (`IFA_ADDRESS`) for a point-to-point address.
+    ///
+    /// This replaces the `IFA_ADDRESS` attribute populated by
+    /// [`Self::address`], so call this after setting the local address.
+    pub fn peer(mut self, peer: Ipv4Addr) -> Self {
+        self.set_peer(peer.into());
+        self
+    }
 }
 
 impl Default for AddressMessageBuilder<Ipv6Addr> {
@@ -152,6 +191,15 @@ impl AddressMessageBuilder<Ipv6Addr> {
     /// Sets the address and prefix length.
     pub fn address(mut self, address: Ipv6Addr, prefix_len: u8) -> Self {
         self.set_ipv6_address(address, prefix_len);
+        self
+    }
+
+    /// Sets the peer address (`IFA_ADDRESS`) for a point-to-point address.
+    ///
+    /// This replaces the `IFA_ADDRESS` attribute populated by
+    /// [`Self::address`], so call this after setting the local address.
+    pub fn peer(mut self, peer: Ipv6Addr) -> Self {
+        self.set_peer(peer.into());
         self
     }
 }
@@ -184,6 +232,16 @@ impl AddressMessageBuilder<IpAddr> {
                 self.set_ipv6_address(address, prefix_len);
             }
         }
+        self
+    }
+
+    /// Sets the peer address (`IFA_ADDRESS`) for a point-to-point address.
+    ///
+    /// This replaces the `IFA_ADDRESS` attribute populated by
+    /// [`Self::address`], so call this after setting the local address. The
+    /// peer address must use the same address family as the local address.
+    pub fn peer(mut self, peer: IpAddr) -> Self {
+        self.set_peer(peer);
         self
     }
 }
@@ -236,6 +294,69 @@ mod tests {
 
         assert_eq!(message.header.family, AddressFamily::Inet);
         assert_eq!(message.header.prefix_len, 8);
+    }
+
+    #[test]
+    fn scope_sets_message_header() {
+        let message = AddressMessageBuilder::<Ipv4Addr>::new()
+            .scope(AddressScope::Link)
+            .build();
+
+        assert_eq!(message.header.scope, AddressScope::Link);
+    }
+
+    #[test]
+    fn peer_replaces_the_generated_address_attribute() {
+        let local = Ipv4Addr::new(192, 0, 2, 1);
+        let peer = Ipv4Addr::new(192, 0, 2, 2);
+        let message = AddressMessageBuilder::<Ipv4Addr>::new()
+            .address(local, 24)
+            .peer(peer)
+            .build();
+
+        assert!(message
+            .attributes
+            .contains(&AddressAttribute::Address(peer.into())));
+        assert!(message
+            .attributes
+            .contains(&AddressAttribute::Local(local.into())));
+        assert_eq!(
+            message
+                .attributes
+                .iter()
+                .filter(|attribute| matches!(
+                    attribute,
+                    AddressAttribute::Address(_)
+                ))
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn runtime_peer_replaces_the_generated_address_attribute() {
+        let local = IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1));
+        let peer = IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 2));
+        let message = AddressMessageBuilder::<IpAddr>::new()
+            .address(local, 64)
+            .peer(peer)
+            .build();
+
+        assert!(message
+            .attributes
+            .contains(&AddressAttribute::Address(peer)));
+        assert!(message.attributes.contains(&AddressAttribute::Local(local)));
+        assert_eq!(
+            message
+                .attributes
+                .iter()
+                .filter(|attribute| matches!(
+                    attribute,
+                    AddressAttribute::Address(_)
+                ))
+                .count(),
+            1
+        );
     }
 
     #[test]
