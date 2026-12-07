@@ -6,9 +6,10 @@ use std::{fs::File, path::Path};
 
 use crate::Error;
 
-pub const NETNS_PATH: &str = "/run/netns/";
-pub const SELF_NS_PATH: &str = "/proc/self/ns/net";
-pub const NONE_FS: &str = "none";
+pub(crate) const NETNS_PATH: &str = "/run/netns/";
+#[cfg(test)]
+pub(crate) const SELF_NS_PATH: &str = "/proc/self/ns/net";
+pub(super) const NONE_FS: &str = "none";
 
 pub(super) const THREAD_SELF_NS_PATH: &str = "/proc/thread-self/ns/net";
 const NETNS_NAME_MAX: usize = 255;

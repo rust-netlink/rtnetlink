@@ -62,8 +62,6 @@ pub rtnetlink::MulticastGroup::PhonetRoute = 22
 pub rtnetlink::MulticastGroup::Stats = 36
 pub rtnetlink::MulticastGroup::Tc = 4
 pub rtnetlink::MulticastGroup::Tunnel = 35
-impl rtnetlink::MulticastGroup
-pub fn rtnetlink::MulticastGroup::need_via_add_membership(self) -> bool
 impl core::clone::Clone for rtnetlink::MulticastGroup
 pub fn rtnetlink::MulticastGroup::clone(&self) -> Self
 impl core::cmp::Eq for rtnetlink::MulticastGroup
@@ -1780,9 +1778,6 @@ impl core::clone::Clone for rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterNewRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterNewRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub const rtnetlink::NETNS_PATH: &str
-pub const rtnetlink::NONE_FS: &str
-pub const rtnetlink::SELF_NS_PATH: &str
 pub fn rtnetlink::from_socket<S>(S) -> (netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream) where S: netlink_sys::async_socket::AsyncSocket
 pub fn rtnetlink::from_socket_with_strict_check<S>(S) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
 pub fn rtnetlink::new_connection() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)>

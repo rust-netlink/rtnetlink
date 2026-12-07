@@ -84,7 +84,7 @@ pub use crate::link::LinkBridgeVlan;
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::netns::{
     NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle, NetworkNamespace,
-    NsidAssignment, NETNS_PATH, NONE_FS, SELF_NS_PATH,
+    NsidAssignment,
 };
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::traffic_control::{

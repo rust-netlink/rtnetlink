@@ -6,9 +6,10 @@ mod lifecycle;
 mod named;
 mod nsid;
 
+#[cfg(test)]
+pub(crate) use self::named::{NETNS_PATH, SELF_NS_PATH};
 pub use self::{
     lifecycle::NetworkNamespace,
-    named::{NETNS_PATH, NONE_FS, SELF_NS_PATH},
     nsid::{
         NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle,
         NsidAssignment,

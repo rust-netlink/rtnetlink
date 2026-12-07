@@ -72,14 +72,14 @@ mod test {
 
     use super::*;
     use crate::{
+        netns::{NETNS_PATH, SELF_NS_PATH},
         new_connection,
         packet_route::{
             link::LinkMessage,
             tc::{TcAttribute, TcHandle},
             AddressFamily,
         },
-        LinkDummy, NetworkNamespace, TcMessageBuilder, NETNS_PATH,
-        SELF_NS_PATH,
+        LinkDummy, NetworkNamespace, TcMessageBuilder,
     };
 
     const TEST_NS: &str = "netlink_test_qdisc_ns";
