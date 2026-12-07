@@ -2,8 +2,8 @@
 
 use futures_util::{
     future::{self, Either},
-    stream::{Stream, StreamExt},
-    FutureExt,
+    stream::{self, Stream, StreamExt},
+    FutureExt, TryStreamExt,
 };
 use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
 use netlink_packet_route::{
@@ -13,6 +13,7 @@ use netlink_packet_route::{
     AddressFamily, RouteNetlinkMessage,
 };
 
+use super::{nexthop::NexthopTable, oif::OifMatcher};
 use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
 
 /// A request to dump routes using `RTM_GETROUTE` with `NLM_F_DUMP`.
@@ -80,9 +81,9 @@ impl RouteDumpRequest {
     ///
     /// The kernel applies this filter when strict checking is enabled.
     /// Otherwise, [`Self::execute`] filters the returned routes in userspace.
-    /// If a returned route only exposes its nexthop through `RTA_NH_ID`, the
-    /// userspace filter cannot determine whether the selected interface is
-    /// used and yields an [`crate::Error::UnsupportedDumpFilter`].
+    /// When a route uses `RTA_NH_ID`, the userspace fallback dumps the kernel
+    /// nexthop table and resolves the nexthop object, including nexthop
+    /// groups, so the result matches kernel-side filtering.
     pub fn match_oif(mut self, ifindex: u32) -> Self {
         set_oif(&mut self.message, ifindex);
         self
@@ -102,32 +103,59 @@ impl RouteDumpRequest {
             message,
         } = self;
 
-        let filter = if handle.has_kernel_dump_filter() {
+        let mut filter = if handle.has_kernel_dump_filter() {
             None
         } else {
             RouteDumpFilter::from_message(&message)
         };
-        let req = request(message);
 
-        match handle.request(req) {
-            Ok(response) => {
-                let response = response.map(|msg| {
-                    Ok::<RouteMessage, Error>(try_rtnl!(
-                        msg,
-                        RouteNetlinkMessage::NewRoute
-                    ))
-                });
-                Either::Left(match filter {
-                    Some(filter) => Either::Left(FilterDump::new(
-                        response,
-                        move |message: &RouteMessage| filter.matches(message),
-                    )),
-                    None => Either::Right(response),
-                })
-            }
-            Err(e) => Either::Right(
-                future::err::<RouteMessage, Error>(e).into_stream(),
-            ),
+        if filter.as_ref().is_some_and(|filter| filter.oif.is_some()) {
+            let filter = filter.take().expect("checked above");
+            let request = async move {
+                let mut filter = filter;
+                let mut matcher =
+                    OifMatcher::new(filter.oif.expect("checked above"));
+                matcher.resolve_l3mdev(&mut handle).await?;
+                filter.oif_matcher = Some(matcher);
+                filter.nexthops = Some(NexthopTable::dump(&mut handle).await?);
+                Ok::<_, Error>(request_and_filter(
+                    handle,
+                    message,
+                    Some(filter),
+                ))
+            };
+            Either::Left(stream::once(Box::pin(request)).try_flatten())
+        } else {
+            Either::Right(request_and_filter(handle, message, filter))
+        }
+    }
+}
+
+fn request_and_filter(
+    mut handle: Handle,
+    message: RouteMessage,
+    filter: Option<RouteDumpFilter>,
+) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {
+    let req = request(message);
+
+    match handle.request(req) {
+        Ok(response) => {
+            let response = response.map(|msg| {
+                Ok::<RouteMessage, Error>(try_rtnl!(
+                    msg,
+                    RouteNetlinkMessage::NewRoute
+                ))
+            });
+            Either::Left(match filter {
+                Some(filter) => Either::Left(FilterDump::new(
+                    response,
+                    move |message: &RouteMessage| filter.matches(message),
+                )),
+                None => Either::Right(response),
+            })
+        }
+        Err(e) => {
+            Either::Right(future::err::<RouteMessage, Error>(e).into_stream())
         }
     }
 }
@@ -145,6 +173,8 @@ struct RouteDumpFilter {
     protocol: Option<RouteProtocol>,
     kind: Option<RouteType>,
     oif: Option<u32>,
+    oif_matcher: Option<OifMatcher>,
+    nexthops: Option<NexthopTable>,
 }
 
 impl RouteDumpFilter {
@@ -175,6 +205,8 @@ impl RouteDumpFilter {
             protocol,
             kind,
             oif,
+            oif_matcher: None,
+            nexthops: None,
         })
     }
 
@@ -203,8 +235,13 @@ impl RouteDumpFilter {
             }
         }
 
-        if let Some(oif) = self.oif {
-            return route_matches_oif(message, oif);
+        if self.oif.is_some() {
+            let matcher = self.oif_matcher.as_ref().ok_or_else(|| {
+                Error::UnsupportedDumpFilter(
+                    "output interface matcher was not initialized".to_string(),
+                )
+            })?;
+            return route_matches_oif(message, matcher, self.nexthops.as_ref());
         }
 
         Ok(true)
@@ -229,39 +266,46 @@ fn route_table(message: &RouteMessage) -> Option<u32> {
 
 fn route_matches_oif(
     message: &RouteMessage,
-    ifindex: u32,
+    matcher: &OifMatcher,
+    nexthops: Option<&NexthopTable>,
 ) -> Result<bool, Error> {
-    let mut matched = false;
-    let mut has_nh_id = false;
-    let mut has_visible_nexthop = false;
+    let mut visible_matched = false;
+    let mut nh_ids = Vec::new();
 
     for attribute in &message.attributes {
         match attribute {
             RouteAttribute::Oif(actual) => {
-                has_visible_nexthop = true;
-                matched |= *actual == ifindex;
+                visible_matched |= matcher.matches(*actual);
             }
             RouteAttribute::MultiPath(next_hops) => {
                 for next_hop in next_hops {
-                    has_visible_nexthop = true;
-                    matched |= next_hop.interface_index == ifindex;
+                    visible_matched |=
+                        matcher.matches(next_hop.interface_index);
                 }
             }
-            RouteAttribute::NhId(_) => has_nh_id = true,
+            RouteAttribute::NhId(id) => nh_ids.push(*id),
             _ => {}
         }
     }
 
-    if matched || !has_nh_id || has_visible_nexthop {
-        Ok(matched)
-    } else {
-        Err(Error::UnsupportedDumpFilter(
-            "route has RTA_NH_ID and no visible output interface; enable \
-             NETLINK_GET_STRICT_CHK to filter by output interface in the \
-             kernel"
-                .to_string(),
-        ))
+    if nh_ids.is_empty() {
+        return Ok(visible_matched);
     }
+
+    let nexthops = nexthops.ok_or_else(|| {
+        Error::UnsupportedDumpFilter(
+            "cannot resolve RTA_NH_ID because the nexthop table was not dumped"
+                .to_string(),
+        )
+    })?;
+
+    for id in nh_ids {
+        if nexthops.uses_dev(id, matcher)? {
+            return Ok(true);
+        }
+    }
+
+    Ok(false)
 }
 
 fn set_table(message: &mut RouteMessage, table: u32) {
@@ -352,7 +396,8 @@ mod tests {
     fn route_filter_matches_direct_and_multipath_oif() {
         let mut request = RouteMessage::default();
         set_oif(&mut request, 7);
-        let filter = RouteDumpFilter::from_message(&request).unwrap();
+        let mut filter = RouteDumpFilter::from_message(&request).unwrap();
+        filter.oif_matcher = Some(OifMatcher::new(7));
 
         let mut direct = RouteMessage::default();
         direct.attributes.push(RouteAttribute::Oif(7));
@@ -372,17 +417,27 @@ mod tests {
     }
 
     #[test]
-    fn route_filter_rejects_opaquely_resolved_nexthop() {
+    fn route_filter_resolves_nexthop_id() {
         let mut request = RouteMessage::default();
         set_oif(&mut request, 7);
-        let filter = RouteDumpFilter::from_message(&request).unwrap();
+        let mut filter = RouteDumpFilter::from_message(&request).unwrap();
+        filter.oif_matcher = Some(OifMatcher::new(7));
+        let mut nexthops = NexthopTable::default();
+        nexthops.entries.insert(
+            42,
+            super::super::nexthop::NexthopEntry::Single { oif: Some(7) },
+        );
+        filter.nexthops = Some(nexthops);
 
         let mut message = RouteMessage::default();
         message.attributes.push(RouteAttribute::NhId(42));
+        assert!(filter.matches(&message).unwrap());
 
-        assert!(matches!(
-            filter.matches(&message),
-            Err(Error::UnsupportedDumpFilter(_))
-        ));
+        let mut request = RouteMessage::default();
+        set_oif(&mut request, 8);
+        let mut other_filter = RouteDumpFilter::from_message(&request).unwrap();
+        other_filter.oif_matcher = Some(OifMatcher::new(8));
+        other_filter.nexthops = filter.nexthops.clone();
+        assert!(!other_filter.matches(&message).unwrap());
     }
 }
