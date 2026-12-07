@@ -18,12 +18,19 @@ use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
 
 /// A request to dump routes using `RTM_GETROUTE` with `NLM_F_DUMP`.
 ///
-/// Route dumps can be filtered by address family, table, protocol, route type,
-/// and output interface. When strict checking is enabled on the connection,
-/// the kernel applies these filters. Otherwise, [`Self::execute`] applies them
-/// in userspace before yielding messages. Destination, source, TOS, and scope
-/// matching are not supported for dumps; apply those criteria to the returned
-/// stream instead.
+/// This request exposes only selectors supported by kernel route dumps:
+/// address family, table, protocol, route type, and output interface. When
+/// strict checking is enabled on the connection, the kernel applies every
+/// selector set on this request and [`Self::execute`] performs no userspace
+/// post-filtering. Otherwise, [`Self::execute`] applies those selectors in
+/// userspace before yielding messages.
+///
+/// Scope, destination, source, and TOS cannot be used as strict route dump
+/// filters. They are intentionally not exposed by this request. Filter those
+/// fields on the returned [`RouteMessage`] values yourself, preferably before
+/// converting them into another type. With strict checking, do not reapply
+/// the selectors already handled by the `match_*` methods; the kernel results
+/// are authoritative.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct RouteDumpRequest {
@@ -95,6 +102,11 @@ impl RouteDumpRequest {
     }
 
     /// Execute the dump request.
+    ///
+    /// When kernel dump filtering is enabled on the handle, this yields only
+    /// routes matching every selector set on this request and performs no
+    /// userspace post-filtering. Otherwise, the selectors are applied in
+    /// userspace.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {

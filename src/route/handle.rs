@@ -20,7 +20,9 @@ impl RouteHandle {
     ///
     /// Use [`RouteDumpRequest::match_family`],
     /// [`RouteDumpRequest::match_table`], and the other match methods to
-    /// restrict the dump. The filters are enforced by the kernel when
+    /// restrict the dump. Only selectors supported by kernel route dumps are
+    /// exposed. Scope, destination, source, and TOS must be filtered by the
+    /// caller. The selectors are enforced by the kernel when
     /// `NETLINK_GET_STRICT_CHK` is enabled and by `execute()` in userspace
     /// otherwise. Use `rtnetlink::new_connection_with_strict_check()` to
     /// enable kernel-side filtering and strict request validation.

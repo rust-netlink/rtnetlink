@@ -18,10 +18,23 @@
 //! Rule queries use [`RuleHandle::dump()`]; [`RuleHandle::get()`] remains as a
 //! compatibility alias for the same dump operation.
 //!
-//! Route and address dump requests expose only criteria that can be applied to
-//! dump results. When `NETLINK_GET_STRICT_CHK` is enabled, the kernel applies
-//! these filters directly. Otherwise, the request applies them in userspace
+//! # Dump filtering
+//!
+//! Route and address dump requests expose only selectors that the kernel can
+//! apply to dump requests. When `NETLINK_GET_STRICT_CHK` is enabled, the
+//! kernel applies these selectors and `execute()` performs no userspace
+//! post-filtering: every yielded message already matched the requested
+//! filters. Otherwise, the request emulates these selectors in userspace
 //! before yielding messages.
+//!
+//! With strict checking, the kernel supports route dump filtering only by
+//! address family, protocol, route type, routing table, and output interface.
+//! Scope, destination, source, and TOS are not supported as strict route dump
+//! filters and are therefore intentionally not exposed by
+//! [`RouteDumpRequest`]. Callers that need those criteria must filter the
+//! returned route messages themselves, preferably before converting them into
+//! another type. Callers using strict checking should not reapply
+//! kernel-supported `match_*()` filters to the results.
 //!
 //! Link name and interface-index selectors turn a request into an exact
 //! `RTM_GETLINK` lookup. Master and kind filters are sent to the kernel for
