@@ -6,6 +6,8 @@ mod del;
 mod dump;
 mod handle;
 mod lookup;
+mod nexthop;
+mod oif;
 
 pub use self::{
     add::RouteNewRequest,
