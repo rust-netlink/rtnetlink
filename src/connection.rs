@@ -93,9 +93,11 @@ pub fn new_connection() -> io::Result<(
 ///
 /// # Custom and non-Tokio sockets
 ///
-/// This function is only available with the `tokio_socket` feature. Callers
-/// using [`new_connection_with_socket()`] or [`from_socket()`] with a custom
-/// or non-Tokio socket can get the same behavior manually:
+/// This function is only available with the `tokio_socket` feature. Non-Tokio
+/// callers that already have a socket should use
+/// [`from_socket_with_strict_check()`]. Callers using
+/// [`new_connection_with_socket()`] with a custom socket can get the same
+/// behavior manually:
 ///
 /// 1. Enable `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible
 ///    through `connection.socket_ref().socket_ref()`) with
@@ -120,10 +122,7 @@ pub fn new_connection_with_strict_check() -> io::Result<(
         Handle,
         NetlinkMessageStream,
     ) = new_connection_with_socket()?;
-    conn.socket_ref()
-        .socket_ref()
-        .set_netlink_get_strict_chk(true)?;
-    handle.mark_has_kernel_dump_filter();
+    enable_strict_check(&conn, &mut handle)?;
     Ok((conn, handle, messages))
 }
 
@@ -197,6 +196,11 @@ where
     ))
 }
 
+/// Create a route netlink connection from an existing socket without enabling
+/// `NETLINK_GET_STRICT_CHK`.
+///
+/// Use [`from_socket_with_strict_check()`] to enable strict checking and mark
+/// the handle for kernel-side route and address dump filtering.
 #[allow(clippy::type_complexity)]
 pub fn from_socket<S>(
     socket: S,
@@ -217,14 +221,63 @@ where
     )
 }
 
+/// Create a new route netlink connection from an existing socket with
+/// `NETLINK_GET_STRICT_CHK` enabled.
+///
+/// This is the non-Tokio counterpart to
+/// `new_connection_with_strict_check()`. It enables strict checking on the
+/// supplied socket and marks the returned handle so route and address dump
+/// requests use kernel-side filtering. Link, neighbour, and rule dump
+/// requests already rely on kernel-side filtering.
+///
+/// The handle records this configuration. Do not disable
+/// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function
+/// returns; doing so bypasses the handle's knowledge and makes filtered dumps
+/// return unfiltered results.
+///
+/// # Errors
+///
+/// Returns an error if `NETLINK_GET_STRICT_CHK` cannot be enabled on the
+/// supplied socket.
+#[allow(clippy::type_complexity)]
+pub fn from_socket_with_strict_check<S>(
+    socket: S,
+) -> io::Result<(
+    Connection<RouteNetlinkMessage, S>,
+    Handle,
+    NetlinkMessageStream,
+)>
+where
+    S: AsyncSocket,
+{
+    let (conn, mut handle, messages) = from_socket(socket);
+    enable_strict_check(&conn, &mut handle)?;
+    Ok((conn, handle, messages))
+}
+
+fn enable_strict_check<S>(
+    conn: &Connection<RouteNetlinkMessage, S>,
+    handle: &mut Handle,
+) -> io::Result<()>
+where
+    S: AsyncSocket,
+{
+    conn.socket_ref()
+        .socket_ref()
+        .set_netlink_get_strict_chk(true)?;
+    handle.mark_has_kernel_dump_filter();
+    Ok(())
+}
+
 #[cfg(all(test, feature = "tokio_socket", target_os = "linux"))]
 mod tests {
     use netlink_packet_route::RouteNetlinkMessage;
     use netlink_proto::{sys::AsyncSocket, Connection};
 
     use super::{
-        new_connection, new_connection_with_socket,
-        new_connection_with_strict_check, Handle, NetlinkMessageStream,
+        from_socket_with_strict_check, new_connection,
+        new_connection_with_socket, new_connection_with_strict_check, Handle,
+        NetlinkMessageStream, NETLINK_ROUTE,
     };
 
     #[tokio::test]
@@ -235,6 +288,17 @@ mod tests {
 
         let (_connection, handle, _) = new_connection().unwrap();
         assert!(!handle.has_kernel_dump_filter());
+    }
+
+    #[tokio::test]
+    async fn from_socket_with_strict_check_marks_kernel_dump_filtering() {
+        let socket = <netlink_proto::sys::TokioSocket as AsyncSocket>::new(
+            NETLINK_ROUTE,
+        )
+        .unwrap();
+        let (_connection, handle, _) =
+            from_socket_with_strict_check(socket).unwrap();
+        assert!(handle.has_kernel_dump_filter());
     }
 
     #[tokio::test]
