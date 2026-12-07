@@ -8,6 +8,7 @@ use futures_util::stream::TryStreamExt;
 use rtnetlink::{
     new_connection, new_connection_with_strict_check,
     packet_route::{
+        link::InfoKind,
         route::{RouteAttribute, RouteMessage},
         AddressFamily,
     },
@@ -163,6 +164,66 @@ async fn first_address_ifindex(handle: &Handle) -> u32 {
     address.header.index
 }
 
+async fn assert_link_lookup_filters(handle: Handle) {
+    let links = handle
+        .link()
+        .dump()
+        .match_name("lo")
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("filtered link lookup failed");
+    let link = links.first().expect("loopback link was not returned");
+    let ifindex = link.header.index;
+    assert_eq!(links.len(), 1);
+
+    let links = handle
+        .link()
+        .dump()
+        .match_ifindex(ifindex)
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("filtered link lookup failed");
+    assert_eq!(links.len(), 1);
+    assert_eq!(links[0].header.index, ifindex);
+
+    // The exact RTM_GETLINK request must not carry dump-only kind or
+    // master filters. Strict checking would reject them.
+    let links = handle
+        .link()
+        .dump()
+        .match_name("lo")
+        .match_master(0)
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("link lookup failed");
+    assert_eq!(links.len(), 1);
+
+    let links = handle
+        .link()
+        .dump()
+        .match_name("lo")
+        .match_kind(InfoKind::Dummy)
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("kind-filtered link lookup failed");
+    assert!(links.is_empty());
+
+    let links = handle
+        .link()
+        .dump()
+        .match_name("lo")
+        .match_master(1)
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("master-filtered link lookup failed");
+    assert!(links.is_empty());
+}
+
 async fn assert_address_filter(handle: Handle) {
     let ifindex = first_address_ifindex(&handle).await;
     let addresses = handle
@@ -196,6 +257,20 @@ async fn address_dump_filter_is_enforced_without_strict_check() {
     let (connection, handle, _) = new_connection().unwrap();
     tokio::spawn(connection);
     assert_address_filter(handle).await;
+}
+
+#[tokio::test]
+async fn link_lookup_filters_are_enforced_without_strict_check() {
+    let (connection, handle, _) = new_connection().unwrap();
+    tokio::spawn(connection);
+    assert_link_lookup_filters(handle).await;
+}
+
+#[tokio::test]
+async fn link_lookup_filters_are_enforced_with_strict_check() {
+    let (connection, handle, _) = new_connection_with_strict_check().unwrap();
+    tokio::spawn(connection);
+    assert_link_lookup_filters(handle).await;
 }
 
 #[tokio::test]

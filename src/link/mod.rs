@@ -16,7 +16,6 @@ mod can;
 mod del;
 mod dsa;
 mod dummy;
-mod dump;
 mod geneve;
 mod get;
 mod gre;
@@ -71,7 +70,6 @@ pub use self::{
     del::LinkDelRequest,
     dsa::LinkDsa,
     dummy::LinkDummy,
-    dump::LinkDumpRequest,
     geneve::LinkGeneve,
     get::LinkGetRequest,
     gre::LinkGre,

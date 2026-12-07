@@ -37,8 +37,11 @@ impl Handle {
     ///
     /// For route and address dump requests, this makes `execute()` rely on
     /// the kernel to apply their `match_*` filters instead of filtering results
-    /// in userspace. Link, neighbour, and rule dumps have no userspace fallback
-    /// and are unaffected by this mark. Call it after enabling
+    /// in userspace. Link name and interface-index selectors use exact lookups,
+    /// link dump master and kind filters are applied by the kernel, and
+    /// neighbour and rule dumps have no userspace fallback. These link,
+    /// neighbour, and rule cases are unaffected by this mark. Call it after
+    /// enabling
     /// `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible through
     /// `connection.socket_ref().socket_ref()`) with
     /// `set_netlink_get_strict_chk(true)`.
