@@ -200,7 +200,7 @@ pub struct rtnetlink::AddressMessageBuilder<T>
 impl rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::address(self, core::net::ip_addr::IpAddr, u8) -> Self
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::new() -> Self
-pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::peer(self, core::net::ip_addr::IpAddr) -> Self
+pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::IpAddr>::peer(self, core::net::ip_addr::IpAddr) -> core::result::Result<Self, rtnetlink::Error>
 impl rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>::address(self, core::net::ip_addr::Ipv4Addr, u8) -> Self
 pub fn rtnetlink::AddressMessageBuilder<core::net::ip_addr::Ipv4Addr>::new() -> Self
