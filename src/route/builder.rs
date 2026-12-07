@@ -315,9 +315,15 @@ impl<T> RouteMessageBuilder<T> {
     /// Sets the route table ID.
     ///
     /// The default is [RouteHeader::RT_TABLE_UNSPEC]. Use `new_static()` to
-    /// start with the main route table.
+    /// start with the main route table. Extended table IDs are sent in
+    /// `RTA_TABLE`, which takes precedence over the table in the route header
+    /// in the kernel. For those IDs the header table is therefore cleared.
     pub fn table_id(mut self, table: u32) -> Self {
+        self.message
+            .attributes
+            .retain(|attribute| !matches!(attribute, RouteAttribute::Table(_)));
         if table > 255 {
+            self.message.header.table = RouteHeader::RT_TABLE_UNSPEC;
             self.message.attributes.push(RouteAttribute::Table(table));
         } else {
             self.message.header.table = table as u8;
@@ -911,6 +917,38 @@ mod tests {
         assert_eq!(message.attributes, vec![RouteAttribute::Table(300)]);
         assert_eq!(message.header.protocol, RouteProtocol::Static);
         assert_eq!(message.header.kind, RouteType::Unicast);
+    }
+
+    #[test]
+    fn compact_table_id_uses_header_and_clears_extended_attribute() {
+        let message = RouteMessageBuilder::<Ipv4Addr>::new()
+            .table_id(256)
+            .table_id(255)
+            .build();
+
+        assert_eq!(message.header.table, 255);
+        assert_eq!(message.attributes, vec![]);
+    }
+
+    #[test]
+    fn first_extended_table_id_clears_header_and_uses_attribute() {
+        let message =
+            RouteMessageBuilder::<Ipv4Addr>::new().table_id(256).build();
+
+        assert_eq!(message.header.table, RouteHeader::RT_TABLE_UNSPEC);
+        assert_eq!(message.attributes, vec![RouteAttribute::Table(256)]);
+    }
+
+    #[test]
+    fn extended_table_id_clears_header_and_replaces_previous_value() {
+        let message = RouteMessageBuilder::<Ipv4Addr>::new()
+            .table_id(100)
+            .table_id(500)
+            .table_id(u32::MAX)
+            .build();
+
+        assert_eq!(message.header.table, RouteHeader::RT_TABLE_UNSPEC);
+        assert_eq!(message.attributes, vec![RouteAttribute::Table(u32::MAX)]);
     }
 
     #[test]
