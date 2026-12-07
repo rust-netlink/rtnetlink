@@ -71,7 +71,9 @@ impl FusedStream for NetlinkMessageStream {
 /// their filters are passed to the kernel even when strict checking is
 /// disabled. Use
 /// [`new_connection_with_strict_check()`] when kernel-side route and address
-/// dump filtering or strict request validation is desired.
+/// dump filtering or strict request validation is desired. Route dump
+/// criteria not exposed by [`crate::RouteDumpRequest`], such as scope,
+/// destination, source, and TOS, must be filtered by the caller.
 #[cfg(feature = "tokio_socket")]
 #[allow(clippy::type_complexity)]
 pub fn new_connection() -> io::Result<(
@@ -86,10 +88,14 @@ pub fn new_connection() -> io::Result<(
 /// making the kernel reject unsupported attributes of route requests instead
 /// of silently ignoring them, like `rtnl_set_strict_dump()` of iproute2.
 /// Route and address dump requests created from the returned handle use
-/// kernel-side filtering instead of the userspace fallback. Link master and
-/// kind dump filters are already applied by the kernel; name and interface
-/// index selectors use exact lookups. Neighbour and rule dump requests already
-/// rely on kernel-side filtering.
+/// kernel-side filtering instead of the userspace fallback. In strict mode
+/// every selector set through [`crate::RouteDumpRequest`] is applied by the
+/// kernel and `execute()` performs no userspace post-filtering. Criteria the
+/// kernel cannot use as route dump filters, such as scope, destination, source,
+/// and TOS, are not exposed by [`crate::RouteDumpRequest`] and remain the
+/// caller's responsibility. Link master and kind dump filters are already
+/// applied by the kernel; name and interface index selectors use exact lookups.
+/// Neighbour and rule dump requests already rely on kernel-side filtering.
 ///
 /// The handle records this configuration. Do not disable
 /// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function
@@ -233,9 +239,14 @@ where
 /// This is the non-Tokio counterpart to
 /// `new_connection_with_strict_check()`. It enables strict checking on the
 /// supplied socket and marks the returned handle so route and address dump
-/// requests use kernel-side filtering. Link name and interface-index selectors
-/// use exact lookups, while link, neighbour, and rule dump filters otherwise
-/// rely on kernel-side filtering.
+/// requests use kernel-side filtering. In strict mode every selector set
+/// through [`crate::RouteDumpRequest`] is applied by the kernel and `execute()`
+/// performs no userspace post-filtering. Criteria the kernel cannot use as
+/// route dump filters, such as scope, destination, source, and TOS, are not
+/// exposed by [`crate::RouteDumpRequest`] and remain the caller's
+/// responsibility. Link name and interface-index selectors use exact lookups,
+/// while link, neighbour, and rule dump filters otherwise rely on kernel-side
+/// filtering.
 ///
 /// The handle records this configuration. Do not disable
 /// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function

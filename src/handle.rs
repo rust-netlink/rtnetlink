@@ -37,9 +37,13 @@ impl Handle {
     ///
     /// For route and address dump requests, this makes `execute()` rely on
     /// the kernel to apply their `match_*` filters instead of filtering results
-    /// in userspace. Link name and interface-index selectors use exact lookups,
-    /// link dump master and kind filters are applied by the kernel, and
-    /// neighbour and rule dumps have no userspace fallback. These link,
+    /// in userspace. With this mark, `execute()` performs no userspace
+    /// post-filtering for strict route dumps and the kernel result is
+    /// authoritative. Route criteria that cannot be kernel dump filters, such
+    /// as scope, destination, source, and TOS, remain the caller's
+    /// responsibility. Link name and interface-index selectors use exact
+    /// lookups, link dump master and kind filters are applied by the kernel,
+    /// and neighbour and rule dumps have no userspace fallback. These link,
     /// neighbour, and rule cases are unaffected by this mark. Call it after
     /// enabling
     /// `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible through
