@@ -18,7 +18,9 @@ use crate::{try_rtnl, Error, Handle};
 ///
 /// The request defaults to the IPv4 address family. Use
 /// [`RuleDumpRequest::match_family`] to select another family or
-/// [`AddressFamily::Unspec`] to dump all supported families.
+/// [`AddressFamily::Unspec`] to dump all supported families. The kernel applies
+/// this family filter even when strict checking is disabled; [`Self::execute`]
+/// does not filter results in userspace.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct RuleDumpRequest {

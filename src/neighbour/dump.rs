@@ -18,8 +18,10 @@ use crate::{Error, Handle};
 /// A request to dump neighbours using `RTM_GETNEIGH` with `NLM_F_DUMP`.
 ///
 /// The kernel supports filtering neighbour dumps by family, proxy flag,
-/// interface index, and master interface. Other criteria must be applied by the
-/// caller to the returned stream.
+/// interface index, and master interface. These filters are applied by the
+/// kernel even when strict checking is disabled; [`Self::execute`] does not
+/// filter results in userspace. Other criteria must be applied by the caller to
+/// the returned stream.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct NeighbourDumpRequest {

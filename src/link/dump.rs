@@ -16,7 +16,9 @@ use crate::{try_rtnl, Error, Handle};
 /// A request to dump links using `RTM_GETLINK` with `NLM_F_DUMP`.
 ///
 /// The kernel supports filtering link dumps by master interface and link
-/// kind. Other criteria must be applied by the caller to the returned stream.
+/// kind. These filters are applied by the kernel even when strict checking is
+/// disabled; [`Self::execute`] does not filter results in userspace. Other
+/// criteria must be applied by the caller to the returned stream.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct LinkDumpRequest {

@@ -24,7 +24,9 @@ impl RuleHandle {
     /// Dump route rule entries (equivalent to `ip rule show`).
     ///
     /// The request defaults to the IPv4 address family. Use
-    /// [`RuleDumpRequest::match_family`] to select another family.
+    /// [`RuleDumpRequest::match_family`] to select another family. The kernel
+    /// applies this family filter and this request has no userspace filtering
+    /// fallback.
     pub fn dump(&self) -> RuleDumpRequest {
         RuleDumpRequest::new(self.0.clone())
     }

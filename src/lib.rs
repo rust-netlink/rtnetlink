@@ -20,9 +20,13 @@
 //! Route and address dump requests expose only criteria that can be applied to
 //! dump results. When `NETLINK_GET_STRICT_CHK` is enabled, the kernel applies
 //! these filters directly. Otherwise, the request applies them in userspace
-//! before yielding messages. Use
-//! `rtnetlink::new_connection_with_strict_check()` to enable kernel-side
-//! filtering and strict request validation.
+//! before yielding messages.
+//!
+//! Link, neighbour, and rule dump requests have no userspace fallback. Their
+//! `match_*` criteria are sent to the kernel, which applies them even when
+//! strict checking is disabled. Use
+//! `rtnetlink::new_connection_with_strict_check()` to enable kernel-side route
+//! and address filtering as well as strict request validation.
 
 #![allow(clippy::module_inception)]
 
