@@ -65,8 +65,8 @@ pub fn new_connection() -> io::Result<(
 /// # Custom sockets
 ///
 /// This function is available when either the `tokio_socket` or
-/// `async_io_socket` feature (or its `smol_socket` alias) is enabled. When
-/// both are enabled, the Tokio socket is used. Callers that already have a
+/// `async_io_socket` feature is enabled. When both are enabled, the Tokio
+/// socket is used. Callers that already have a
 /// socket, including custom socket types, should use
 /// [`from_socket_with_strict_check()`], which enables strict checking and
 /// records it on the returned handle.
