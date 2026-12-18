@@ -156,7 +156,7 @@ mod test {
         handle.qdisc().add(message).execute().await.unwrap();
         let mut qdiscs_iter = handle
             .qdisc()
-            .get()
+            .dump()
             .dev(test_link.header.index)
             .parent_ingress()
             .execute();

@@ -162,7 +162,7 @@ impl Handle {
     /// (equivalent to `tc class` commands).
     ///
     /// Set the target on the request, for example
-    /// `handle.traffic_class().get().dev(ifindex)`.
+    /// `handle.traffic_class().dump().dev(ifindex)`.
     #[cfg(not(target_os = "freebsd"))]
     pub fn traffic_class(&self) -> TrafficClassHandle {
         TrafficClassHandle::new(self.clone())
@@ -172,8 +172,8 @@ impl Handle {
     /// (equivalent to `tc filter` commands).
     ///
     /// Set the target on the request, for example
-    /// `handle.traffic_filter().get().dev(ifindex)` or
-    /// `handle.traffic_filter().get().block(block_index)`.
+    /// `handle.traffic_filter().dump().dev(ifindex)` or
+    /// `handle.traffic_filter().dump().block(block_index)`.
     #[cfg(not(target_os = "freebsd"))]
     pub fn traffic_filter(&self) -> TrafficFilterHandle {
         TrafficFilterHandle::new(self.clone())
@@ -183,7 +183,7 @@ impl Handle {
     /// (equivalent to `tc chain` commands).
     ///
     /// Set the target on the request, for example
-    /// `handle.traffic_chain().get().dev(ifindex)`.
+    /// `handle.traffic_chain().dump().dev(ifindex)`.
     #[cfg(not(target_os = "freebsd"))]
     pub fn traffic_chain(&self) -> TrafficChainHandle {
         TrafficChainHandle::new(self.clone())

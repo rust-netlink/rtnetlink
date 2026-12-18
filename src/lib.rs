@@ -107,10 +107,10 @@ pub use crate::netns::{
 };
 #[cfg(not(target_os = "freebsd"))]
 pub use crate::traffic_control::{
-    QDiscDelRequest, QDiscGetRequest, QDiscHandle, QDiscNewRequest,
-    TcMessageBuilder, TcTarget, TrafficChainGetRequest, TrafficChainHandle,
-    TrafficClassGetRequest, TrafficClassHandle, TrafficFilterDelRequest,
-    TrafficFilterGetRequest, TrafficFilterHandle, TrafficFilterNewRequest,
+    QDiscDelRequest, QDiscDumpRequest, QDiscHandle, QDiscNewRequest,
+    TcMessageBuilder, TcTarget, TrafficChainDumpRequest, TrafficChainHandle,
+    TrafficClassDumpRequest, TrafficClassHandle, TrafficFilterDelRequest,
+    TrafficFilterDumpRequest, TrafficFilterHandle, TrafficFilterNewRequest,
 };
 pub use crate::{
     addr::{
@@ -118,7 +118,7 @@ pub use crate::{
         AddressLookupRequest, AddressMessageBuilder, AddressNewRequest,
     },
     addrlabel::{
-        AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelHandle,
+        AddrLabelDelRequest, AddrLabelDumpRequest, AddrLabelHandle,
         AddrLabelMessageBuilder, AddrLabelNewRequest,
     },
     connection::{

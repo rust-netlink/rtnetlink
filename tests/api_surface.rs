@@ -17,7 +17,7 @@ fn crate_root_types_are_nameable() {
     ))]
     use rtnetlink::LinkBridgeVlan;
     use rtnetlink::{
-        AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelHandle,
+        AddrLabelDelRequest, AddrLabelDumpRequest, AddrLabelHandle,
         AddrLabelMessageBuilder, AddrLabelNewRequest, AddressDelRequest,
         AddressDumpRequest, AddressHandle, AddressLookupRequest,
         AddressMessageBuilder, AddressNewRequest, AfstatsRequest, Error,
@@ -41,10 +41,10 @@ fn crate_root_types_are_nameable() {
     #[cfg(not(target_os = "freebsd"))]
     use rtnetlink::{
         NetnsAssignNsidRequest, NetnsGetNsidRequest, NetnsHandle,
-        NetworkNamespace, NsidAssignment, QDiscDelRequest, QDiscGetRequest,
+        NetworkNamespace, NsidAssignment, QDiscDelRequest, QDiscDumpRequest,
         QDiscHandle, QDiscNewRequest, TcMessageBuilder, TcTarget,
-        TrafficChainGetRequest, TrafficChainHandle, TrafficClassGetRequest,
-        TrafficClassHandle, TrafficFilterDelRequest, TrafficFilterGetRequest,
+        TrafficChainDumpRequest, TrafficChainHandle, TrafficClassDumpRequest,
+        TrafficClassHandle, TrafficFilterDelRequest, TrafficFilterDumpRequest,
         TrafficFilterHandle, TrafficFilterNewRequest,
     };
 }

@@ -14,14 +14,14 @@ use crate::{try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct AddrLabelGetRequest {
+pub struct AddrLabelDumpRequest {
     handle: Handle,
     message: AddrLabelMessage,
 }
 
-impl AddrLabelGetRequest {
+impl AddrLabelDumpRequest {
     pub(crate) fn new(handle: Handle) -> Self {
-        AddrLabelGetRequest {
+        AddrLabelDumpRequest {
             handle,
             message: new_query_message(),
         }
@@ -35,7 +35,7 @@ impl AddrLabelGetRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<AddrLabelMessage, Error>> + Send {
-        let AddrLabelGetRequest {
+        let AddrLabelDumpRequest {
             mut handle,
             message,
         } = self;
