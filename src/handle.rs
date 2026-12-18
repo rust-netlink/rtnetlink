@@ -33,30 +33,8 @@ impl Handle {
     }
 
     /// Mark this handle as using a socket with `NETLINK_GET_STRICT_CHK`
-    /// enabled.
-    ///
-    /// For route and address dump requests, this makes `execute()` rely on
-    /// the kernel to apply their `match_*` filters instead of filtering results
-    /// in userspace. With this mark, `execute()` performs no userspace
-    /// post-filtering for strict route dumps and the kernel result is
-    /// authoritative. Route criteria that cannot be kernel dump filters, such
-    /// as scope, destination, source, and TOS, remain the caller's
-    /// responsibility. Link name and interface-index selectors use exact
-    /// lookups, link dump master and kind filters are applied by the kernel,
-    /// and neighbour and rule dumps have no userspace fallback. These link,
-    /// neighbour, and rule cases are unaffected by this mark. Call it after
-    /// enabling
-    /// `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible through
-    /// `connection.socket_ref().socket_ref()`) with
-    /// `set_netlink_strict_chk(true)`.
-    ///
-    /// `new_connection_with_strict_check()` and
-    /// `from_socket_with_strict_check()` call this automatically. Callers that
-    /// create a connection with `new_connection_with_socket()` or
-    /// `from_socket()` must call it manually; otherwise route and address dump
-    /// requests keep filtering in userspace even when strict checking is
-    /// enabled.
-    pub fn mark_has_kernel_dump_filter(&mut self) {
+    /// enabled, so route and address dump requests rely on kernel filtering.
+    pub(crate) fn mark_has_kernel_dump_filter(&mut self) {
         self.has_kernel_dump_filter = true;
     }
 

@@ -50,14 +50,6 @@ fn crate_root_types_are_nameable() {
 }
 
 #[test]
-fn handle_can_be_marked_for_kernel_dump_filtering() {
-    // Custom socket users call this manually after enabling
-    // NETLINK_GET_STRICT_CHK on the underlying socket.
-    let _mark: fn(&mut rtnetlink::Handle) =
-        rtnetlink::Handle::mark_has_kernel_dump_filter;
-}
-
-#[test]
 fn replacement_is_selected_on_resource_handles() {
     use rtnetlink::{
         packet_route::{address::AddressMessage, neighbour::NeighbourMessage},
