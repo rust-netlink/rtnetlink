@@ -1015,7 +1015,7 @@ pub fn rtnetlink::LinkMessageBuilder<T>::multicast(self, bool) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::name(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::nocontroller(self) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::notrailers(self, bool) -> Self
-pub fn rtnetlink::LinkMessageBuilder<T>::operstate(self, u8) -> Self
+pub fn rtnetlink::LinkMessageBuilder<T>::operstate(self, netlink_packet_route::link::link_state::State) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::promiscuous(self, bool) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::protodown(self, bool) -> Self
 pub fn rtnetlink::LinkMessageBuilder<T>::set_header(self, netlink_packet_route::link::header::LinkHeader) -> Self

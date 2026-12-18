@@ -5,7 +5,7 @@ use std::os::fd::RawFd;
 use crate::packet_route::{
     link::{
         InfoData, InfoKind, InfoPortData, InfoPortKind, LinkAttribute,
-        LinkFlags, LinkHeader, LinkInfo, LinkMessage, Prop,
+        LinkFlags, LinkHeader, LinkInfo, LinkMessage, Prop, State,
     },
     AddressFamily,
 };
@@ -303,8 +303,8 @@ impl<T> LinkMessageBuilder<T> {
     }
 
     /// Set the operational state (equivalent to `ip link set DEV state STATE`)
-    pub fn operstate(self, state: u8) -> Self {
-        self.append_attribute(LinkAttribute::OperState(state.into()))
+    pub fn operstate(self, state: State) -> Self {
+        self.append_attribute(LinkAttribute::OperState(state))
     }
 
     /// Set the interface alias (equivalent to `ip link set DEV alias NAME`)
@@ -391,6 +391,17 @@ impl LinkMessageBuilder<LinkUnspec> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn operstate_accepts_typed_state() {
+        let message =
+            LinkUnspec::new_with_ifindex(7).operstate(State::Up).build();
+
+        assert_eq!(
+            message.attributes,
+            vec![LinkAttribute::OperState(State::Up)]
+        );
+    }
 
     #[test]
     fn alt_ifname_accepts_borrowed_strings() {
