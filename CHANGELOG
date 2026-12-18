@@ -1,4 +1,55 @@
 # Changelog
+## [1.0.0-rc2] - 2026-12-18
+### Breaking changes
+ - Adopt `netlink-packet-route` 1.0.0-rc3, `netlink-packet-core` 1.0.0 and
+   `netlink-proto` 1.0.0-rc4. Check their release notes for the upstream
+   1.0 API changes. (8ca6631)
+ - Return `netlink_proto::NetlinkUnsolicitedStream` from connection
+   constructors instead of `NetlinkMessageStream`, exposing terminal stream
+   errors, and change `Handle::closed()` to return
+   `Result<(), Arc<NetlinkProtoError>>`. (8ca6631, fb0ebb5)
+ - Remove the `T = IpAddr` defaults from `AddressMessageBuilder`,
+   `RouteMessageBuilder` and `RuleMessageBuilder`, and remove the
+   `RuleMessageBuilder<()>` specialization; callers must specify the family
+   type. (cf667fa)
+ - Remove the `AddressGetRequest`, `NeighbourGetRequest` and
+   `RuleGetRequest` aliases and the `get()` methods on link, address,
+   neighbour and rule handles in favour of `dump()`. (fb740ae)
+ - Rename `AddrLabelGetRequest` and `AddrLabelHandle::get()` to
+   `AddrLabelDumpRequest` and `AddrLabelHandle::dump()`, and rename the
+   traffic-control `*GetRequest` types and `get()` methods to
+   `*DumpRequest` and `dump()`. (6fc3613)
+ - Rename the `smol_socket` feature to `async_io_socket`. (8ca6631,
+   abb0ff2)
+ - Remove the implicit `Up` flag from `LinkBridge::new()`; call `up()`
+   explicitly. (8ba494e)
+ - Accept typed values in public builders and requests: `State` for
+   `operstate()`, `IpProtocol` for `ip_protocol()`, `MacsecSci` for
+   `sci()`, `Ipv4Addr` for AMT addresses, `ErSpanVersion` for
+   `erspan_ver()`, `bool` for `umcast()`, and `LinkExtMask` for
+   `set_filter_mask()`. (8ca6631, f50b750)
+ - Change `Handle::request()` and `Handle::notify()` to take `&self`,
+   allowing concurrent requests without cloning the handle. (3ce6aa0)
+ - Make `Handle::mark_has_kernel_dump_filter()` crate-private. (c0be188)
+
+### New features
+ - Add the opt-in `pre-6.15` feature forwarding
+   `netlink-packet-route/pre-6.15` for the pre-Linux 6.15 IPv6 statistics
+   wire layout. (8ca6631)
+ - Enable extended ACK reporting (`NETLINK_EXT_ACK`) on a best-effort basis
+   for new connections, so kernel error messages reach callers. (8ca6631)
+ - Make `new_connection()`, `new_connection_with_strict_check()` and
+   `new_multicast_connection()` available with `async_io_socket`. (8ca6631)
+
+### Bug fixes
+ - Return the underlying `ErrorMessage` from `Error::source()` for
+   `Error::NetlinkError`. (f1aa961)
+ - Make `RuleMessageBuilder::l3mdev(false)` remove a previously set L3MDEV
+   match. (8ca6631)
+ - Ignore netlink attribute flag bits when parsing nexthop attributes.
+   (8ca6631)
+ - Set SRv6 `segments_left` in route and nexthop builders. (8ca6631)
+
 ## [1.0.0-rc1] - 2026-12-07
 ### Breaking changes
  - Adopt `netlink-packet-core`, `netlink-proto` and
