@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-use std::{
-    io,
-    pin::Pin,
-    task::{Context, Poll},
-};
+use std::io;
 
-use futures_util::stream::{FusedStream, Stream};
-use netlink_packet_core::NetlinkMessage;
 use netlink_packet_route::RouteNetlinkMessage;
 use netlink_proto::{
     sys::{AsyncSocket, SocketAddr},
@@ -17,58 +11,6 @@ use netlink_proto::{
 use crate::{Handle, MulticastGroup};
 
 const NETLINK_ROUTE: i32 = 0;
-
-type ReceivedMessage = (NetlinkMessage<RouteNetlinkMessage>, SocketAddr);
-
-/// A stream of unsolicited messages received from a netlink connection.
-///
-/// This type hides the underlying channel implementation so that `rtnetlink`
-/// can change it without breaking the public API.
-#[derive(Debug)]
-pub struct NetlinkMessageStream {
-    inner: NetlinkUnsolicitedStream<RouteNetlinkMessage>,
-}
-
-impl NetlinkMessageStream {
-    fn new(inner: NetlinkUnsolicitedStream<RouteNetlinkMessage>) -> Self {
-        Self { inner }
-    }
-
-    /// Closes the receiving half of the stream.
-    ///
-    /// Messages that are already queued can still be read until the stream is
-    /// drained; any message sent afterwards is dropped.
-    pub fn close(&mut self) {
-        self.inner.close();
-    }
-}
-
-impl Stream for NetlinkMessageStream {
-    type Item = ReceivedMessage;
-
-    fn poll_next(
-        mut self: Pin<&mut Self>,
-        cx: &mut Context<'_>,
-    ) -> Poll<Option<Self::Item>> {
-        match Pin::new(&mut self.inner).poll_next(cx) {
-            Poll::Ready(Some(Ok(item))) => Poll::Ready(Some(item)),
-            // The terminal connection error is exposed through
-            // `Handle::closed()` rather than through this stream.
-            Poll::Ready(Some(Err(err))) => {
-                log::debug!("unsolicited netlink stream terminated: {err}");
-                Poll::Ready(None)
-            }
-            Poll::Ready(None) => Poll::Ready(None),
-            Poll::Pending => Poll::Pending,
-        }
-    }
-}
-
-impl FusedStream for NetlinkMessageStream {
-    fn is_terminated(&self) -> bool {
-        self.inner.is_terminated()
-    }
-}
 
 /// Create a new route netlink connection without `NETLINK_GET_STRICT_CHK`.
 ///
@@ -94,7 +36,7 @@ impl FusedStream for NetlinkMessageStream {
 pub fn new_connection() -> io::Result<(
     Connection<RouteNetlinkMessage>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )> {
     new_connection_with_socket()
 }
@@ -146,12 +88,12 @@ pub fn new_connection() -> io::Result<(
 pub fn new_connection_with_strict_check() -> io::Result<(
     Connection<RouteNetlinkMessage>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )> {
     let (conn, mut handle, messages): (
         Connection<RouteNetlinkMessage>,
         Handle,
-        NetlinkMessageStream,
+        NetlinkUnsolicitedStream<RouteNetlinkMessage>,
     ) = new_connection_with_socket()?;
     enable_strict_check(&conn, &mut handle)?;
     Ok((conn, handle, messages))
@@ -165,7 +107,7 @@ pub fn new_multicast_connection(
 ) -> io::Result<(
     Connection<RouteNetlinkMessage>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )> {
     new_multicast_connection_with_socket(groups)
 }
@@ -174,7 +116,7 @@ pub fn new_multicast_connection(
 pub fn new_connection_with_socket<S>() -> io::Result<(
     Connection<RouteNetlinkMessage, S>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )>
 where
     S: AsyncSocket,
@@ -183,11 +125,7 @@ where
         netlink_proto::new_connection_with_socket(NETLINK_ROUTE)
             .map_err(io::Error::other)?;
     try_enable_ext_ack(&conn);
-    Ok((
-        conn,
-        Handle::new(handle),
-        NetlinkMessageStream::new(messages),
-    ))
+    Ok((conn, Handle::new(handle), messages))
 }
 
 /// Equal to `ip monitor` command
@@ -197,7 +135,7 @@ pub fn new_multicast_connection_with_socket<S>(
 ) -> io::Result<(
     Connection<RouteNetlinkMessage, S>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )>
 where
     S: AsyncSocket,
@@ -222,11 +160,7 @@ where
             .add_membership(*group as u32)?;
     }
 
-    Ok((
-        conn,
-        Handle::new(handle),
-        NetlinkMessageStream::new(messages),
-    ))
+    Ok((conn, Handle::new(handle), messages))
 }
 
 /// Create a route netlink connection from an existing socket without enabling
@@ -245,18 +179,14 @@ pub fn from_socket<S>(
 ) -> (
     Connection<RouteNetlinkMessage, S>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )
 where
     S: AsyncSocket,
 {
     let (conn, handle, messages) = netlink_proto::from_socket(socket);
     try_enable_ext_ack(&conn);
-    (
-        conn,
-        Handle::new(handle),
-        NetlinkMessageStream::new(messages),
-    )
+    (conn, Handle::new(handle), messages)
 }
 
 /// Create a new route netlink connection from an existing socket with
@@ -291,7 +221,7 @@ pub fn from_socket_with_strict_check<S>(
 ) -> io::Result<(
     Connection<RouteNetlinkMessage, S>,
     Handle,
-    NetlinkMessageStream,
+    NetlinkUnsolicitedStream<RouteNetlinkMessage>,
 )>
 where
     S: AsyncSocket,
@@ -332,12 +262,14 @@ where
 #[cfg(all(test, feature = "tokio_socket", target_os = "linux"))]
 mod tests {
     use netlink_packet_route::RouteNetlinkMessage;
-    use netlink_proto::{sys::AsyncSocket, Connection};
+    use netlink_proto::{
+        sys::AsyncSocket, Connection, NetlinkUnsolicitedStream,
+    };
 
     use super::{
         from_socket, from_socket_with_strict_check, new_connection,
         new_connection_with_socket, new_connection_with_strict_check, Handle,
-        NetlinkMessageStream, NETLINK_ROUTE,
+        NETLINK_ROUTE,
     };
 
     #[tokio::test]
@@ -390,7 +322,7 @@ mod tests {
         let (connection, mut handle, _): (
             Connection<RouteNetlinkMessage>,
             Handle,
-            NetlinkMessageStream,
+            NetlinkUnsolicitedStream<RouteNetlinkMessage>,
         ) = new_connection_with_socket().unwrap();
         connection
             .socket_ref()

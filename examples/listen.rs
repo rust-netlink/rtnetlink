@@ -20,9 +20,17 @@ async fn main() -> Result<(), String> {
     .map_err(|e| format!("{e}"))?;
     tokio::spawn(connection);
 
-    while let Some((message, _)) = messages.next().await {
-        let payload = message.payload;
-        println!("Route change message - {payload:?}");
+    while let Some(message) = messages.next().await {
+        match message {
+            Ok((message, _)) => {
+                let payload = message.payload;
+                println!("Route change message - {payload:?}");
+            }
+            Err(error) => {
+                eprintln!("netlink connection failed: {error}");
+                break;
+            }
+        }
     }
     Ok(())
 }

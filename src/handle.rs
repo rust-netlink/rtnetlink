@@ -85,9 +85,10 @@ impl Handle {
     /// Resolves once the underlying connection has terminated.
     ///
     /// Yields `Ok(())` after a clean shutdown, or the terminal error that
-    /// stopped the connection. This is the way to learn why the unsolicited
-    /// messages stream returned by `rtnetlink::new_multicast_connection()`
-    /// ended.
+    /// stopped the connection. The unsolicited message stream returned by
+    /// `rtnetlink::new_multicast_connection()` also yields that error as its
+    /// final item; this future additionally lets callers observe termination
+    /// without polling the message stream.
     pub fn closed(
         &self,
     ) -> impl Future<Output = Result<(), Arc<NetlinkProtoError>>>

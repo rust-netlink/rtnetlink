@@ -1326,16 +1326,6 @@ impl core::clone::Clone for rtnetlink::NeighbourNewRequest
 pub fn rtnetlink::NeighbourNewRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::NeighbourNewRequest
 pub fn rtnetlink::NeighbourNewRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub struct rtnetlink::NetlinkMessageStream
-impl rtnetlink::NetlinkMessageStream
-pub fn rtnetlink::NetlinkMessageStream::close(&mut self)
-impl core::fmt::Debug for rtnetlink::NetlinkMessageStream
-pub fn rtnetlink::NetlinkMessageStream::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-impl futures_core::stream::FusedStream for rtnetlink::NetlinkMessageStream
-pub fn rtnetlink::NetlinkMessageStream::is_terminated(&self) -> bool
-impl futures_core::stream::Stream for rtnetlink::NetlinkMessageStream
-pub type rtnetlink::NetlinkMessageStream::Item = (netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>, netlink_sys::addr::SocketAddr)
-pub fn rtnetlink::NetlinkMessageStream::poll_next(core::pin::Pin<&mut Self>, &mut core::task::wake::Context<'_>) -> core::task::poll::Poll<core::option::Option<Self::Item>>
 pub struct rtnetlink::NetnsAssignNsidRequest
 impl rtnetlink::NetnsAssignNsidRequest
 pub async fn rtnetlink::NetnsAssignNsidRequest::execute(self) -> core::result::Result<u32, rtnetlink::Error>
@@ -1778,13 +1768,13 @@ impl core::clone::Clone for rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterNewRequest::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::TrafficFilterNewRequest
 pub fn rtnetlink::TrafficFilterNewRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
-pub fn rtnetlink::from_socket<S>(S) -> (netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream) where S: netlink_sys::async_socket::AsyncSocket
-pub fn rtnetlink::from_socket_with_strict_check<S>(S) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
-pub fn rtnetlink::new_connection() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)>
-pub fn rtnetlink::new_connection_with_socket<S>() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
-pub fn rtnetlink::new_connection_with_strict_check() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)>
-pub fn rtnetlink::new_multicast_connection(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)>
-pub fn rtnetlink::new_multicast_connection_with_socket<S>(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, rtnetlink::NetlinkMessageStream)> where S: netlink_sys::async_socket::AsyncSocket
+pub fn rtnetlink::from_socket<S>(S) -> (netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>) where S: netlink_sys::async_socket::AsyncSocket
+pub fn rtnetlink::from_socket_with_strict_check<S>(S) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)> where S: netlink_sys::async_socket::AsyncSocket
+pub fn rtnetlink::new_connection() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)>
+pub fn rtnetlink::new_connection_with_socket<S>() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)> where S: netlink_sys::async_socket::AsyncSocket
+pub fn rtnetlink::new_connection_with_strict_check() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)>
+pub fn rtnetlink::new_multicast_connection(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)>
+pub fn rtnetlink::new_multicast_connection_with_socket<S>(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)> where S: netlink_sys::async_socket::AsyncSocket
 pub type rtnetlink::AddressGetRequest = rtnetlink::AddressDumpRequest
 pub type rtnetlink::NeighbourGetRequest = rtnetlink::NeighbourDumpRequest
 pub type rtnetlink::RuleGetRequest = rtnetlink::RuleDumpRequest

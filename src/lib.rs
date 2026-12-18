@@ -125,7 +125,7 @@ pub use crate::{
     },
     connection::{
         from_socket, from_socket_with_strict_check, new_connection_with_socket,
-        new_multicast_connection_with_socket, NetlinkMessageStream,
+        new_multicast_connection_with_socket,
     },
     errors::Error,
     handle::Handle,
