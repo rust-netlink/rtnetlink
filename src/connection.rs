@@ -67,22 +67,9 @@ pub fn new_connection() -> io::Result<(
 /// This function is available when either the `tokio_socket` or
 /// `async_io_socket` feature (or its `smol_socket` alias) is enabled. When
 /// both are enabled, the Tokio socket is used. Callers that already have a
-/// socket should use [`from_socket_with_strict_check()`]. Callers using
-/// [`new_connection_with_socket()`] with a custom socket can get the same
-/// behavior manually:
-///
-/// 1. Enable `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible
-///    through `connection.socket_ref().socket_ref()`) with
-///    `set_netlink_strict_chk(true)`.
-/// 2. Call [`Handle::mark_has_kernel_dump_filter()`] on the handle returned by
-///    the constructor.
-///
-/// As with this function, `NETLINK_GET_STRICT_CHK` must remain enabled after
-/// the handle is marked. Without the mark, route and address dump requests
-/// apply their `match_*` filters in userspace even when strict checking is
-/// enabled. Link name and interface-index selectors always use exact lookups;
-/// neighbour and rule dumps are unaffected because they have no userspace
-/// fallback.
+/// socket, including custom socket types, should use
+/// [`from_socket_with_strict_check()`], which enables strict checking and
+/// records it on the returned handle.
 #[cfg(any(feature = "tokio_socket", feature = "async_io_socket"))]
 #[allow(clippy::type_complexity)]
 pub fn new_connection_with_strict_check() -> io::Result<(
@@ -261,15 +248,11 @@ where
 
 #[cfg(all(test, feature = "tokio_socket", target_os = "linux"))]
 mod tests {
-    use netlink_packet_route::RouteNetlinkMessage;
-    use netlink_proto::{
-        sys::AsyncSocket, Connection, NetlinkUnsolicitedStream,
-    };
+    use netlink_proto::sys::AsyncSocket;
 
     use super::{
         from_socket, from_socket_with_strict_check, new_connection,
-        new_connection_with_socket, new_connection_with_strict_check, Handle,
-        NETLINK_ROUTE,
+        new_connection_with_strict_check, NETLINK_ROUTE,
     };
 
     #[tokio::test]
@@ -314,22 +297,6 @@ mod tests {
         .unwrap();
         let (_connection, handle, _) =
             from_socket_with_strict_check(socket).unwrap();
-        assert!(handle.has_kernel_dump_filter());
-    }
-
-    #[tokio::test]
-    async fn custom_socket_can_use_kernel_dump_filtering() {
-        let (connection, mut handle, _): (
-            Connection<RouteNetlinkMessage>,
-            Handle,
-            NetlinkUnsolicitedStream<RouteNetlinkMessage>,
-        ) = new_connection_with_socket().unwrap();
-        connection
-            .socket_ref()
-            .socket_ref()
-            .set_netlink_strict_chk(true)
-            .unwrap();
-        handle.mark_has_kernel_dump_filter();
         assert!(handle.has_kernel_dump_filter());
     }
 }
