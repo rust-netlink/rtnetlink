@@ -18,7 +18,7 @@ use crate::Error;
 #[derive(Debug, Clone)]
 /// Helper struct for building [AddressMessage].
 #[must_use]
-pub struct AddressMessageBuilder<T = IpAddr> {
+pub struct AddressMessageBuilder<T> {
     message: AddressMessage,
     _phantom: PhantomData<T>,
 }
@@ -303,7 +303,8 @@ mod tests {
 
     #[test]
     fn default_builder_infers_family_from_address() {
-        let builder: AddressMessageBuilder = AddressMessageBuilder::default();
+        let builder: AddressMessageBuilder<IpAddr> =
+            AddressMessageBuilder::default();
         let message =
             builder.address(IpAddr::V4(Ipv4Addr::LOCALHOST), 8).build();
 
