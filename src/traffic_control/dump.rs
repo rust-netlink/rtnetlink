@@ -16,14 +16,14 @@ use crate::{try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct QDiscGetRequest {
+pub struct QDiscDumpRequest {
     handle: Handle,
     message: TcMessage,
 }
 
-impl QDiscGetRequest {
+impl QDiscDumpRequest {
     pub(crate) fn new(handle: Handle) -> Self {
-        QDiscGetRequest {
+        QDiscDumpRequest {
             handle,
             message: TcMessage::default(),
         }
@@ -38,7 +38,7 @@ impl QDiscGetRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let QDiscGetRequest {
+        let QDiscDumpRequest {
             mut handle,
             message,
         } = self;
@@ -91,14 +91,14 @@ impl QDiscGetRequest {
 
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct TrafficClassGetRequest {
+pub struct TrafficClassDumpRequest {
     handle: Handle,
     message: TcMessage,
 }
 
-impl TrafficClassGetRequest {
+impl TrafficClassDumpRequest {
     pub(crate) fn new(handle: Handle) -> Self {
-        TrafficClassGetRequest {
+        TrafficClassDumpRequest {
             handle,
             message: TcMessage::default(),
         }
@@ -113,7 +113,7 @@ impl TrafficClassGetRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let TrafficClassGetRequest {
+        let TrafficClassDumpRequest {
             mut handle,
             message,
         } = self;
@@ -160,14 +160,14 @@ impl TrafficClassGetRequest {
 
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct TrafficFilterGetRequest {
+pub struct TrafficFilterDumpRequest {
     handle: Handle,
     message: TcMessage,
 }
 
-impl TrafficFilterGetRequest {
+impl TrafficFilterDumpRequest {
     pub(crate) fn new(handle: Handle) -> Self {
-        TrafficFilterGetRequest {
+        TrafficFilterDumpRequest {
             handle,
             message: TcMessage::default(),
         }
@@ -182,7 +182,7 @@ impl TrafficFilterGetRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let TrafficFilterGetRequest {
+        let TrafficFilterDumpRequest {
             mut handle,
             message,
         } = self;
@@ -256,14 +256,14 @@ impl TrafficFilterGetRequest {
 
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct TrafficChainGetRequest {
+pub struct TrafficChainDumpRequest {
     handle: Handle,
     message: TcMessage,
 }
 
-impl TrafficChainGetRequest {
+impl TrafficChainDumpRequest {
     pub(crate) fn new(handle: Handle) -> Self {
-        TrafficChainGetRequest {
+        TrafficChainDumpRequest {
             handle,
             message: TcMessage::default(),
         }
@@ -278,7 +278,7 @@ impl TrafficChainGetRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let TrafficChainGetRequest {
+        let TrafficChainDumpRequest {
             mut handle,
             message,
         } = self;

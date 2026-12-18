@@ -225,7 +225,7 @@ mod test {
 
         let mut filters_iter = handle
             .traffic_filter()
-            .get()
+            .dump()
             .dev(test1.header.index)
             .root()
             .execute();

@@ -4,9 +4,9 @@ use netlink_packet_core::{NLM_F_CREATE, NLM_F_EXCL, NLM_F_REPLACE};
 use netlink_packet_route::tc::TcMessage;
 
 use super::{
-    QDiscDelRequest, QDiscGetRequest, QDiscNewRequest, TcMessageBuilder,
-    TcTarget, TrafficChainGetRequest, TrafficClassGetRequest,
-    TrafficFilterDelRequest, TrafficFilterGetRequest, TrafficFilterNewRequest,
+    QDiscDelRequest, QDiscDumpRequest, QDiscNewRequest, TcMessageBuilder,
+    TcTarget, TrafficChainDumpRequest, TrafficClassDumpRequest,
+    TrafficFilterDelRequest, TrafficFilterDumpRequest, TrafficFilterNewRequest,
 };
 use crate::Handle;
 
@@ -21,9 +21,9 @@ impl QDiscHandle {
     /// Retrieve the list of qdisc (equivalent to `tc qdisc show`).
     ///
     /// Without a target the request dumps all interfaces. Use
-    /// [`QDiscGetRequest::dev()`] to restrict the dump to one interface.
-    pub fn get(&self) -> QDiscGetRequest {
-        QDiscGetRequest::new(self.0.clone())
+    /// [`QDiscDumpRequest::dev()`] to restrict the dump to one interface.
+    pub fn dump(&self) -> QDiscDumpRequest {
+        QDiscDumpRequest::new(self.0.clone())
     }
 
     /// Create a new qdisc, don't replace if the object already exists.
@@ -126,10 +126,10 @@ impl TrafficClassHandle {
     /// `tc class show dev <interface_name>`).
     ///
     /// Without a target the request dumps all interfaces. Use
-    /// [`TrafficClassGetRequest::dev()`] to restrict the dump to one
+    /// [`TrafficClassDumpRequest::dev()`] to restrict the dump to one
     /// interface.
-    pub fn get(&self) -> TrafficClassGetRequest {
-        TrafficClassGetRequest::new(self.0.clone())
+    pub fn dump(&self) -> TrafficClassDumpRequest {
+        TrafficClassDumpRequest::new(self.0.clone())
     }
 }
 
@@ -145,10 +145,10 @@ impl TrafficFilterHandle {
     /// `tc filter show dev <iface_name>`).
     ///
     /// Without a target the request dumps all interfaces. Use
-    /// [`TrafficFilterGetRequest::dev()`] or
-    /// [`TrafficFilterGetRequest::block()`] to select a target.
-    pub fn get(&self) -> TrafficFilterGetRequest {
-        TrafficFilterGetRequest::new(self.0.clone())
+    /// [`TrafficFilterDumpRequest::dev()`] or
+    /// [`TrafficFilterDumpRequest::block()`] to select a target.
+    pub fn dump(&self) -> TrafficFilterDumpRequest {
+        TrafficFilterDumpRequest::new(self.0.clone())
     }
 
     /// Add a filter to a node, don't replace if the object already exists.
@@ -265,9 +265,9 @@ impl TrafficChainHandle {
     /// `tc chain show dev <iface_name>`).
     ///
     /// Without a target the request dumps all interfaces. Use
-    /// [`TrafficChainGetRequest::dev()`] or
-    /// [`TrafficChainGetRequest::block()`] to select a target.
-    pub fn get(&self) -> TrafficChainGetRequest {
-        TrafficChainGetRequest::new(self.0.clone())
+    /// [`TrafficChainDumpRequest::dev()`] or
+    /// [`TrafficChainDumpRequest::block()`] to select a target.
+    pub fn dump(&self) -> TrafficChainDumpRequest {
+        TrafficChainDumpRequest::new(self.0.clone())
     }
 }

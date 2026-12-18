@@ -5,7 +5,7 @@ mod add_qdisc;
 mod builder;
 mod del_filter;
 mod del_qdisc;
-mod get;
+mod dump;
 mod handle;
 mod target;
 #[cfg(test)]
@@ -17,9 +17,9 @@ pub use self::{
     builder::TcMessageBuilder,
     del_filter::TrafficFilterDelRequest,
     del_qdisc::QDiscDelRequest,
-    get::{
-        QDiscGetRequest, TrafficChainGetRequest, TrafficClassGetRequest,
-        TrafficFilterGetRequest,
+    dump::{
+        QDiscDumpRequest, TrafficChainDumpRequest, TrafficClassDumpRequest,
+        TrafficFilterDumpRequest,
     },
     handle::{
         QDiscHandle, TrafficChainHandle, TrafficClassHandle,

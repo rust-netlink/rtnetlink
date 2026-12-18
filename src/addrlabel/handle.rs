@@ -3,7 +3,7 @@
 use netlink_packet_route::addrlabel::AddrLabelMessage;
 
 use crate::{
-    AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelNewRequest, Handle,
+    AddrLabelDelRequest, AddrLabelDumpRequest, AddrLabelNewRequest, Handle,
 };
 
 #[derive(Debug, Clone)]
@@ -15,8 +15,8 @@ impl AddrLabelHandle {
     }
 
     /// List IPv6 address labels (equivalent to `ip -6 addrlabel show`).
-    pub fn get(&self) -> AddrLabelGetRequest {
-        AddrLabelGetRequest::new(self.0.clone())
+    pub fn dump(&self) -> AddrLabelDumpRequest {
+        AddrLabelDumpRequest::new(self.0.clone())
     }
 
     /// Add an address label (equivalent to `ip addrlabel add`).

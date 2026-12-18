@@ -3,11 +3,11 @@
 mod add;
 mod builder;
 mod del;
-mod get;
+mod dump;
 mod handle;
 
 pub use self::{
     add::AddrLabelNewRequest, builder::AddrLabelMessageBuilder,
-    del::AddrLabelDelRequest, get::AddrLabelGetRequest,
+    del::AddrLabelDelRequest, dump::AddrLabelDumpRequest,
     handle::AddrLabelHandle,
 };
