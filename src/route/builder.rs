@@ -25,7 +25,7 @@ use netlink_packet_route::{
 
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct RouteMessageBuilder<T = IpAddr> {
+pub struct RouteMessageBuilder<T> {
     message: RouteMessage,
     _phantom: PhantomData<T>,
 }

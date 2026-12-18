@@ -1589,8 +1589,6 @@ pub fn rtnetlink::RuleHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::RuleHandle
 pub fn rtnetlink::RuleHandle::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct rtnetlink::RuleMessageBuilder<T>
-impl rtnetlink::RuleMessageBuilder<()>
-pub fn rtnetlink::RuleMessageBuilder<()>::new() -> Self
 impl rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::destination_prefix(self, core::net::ip_addr::IpAddr, u8) -> Self
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::new() -> Self
@@ -1626,8 +1624,6 @@ pub fn rtnetlink::RuleMessageBuilder<T>::table_id(self, u32) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::tos(self, u8) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::tun_id(self, u64) -> Self
 pub fn rtnetlink::RuleMessageBuilder<T>::uid_range(self, netlink_packet_route::rule::uid_range::RuleUidRange) -> Self
-impl core::default::Default for rtnetlink::RuleMessageBuilder<()>
-pub fn rtnetlink::RuleMessageBuilder<()>::default() -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>
 pub fn rtnetlink::RuleMessageBuilder<core::net::ip_addr::IpAddr>::default() -> Self
 impl core::default::Default for rtnetlink::RuleMessageBuilder<core::net::ip_addr::Ipv4Addr>

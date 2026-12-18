@@ -16,9 +16,10 @@ use crate::{try_rtnl, Error, Handle};
 /// A request to look up one route using `RTM_GETROUTE` without `NLM_F_DUMP`.
 ///
 /// The full [`RouteMessage`] is the route lookup key. Build the message with
-/// `RouteMessageBuilder::new()` or `RouteNextHopBuilder`. The constructor
-/// rejects fields reserved for route addition, including the defaults from
-/// the add-oriented `RouteMessageBuilder::new_static()`.
+/// `RouteMessageBuilder::<IpAddr>::new()` or `RouteNextHopBuilder`. The
+/// constructor rejects fields reserved for route addition, including the
+/// defaults from the add-oriented
+/// `RouteMessageBuilder::<IpAddr>::new_static()`.
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct RouteLookupRequest {
@@ -100,8 +101,8 @@ fn validate_lookup_message(message: &RouteMessage) -> Result<(), Error> {
     } else {
         Err(Error::InvalidRouteLookup(format!(
             "{} must be unset for a route lookup; use \
-             RouteMessageBuilder::new() instead of \
-             RouteMessageBuilder::new_static()",
+             RouteMessageBuilder::<IpAddr>::new() instead of \
+             RouteMessageBuilder::<IpAddr>::new_static()",
             invalid_fields.join(", ")
         )))
     }

@@ -16,7 +16,7 @@ use netlink_packet_route::{
 /// Helper struct for building [RuleMessage].
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct RuleMessageBuilder<T = IpAddr> {
+pub struct RuleMessageBuilder<T> {
     message: RuleMessage,
     _phantom: PhantomData<T>,
 }
@@ -220,23 +220,6 @@ impl<T> RuleMessageBuilder<T> {
     }
 }
 
-impl Default for RuleMessageBuilder<()> {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl RuleMessageBuilder<()> {
-    /// Create a new [RuleMessageBuilder] without specifying the address
-    /// family.
-    ///
-    /// The default action is [`RuleAction::ToTable`] and the default table
-    /// is the main table.
-    pub fn new() -> Self {
-        Self::new_no_address_family()
-    }
-}
-
 impl Default for RuleMessageBuilder<IpAddr> {
     fn default() -> Self {
         Self::new()
@@ -407,7 +390,7 @@ mod tests {
     #[test]
     fn runtime_builder_infers_family_from_destination() {
         let address = Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1);
-        let builder: RuleMessageBuilder = RuleMessageBuilder::default();
+        let builder: RuleMessageBuilder<IpAddr> = RuleMessageBuilder::default();
         let message = builder.destination_prefix(address.into(), 64).build();
 
         assert_eq!(message.header.family, AddressFamily::Inet6);
