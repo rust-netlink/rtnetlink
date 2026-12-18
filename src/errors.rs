@@ -82,6 +82,7 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
+            Self::NetlinkError(err) => Some(err),
             Self::NetlinkProtoError(err) => Some(err),
             _ => None,
         }
@@ -93,6 +94,14 @@ mod tests {
     use netlink_packet_core::{ErrorMessage, ExtendedAckAttribute};
 
     use super::Error;
+
+    #[test]
+    fn source_exposes_netlink_error() {
+        let error =
+            Error::NetlinkError(ErrorMessage::new(-22, Vec::new(), Vec::new()));
+
+        assert!(std::error::Error::source(&error).is_some());
+    }
 
     #[test]
     fn display_includes_extended_ack_message() {
