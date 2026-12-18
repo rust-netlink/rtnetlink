@@ -43,7 +43,11 @@ async fn main() -> Result<(), String> {
     loop {
         tokio::select! {
             message = messages.next() => match message {
-                Some((message, _)) => println!("{:?}", message.payload),
+                Some(Ok((message, _))) => println!("{:?}", message.payload),
+                Some(Err(error)) => {
+                    eprintln!("unsolicited message stream failed: {error}");
+                    return Ok(());
+                }
                 None => break,
             },
             error = &mut closed => {

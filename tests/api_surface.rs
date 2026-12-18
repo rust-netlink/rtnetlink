@@ -34,8 +34,8 @@ fn crate_root_types_are_nameable() {
         LinkWwan, LinkXfrm, MulticastGroup, NeighbourDelRequest,
         NeighbourDumpRequest, NeighbourGetRequest, NeighbourHandle,
         NeighbourLookupRequest, NeighbourMessageBuilder, NeighbourNewRequest,
-        NetlinkMessageStream, QosMapping, RouteDelRequest, RouteDumpRequest,
-        RouteHandle, RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
+        QosMapping, RouteDelRequest, RouteDumpRequest, RouteHandle,
+        RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
         RuleDelRequest, RuleDumpRequest, RuleGetRequest, RuleHandle,
         RuleMessageBuilder, RuleNewRequest,
     };
@@ -89,16 +89,11 @@ fn from_socket_with_strict_check_accepts_custom_sockets() {
                 S,
             >,
             rtnetlink::Handle,
-            rtnetlink::NetlinkMessageStream,
+            rtnetlink::proto::NetlinkUnsolicitedStream<
+                rtnetlink::packet_route::RouteNetlinkMessage,
+            >,
         )> = rtnetlink::from_socket_with_strict_check::<S>;
     }
-}
-
-#[test]
-fn netlink_message_stream_is_send_and_unpin() {
-    fn assert_send_unpin<T: Send + Unpin>() {}
-
-    assert_send_unpin::<rtnetlink::NetlinkMessageStream>();
 }
 
 #[test]
