@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::Ipv4Addr;
 
 use crate::{
     packet_route::link::{InfoData, InfoKind, InfoVti},
@@ -35,11 +35,11 @@ impl LinkMessageBuilder<LinkVti> {
     }
 
     pub fn local(self, addr: Ipv4Addr) -> Self {
-        self.append_info_data(InfoVti::Local(IpAddr::V4(addr)))
+        self.append_info_data(InfoVti::Local(addr))
     }
 
     pub fn remote(self, addr: Ipv4Addr) -> Self {
-        self.append_info_data(InfoVti::Remote(IpAddr::V4(addr)))
+        self.append_info_data(InfoVti::Remote(addr))
     }
 
     pub fn ikey(self, key: u32) -> Self {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::Ipv4Addr;
 
 use crate::{
     packet_route::{
@@ -67,13 +67,13 @@ impl LinkMessageBuilder<LinkIpIp> {
     /// This is equivalent to `local ADDR` in command
     /// `ip link add name NAME type ipip local ADDR`.
     pub fn local(self, addr: Ipv4Addr) -> Self {
-        self.append_info_data(InfoIpTunnel::Local(IpAddr::V4(addr)))
+        self.append_info_data(InfoIpTunnel::Local(addr))
     }
 
     /// This is equivalent to `remote ADDR` in command
     /// `ip link add name NAME type ipip remote ADDR`.
     pub fn remote(self, addr: Ipv4Addr) -> Self {
-        self.append_info_data(InfoIpTunnel::Remote(IpAddr::V4(addr)))
+        self.append_info_data(InfoIpTunnel::Remote(addr))
     }
 
     /// This is equivalent to `ttl TTL` in command
@@ -97,7 +97,7 @@ impl LinkMessageBuilder<LinkIpIp> {
     /// This is equivalent to `[no]pmtudisc` in command
     /// `ip link add name NAME type ipip pmtudisc`.
     pub fn pmtudisc(self, enabled: bool) -> Self {
-        self.append_info_data(InfoIpTunnel::PMtuDisc(enabled))
+        self.append_info_data(InfoIpTunnel::PmtuDisc(enabled))
     }
 
     /// This is equivalent to `dev PHYS_DEV` in command
@@ -134,13 +134,13 @@ impl LinkMessageBuilder<LinkIpIp> {
     /// This is equivalent to `encap-sport PORT` in command
     /// `ip link add name NAME type ipip encap-sport PORT`.
     pub fn encap_sport(self, port: u16) -> Self {
-        self.append_info_data(InfoIpTunnel::EncapSPort(port))
+        self.append_info_data(InfoIpTunnel::EncapSrcPort(port))
     }
 
     /// This is equivalent to `encap-dport PORT` in command
     /// `ip link add name NAME type ipip encap-dport PORT`.
     pub fn encap_dport(self, port: u16) -> Self {
-        self.append_info_data(InfoIpTunnel::EncapDPort(port))
+        self.append_info_data(InfoIpTunnel::EncapDstPort(port))
     }
 
     /// This is equivalent to `encap-csum` in command

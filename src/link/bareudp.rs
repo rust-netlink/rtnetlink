@@ -41,7 +41,7 @@ impl LinkMessageBuilder<LinkBareudp> {
     }
 
     pub fn ethertype(self, ethertype: EthernetProtocol) -> Self {
-        self.append_info_data(InfoBareUdp::Ethertype(ethertype))
+        self.append_info_data(InfoBareUdp::EtherType(ethertype))
     }
 
     pub fn srcportmin(self, port: u16) -> Self {

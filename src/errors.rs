@@ -90,7 +90,22 @@ impl std::error::Error for Error {
 
 #[cfg(test)]
 mod tests {
+    use netlink_packet_core::{ErrorMessage, ExtendedAckAttribute};
+
     use super::Error;
+
+    #[test]
+    fn display_includes_extended_ack_message() {
+        let error = Error::NetlinkError(ErrorMessage::new(
+            -22,
+            Vec::new(),
+            vec![ExtendedAckAttribute::Msg(
+                "Invalid prefix length".to_string(),
+            )],
+        ));
+
+        assert!(error.to_string().ends_with(": Invalid prefix length"));
+    }
 
     #[test]
     fn display_names_invalid_nla_correctly() {

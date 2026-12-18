@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::IpAddr;
+use std::net::Ipv4Addr;
 
 use crate::{
     packet_route::link::{AmtMode, InfoAmt, InfoData, InfoKind},
@@ -10,7 +10,7 @@ use crate::{
 /// Represent AMT (Automatic Multicast Tunneling) interface.
 /// Example code on creating an AMT interface
 /// ```no_run
-/// use std::net::{IpAddr, Ipv4Addr};
+/// use std::net::Ipv4Addr;
 /// use rtnetlink::{new_connection, LinkAmt};
 /// use rtnetlink::packet_route::link::AmtMode;
 /// #[tokio::main]
@@ -24,7 +24,7 @@ use crate::{
 ///             LinkAmt::new("amt0")
 ///                 .mode(AmtMode::Gateway)
 ///                 .dev(2)
-///                 .local_ip(IpAddr::V4(Ipv4Addr::new(10, 0, 0, 1)))
+///                 .local_ip(Ipv4Addr::new(10, 0, 0, 1))
 ///                 .build(),
 ///         )
 ///         .execute()
@@ -81,15 +81,15 @@ impl LinkMessageBuilder<LinkAmt> {
         self.append_info_data(InfoAmt::Link(ifindex))
     }
 
-    pub fn local_ip(self, ip: IpAddr) -> Self {
+    pub fn local_ip(self, ip: Ipv4Addr) -> Self {
         self.append_info_data(InfoAmt::LocalIp(ip))
     }
 
-    pub fn remote_ip(self, ip: IpAddr) -> Self {
+    pub fn remote_ip(self, ip: Ipv4Addr) -> Self {
         self.append_info_data(InfoAmt::RemoteIp(ip))
     }
 
-    pub fn discovery_ip(self, ip: IpAddr) -> Self {
+    pub fn discovery_ip(self, ip: Ipv4Addr) -> Self {
         self.append_info_data(InfoAmt::DiscoveryIp(ip))
     }
 

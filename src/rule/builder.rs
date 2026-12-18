@@ -52,7 +52,7 @@ impl<T> RuleMessageBuilder<T> {
     pub fn input_interface(mut self, ifname: impl Into<String>) -> Self {
         self.message
             .attributes
-            .push(RuleAttribute::Iifname(ifname.into()));
+            .push(RuleAttribute::IifName(ifname.into()));
         self
     }
 
@@ -60,7 +60,7 @@ impl<T> RuleMessageBuilder<T> {
     pub fn output_interface(mut self, ifname: impl Into<String>) -> Self {
         self.message
             .attributes
-            .push(RuleAttribute::Oifname(ifname.into()));
+            .push(RuleAttribute::OifName(ifname.into()));
         self
     }
 
@@ -179,8 +179,15 @@ impl<T> RuleMessageBuilder<T> {
     }
 
     /// Match rules by the L3 master device.
+    ///
+    /// Passing `false` removes a previously set L3 master device match.
     pub fn l3mdev(mut self, value: bool) -> Self {
-        self.message.attributes.push(RuleAttribute::L3MDev(value));
+        self.message
+            .attributes
+            .retain(|attribute| !matches!(attribute, RuleAttribute::L3MDev));
+        if value {
+            self.message.attributes.push(RuleAttribute::L3MDev);
+        }
         self
     }
 
@@ -439,11 +446,21 @@ mod tests {
                     443, 444
                 )),
                 RuleAttribute::UidRange(RuleUidRange::new(1000, 1999)),
-                RuleAttribute::L3MDev(true),
+                RuleAttribute::L3MDev,
                 RuleAttribute::TunId(42),
                 RuleAttribute::Realm(realm),
             ]
         );
+    }
+
+    #[test]
+    fn l3mdev_false_removes_existing_match() {
+        let message = RuleMessageBuilder::<Ipv4Addr>::new()
+            .l3mdev(true)
+            .l3mdev(false)
+            .build();
+
+        assert_eq!(message.attributes, vec![]);
     }
 
     #[test]

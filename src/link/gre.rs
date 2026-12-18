@@ -4,8 +4,8 @@ use std::net::Ipv4Addr;
 
 use crate::{
     packet_route::link::{
-        ErSpanDir, GreEncapFlags, GreEncapType, GreIOFlags, InfoData, InfoGre,
-        InfoKind,
+        ErSpanDir, ErSpanVersion, GreIoFlags, InfoData, InfoGre, InfoKind,
+        TunnelEncapFlags, TunnelEncapType,
     },
     LinkMessageBuilder,
 };
@@ -79,7 +79,7 @@ impl LinkMessageBuilder<LinkGre> {
     }
 
     pub fn pmtudisc(self, enabled: bool) -> Self {
-        self.append_info_data(InfoGre::PathMTUDiscovery(enabled))
+        self.append_info_data(InfoGre::PathMtuDiscovery(enabled))
     }
 
     pub fn dev(self, ifindex: u32) -> Self {
@@ -95,14 +95,14 @@ impl LinkMessageBuilder<LinkGre> {
     }
 
     pub fn fwmark(self, mark: u32) -> Self {
-        self.append_info_data(InfoGre::FwMask(mark))
+        self.append_info_data(InfoGre::FwMark(mark))
     }
 
-    pub fn iflags(self, flags: GreIOFlags) -> Self {
+    pub fn iflags(self, flags: GreIoFlags) -> Self {
         self.append_info_data(InfoGre::IFlags(flags))
     }
 
-    pub fn oflags(self, flags: GreIOFlags) -> Self {
+    pub fn oflags(self, flags: GreIoFlags) -> Self {
         self.append_info_data(InfoGre::OFlags(flags))
     }
 
@@ -114,7 +114,7 @@ impl LinkMessageBuilder<LinkGre> {
         self.append_info_data(InfoGre::OKey(key))
     }
 
-    pub fn encap_type(self, encap_type: GreEncapType) -> Self {
+    pub fn encap_type(self, encap_type: TunnelEncapType) -> Self {
         self.append_info_data(InfoGre::EncapType(encap_type))
     }
 
@@ -126,7 +126,7 @@ impl LinkMessageBuilder<LinkGre> {
         self.append_info_data(InfoGre::DestinationPort(port))
     }
 
-    pub fn encap_flags(self, flags: GreEncapFlags) -> Self {
+    pub fn encap_flags(self, flags: TunnelEncapFlags) -> Self {
         self.append_info_data(InfoGre::EncapFlags(flags))
     }
 
@@ -134,7 +134,7 @@ impl LinkMessageBuilder<LinkGre> {
         self.append_info_data(InfoGre::ErSpanIndex(index))
     }
 
-    pub fn erspan_ver(self, ver: u8) -> Self {
+    pub fn erspan_ver(self, ver: ErSpanVersion) -> Self {
         self.append_info_data(InfoGre::ErSpanVer(ver))
     }
 

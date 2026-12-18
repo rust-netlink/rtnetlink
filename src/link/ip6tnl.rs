@@ -110,13 +110,13 @@ impl LinkMessageBuilder<LinkIp6Tnl> {
     /// This is equivalent to `local ADDR` in command
     /// `ip link add name NAME type ip6tnl local ADDR`.
     pub fn local(self, addr: Ipv6Addr) -> Self {
-        self.append_info_data(InfoIpTunnel::Local(addr.into()))
+        self.append_info_data(InfoIpTunnel::Local6(addr))
     }
 
     /// This is equivalent to `remote ADDR` in command
     /// `ip link add name NAME type ip6tnl remote ADDR`.
     pub fn remote(self, addr: Ipv6Addr) -> Self {
-        self.append_info_data(InfoIpTunnel::Remote(addr.into()))
+        self.append_info_data(InfoIpTunnel::Remote6(addr))
     }
 
     /// This is equivalent to `ttl TTL` in command
@@ -156,8 +156,8 @@ impl LinkMessageBuilder<LinkIp6Tnl> {
     /// Set the flow label value.
     ///
     /// `val` is the 20-bit flow label value.
-    /// When `Some`, the flowlabel bits are set and `UseOrigFlowlabel` flag
-    /// is cleared. When `None`, the `UseOrigFlowlabel` flag is set (inherit).
+    /// When `Some`, the flowlabel bits are set and `UseOrigFlowLabel` flag
+    /// is cleared. When `None`, the `UseOrigFlowLabel` flag is set (inherit).
     /// Values exceeding 20 bits are ignored with a warning logged.
     pub fn flowlabel(mut self, val: Option<u32>) -> Self {
         match val {
@@ -173,11 +173,11 @@ impl LinkMessageBuilder<LinkIp6Tnl> {
                 *flowinfo = (*flowinfo & !IP6_FLOWINFO_FLOWLABEL_MASK)
                     | (v & IP6_FLOWINFO_FLOWLABEL_MASK);
                 let f = self.iface_self.get_flags_mut();
-                *f &= !Ip6TunnelFlags::UseOrigFlowlabel;
+                *f &= !Ip6TunnelFlags::UseOrigFlowLabel;
             }
             None => {
                 let f = self.iface_self.get_flags_mut();
-                *f |= Ip6TunnelFlags::UseOrigFlowlabel;
+                *f |= Ip6TunnelFlags::UseOrigFlowLabel;
             }
         }
         self
@@ -209,7 +209,7 @@ impl LinkMessageBuilder<LinkIp6Tnl> {
     /// This is equivalent to `[no]pmtudisc` in command
     /// `ip link add name NAME type ip6tnl pmtudisc`.
     pub fn pmtudisc(self, enabled: bool) -> Self {
-        self.append_info_data(InfoIpTunnel::PMtuDisc(enabled))
+        self.append_info_data(InfoIpTunnel::PmtuDisc(enabled))
     }
 
     /// This is equivalent to `dev PHYS_DEV` in command
@@ -244,13 +244,13 @@ impl LinkMessageBuilder<LinkIp6Tnl> {
     /// This is equivalent to `encap-sport PORT` in command
     /// `ip link add name NAME type ip6tnl encap-sport PORT`.
     pub fn encap_sport(self, port: u16) -> Self {
-        self.append_info_data(InfoIpTunnel::EncapSPort(port))
+        self.append_info_data(InfoIpTunnel::EncapSrcPort(port))
     }
 
     /// This is equivalent to `encap-dport PORT` in command
     /// `ip link add name NAME type ip6tnl encap-dport PORT`.
     pub fn encap_dport(self, port: u16) -> Self {
-        self.append_info_data(InfoIpTunnel::EncapDPort(port))
+        self.append_info_data(InfoIpTunnel::EncapDstPort(port))
     }
 
     /// This is equivalent to `encap-csum` in command

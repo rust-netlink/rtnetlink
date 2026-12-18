@@ -14,15 +14,19 @@ rust-version = "1.85"
 test_as_root = []
 default = ["tokio_socket"]
 tokio_socket = ["netlink-proto/tokio_socket", "tokio"]
-smol_socket = ["netlink-proto/smol_socket", "async-global-executor"]
+smol_socket = ["async_io_socket"]
+async_io_socket = ["netlink-proto/async_io_socket", "async-global-executor"]
+# Forward the `pre-6.15` IPv6 statistics wire layout feature to
+# `netlink-packet-route`. This is opt-in and not part of `default`.
+"pre-6.15" = ["netlink-packet-route/pre-6.15"]
 
 [dependencies]
 futures-util = "0.3.11"
 futures-channel = "0.3.11"
 log = "0.4.8"
-netlink-packet-route = { version = "1.0.0-rc2" }
-netlink-packet-core = { version = "1.0.0-rc2" }
-netlink-proto = { default-features = false, version = "1.0.0-rc2" }
+netlink-packet-route = { version = "1.0.0-rc3" }
+netlink-packet-core = { version = "1.0.0" }
+netlink-proto = { default-features = false, version = "1.0.0-rc4" }
 tokio = { version = "1.0.1", features = ["rt"], optional = true}
 
 [target.'cfg(not(target_os = "freebsd"))'.dependencies]

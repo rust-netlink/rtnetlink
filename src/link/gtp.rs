@@ -46,7 +46,7 @@ impl LinkMessageBuilder<LinkGtp> {
             LinkMessageBuilder::<LinkGtp>::new_with_info_kind(InfoKind::Gtp)
                 .name(name);
         // iproute2 always sets create_sockets to true
-        builder = builder.create_sockets(true);
+        builder = builder.create_sockets();
         builder
     }
 
@@ -71,7 +71,7 @@ impl LinkMessageBuilder<LinkGtp> {
     /// This is equivalent to `hsize HSIZE` in command
     /// `ip link add name NAME type gtp hsize HSIZE`.
     pub fn pdp_hashsize(self, hsize: u32) -> Self {
-        self.append_info_data(InfoGtp::PdpHashsize(hsize))
+        self.append_info_data(InfoGtp::PdpHashSize(hsize))
     }
 
     /// This is equivalent to `restart_count N` in command
@@ -82,7 +82,7 @@ impl LinkMessageBuilder<LinkGtp> {
 
     /// Internal: set create_sockets flag.
     /// This is always set to true by iproute2.
-    fn create_sockets(self, enabled: bool) -> Self {
-        self.append_info_data(InfoGtp::CreateSockets(enabled))
+    fn create_sockets(self) -> Self {
+        self.append_info_data(InfoGtp::CreateSockets)
     }
 }

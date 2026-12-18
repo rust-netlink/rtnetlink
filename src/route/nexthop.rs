@@ -158,7 +158,7 @@ fn parse_nexthop(
         Error::InvalidNexthopData(format!("invalid attributes: {err}"))
     })?;
     for nla in nlas {
-        match nla.kind() {
+        match nla.kind_bare() {
             NHA_ID => {
                 id = Some(parse_nla_u32(&nla, "NHA_ID")?);
             }
@@ -212,7 +212,7 @@ fn parse_nla_u32(nla: &NlaBuffer<'_>, name: &str) -> Result<u32, Error> {
 
 #[cfg(test)]
 mod tests {
-    use netlink_packet_core::Nla;
+    use netlink_packet_core::{Nla, NLA_F_NET_BYTEORDER};
 
     use super::*;
 
@@ -224,7 +224,7 @@ mod tests {
     impl Nla for TestNla {
         fn emit_value(
             &self,
-            out: &mut Vec<u8>,
+            out: &mut netlink_packet_core::EmitWriter<'_>,
         ) -> Result<(), netlink_packet_core::EncodeError> {
             out.extend_from_slice(&self.value);
             Ok(())
@@ -259,6 +259,18 @@ mod tests {
         let message = message(&[
             nla(NHA_ID, 42u32.to_ne_bytes()),
             nla(NHA_OIF, 7u32.to_ne_bytes()),
+        ]);
+        assert_eq!(
+            parse_nexthop(message).unwrap(),
+            (42, NexthopEntry::Single { oif: Some(7) })
+        );
+    }
+
+    #[test]
+    fn ignores_attribute_flag_bits() {
+        let message = message(&[
+            nla(NHA_ID | NLA_F_NET_BYTEORDER, 42u32.to_ne_bytes()),
+            nla(NHA_OIF | NLA_F_NET_BYTEORDER, 7u32.to_ne_bytes()),
         ]);
         assert_eq!(
             parse_nexthop(message).unwrap(),

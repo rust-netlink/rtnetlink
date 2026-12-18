@@ -43,14 +43,13 @@ impl QDiscGetRequest {
             message,
         } = self;
 
-        let mut req = NetlinkMessage::from(
-            RouteNetlinkMessage::GetQueueDiscipline(message),
-        );
+        let mut req =
+            NetlinkMessage::from(RouteNetlinkMessage::GetQdisc(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
             Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewQueueDiscipline))
+                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewQdisc))
             })),
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
@@ -120,12 +119,12 @@ impl TrafficClassGetRequest {
         } = self;
 
         let mut req =
-            NetlinkMessage::from(RouteNetlinkMessage::GetTrafficClass(message));
+            NetlinkMessage::from(RouteNetlinkMessage::GetClass(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
             Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewTrafficClass))
+                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewClass))
             })),
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
@@ -188,14 +187,13 @@ impl TrafficFilterGetRequest {
             message,
         } = self;
 
-        let mut req = NetlinkMessage::from(
-            RouteNetlinkMessage::GetTrafficFilter(message),
-        );
+        let mut req =
+            NetlinkMessage::from(RouteNetlinkMessage::GetFilter(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
             Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewTrafficFilter))
+                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewFilter))
             })),
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
@@ -286,12 +284,12 @@ impl TrafficChainGetRequest {
         } = self;
 
         let mut req =
-            NetlinkMessage::from(RouteNetlinkMessage::GetTrafficChain(message));
+            NetlinkMessage::from(RouteNetlinkMessage::GetChain(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
             Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewTrafficChain))
+                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewChain))
             })),
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())

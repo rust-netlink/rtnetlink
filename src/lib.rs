@@ -10,6 +10,25 @@
 //! 1.x` relies on the `1.x` semver releases of those crates; an upstream major
 //! release requires a matching `rtnetlink` major release.
 //!
+//! # IPv6 statistics wire layout
+//!
+//! Linux 6.15 reordered the `IPSTATS_MIB_*` entries used by
+//! `IFLA_INET6_STATS`. The payload size and leading `IPSTATS_MIB_MAX` count did
+//! not change, so received netlink packets cannot identify the layout.
+//!
+//! Enable the opt-in `pre-6.15` feature of this crate to forward
+//! `netlink-packet-route/pre-6.15` and use the pre-6.15 layout when parsing or
+//! emitting IPv6 interface statistics through [`packet_route`]. Leave the
+//! feature disabled for Linux 6.15 and newer kernels. Vendor kernels that
+//! backport or revert the UAPI change must follow the kernel's actual wire
+//! layout. The feature is not part of the default features.
+//!
+//! Cargo unifies features across a dependency graph, while this feature
+//! changes wire semantics. Enable it in the final application, not in a
+//! library that must support both layouts. For mixed-version or
+//! captured-packet processing, use separate builds with the appropriate
+//! feature setting.
+//!
 //! # Query requests
 //!
 //! Route queries use the explicit `dump()` and `lookup()` methods. The
@@ -43,8 +62,9 @@
 //! `match_*` criteria are sent to the kernel, which applies them even when
 //! strict checking is disabled. Use
 //! `rtnetlink::new_connection_with_strict_check()` to enable kernel-side route
-//! and address filtering as well as strict request validation. Non-Tokio
-//! callers can use `rtnetlink::from_socket_with_strict_check()` instead.
+//! and address filtering as well as strict request validation. Callers that
+//! already have a socket can use `rtnetlink::from_socket_with_strict_check()`
+//! instead.
 
 #![allow(clippy::module_inception)]
 
@@ -71,7 +91,7 @@ mod rule;
 #[cfg(not(target_os = "freebsd"))]
 mod traffic_control;
 
-#[cfg(feature = "tokio_socket")]
+#[cfg(any(feature = "tokio_socket", feature = "async_io_socket"))]
 pub use crate::connection::{
     new_connection, new_connection_with_strict_check, new_multicast_connection,
 };

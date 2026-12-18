@@ -7,7 +7,7 @@ use futures_util::{
 };
 use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
 use netlink_packet_route::{
-    link::{InfoKind, LinkAttribute, LinkExtentMask, LinkInfo, LinkMessage},
+    link::{InfoKind, LinkAttribute, LinkExtMask, LinkInfo, LinkMessage},
     AddressFamily, RouteNetlinkMessage,
 };
 
@@ -47,7 +47,7 @@ impl LinkGetRequest {
     pub fn set_filter_mask(
         mut self,
         family: AddressFamily,
-        filter_mask: Vec<LinkExtentMask>,
+        filter_mask: LinkExtMask,
     ) -> Self {
         self.message.header.interface_family = family;
         set_ext_mask(&mut self.message, filter_mask);
@@ -174,7 +174,7 @@ fn set_controller(message: &mut LinkMessage, ifindex: u32) {
     message.attributes.push(LinkAttribute::Controller(ifindex));
 }
 
-fn set_ext_mask(message: &mut LinkMessage, filter_mask: Vec<LinkExtentMask>) {
+fn set_ext_mask(message: &mut LinkMessage, filter_mask: LinkExtMask) {
     message
         .attributes
         .retain(|attribute| !matches!(attribute, LinkAttribute::ExtMask(_)));
@@ -279,7 +279,7 @@ impl LinkLookupFilter {
 mod tests {
     use netlink_packet_core::NLM_F_DUMP;
     use netlink_packet_route::link::{
-        InfoKind, LinkAttribute, LinkExtentMask, LinkInfo,
+        InfoKind, LinkAttribute, LinkExtMask, LinkInfo,
     };
 
     use super::*;
@@ -329,14 +329,12 @@ mod tests {
     #[test]
     fn ext_mask_replaces_existing_value() {
         let mut message = LinkMessage::default();
-        set_ext_mask(&mut message, vec![LinkExtentMask::Brvlan]);
-        set_ext_mask(&mut message, vec![LinkExtentMask::BrvlanCompressed]);
+        set_ext_mask(&mut message, LinkExtMask::BrVlan);
+        set_ext_mask(&mut message, LinkExtMask::BrVlanCompressed);
 
         assert_eq!(
             message.attributes,
-            vec![LinkAttribute::ExtMask(vec![
-                LinkExtentMask::BrvlanCompressed
-            ])]
+            vec![LinkAttribute::ExtMask(LinkExtMask::BrVlanCompressed)]
         );
     }
 
@@ -351,13 +349,13 @@ mod tests {
             )]));
         message
             .attributes
-            .push(LinkAttribute::ExtMask(vec![LinkExtentMask::Vf]));
+            .push(LinkAttribute::ExtMask(LinkExtMask::Vf));
 
         remove_dump_only_filters(&mut message);
 
         assert_eq!(
             message.attributes,
-            vec![LinkAttribute::ExtMask(vec![LinkExtentMask::Vf])]
+            vec![LinkAttribute::ExtMask(LinkExtMask::Vf)]
         );
     }
 

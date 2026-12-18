@@ -7,8 +7,8 @@ use std::{
 
 use netlink_packet_route::{
     address::{
-        AddressAttribute, AddressMessage, AddressProtocol, AddressScope,
-        CacheInfo,
+        AddressAttribute, AddressCacheInfo, AddressMessage, AddressProtocol,
+        AddressScope,
     },
     AddressFamily,
 };
@@ -54,7 +54,7 @@ impl<T> AddressMessageBuilder<T> {
     }
 
     /// Sets the cache information (`IFA_CACHEINFO`).
-    pub fn cache_info(mut self, cache_info: CacheInfo) -> Self {
+    pub fn cache_info(mut self, cache_info: AddressCacheInfo) -> Self {
         self.message
             .attributes
             .push(AddressAttribute::CacheInfo(cache_info));
@@ -389,7 +389,7 @@ mod tests {
 
     #[test]
     fn protocol_and_cache_info_are_added_to_message() {
-        let mut cache_info = CacheInfo::default();
+        let mut cache_info = AddressCacheInfo::default();
         cache_info.ifa_preferred = 100;
         cache_info.ifa_valid = 200;
 

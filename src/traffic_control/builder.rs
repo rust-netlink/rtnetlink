@@ -158,18 +158,19 @@ impl TcMessageBuilder {
     pub fn redirect(self, dst_ifindex: u32) -> Self {
         let mut selector = TcU32Selector::default();
         selector.flags = TcU32SelectorFlags::Terminal;
-        selector.nkeys = 1;
         selector.keys = vec![TcU32Key::default()];
-        let mut mirror = TcMirror::default();
-        mirror.generic = TcActionGeneric::default();
-        mirror.generic.action = TcActionType::Stolen;
-        mirror.eaction = TcMirrorActionType::EgressRedir;
-        mirror.ifindex = dst_ifindex;
+        let mut generic = TcActionGeneric::default();
+        generic.action = TcActionType::Stolen;
+        let mirror = TcMirror::new(
+            generic,
+            TcMirrorActionType::EgressRedir,
+            dst_ifindex,
+        );
         let mut action = TcAction::default();
         action.attributes = vec![
             TcActionAttribute::Kind(TcActionMirror::KIND.to_string()),
             TcActionAttribute::Options(vec![TcActionOption::Mirror(
-                TcActionMirrorOption::Parms(mirror),
+                TcActionMirrorOption::Params(mirror),
             )]),
         ];
         let options = vec![
@@ -212,10 +213,7 @@ mod tests {
     #[test]
     fn block_target_sets_magic_index_and_parent() {
         let message = TcMessageBuilder::with_target(TcTarget::Block(7)).build();
-        assert_eq!(
-            message.header.index,
-            TcHeader::TCM_IFINDEX_MAGIC_BLOCK as i32
-        );
+        assert_eq!(message.header.index, TcHeader::TCM_IFINDEX_MAGIC_BLOCK);
         assert_eq!(message.header.parent, 7.into());
     }
 

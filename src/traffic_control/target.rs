@@ -37,14 +37,14 @@ pub(crate) fn set_dev(message: &mut TcMessage, ifindex: u32) {
     // A block target stores its index in `tcm_parent`. Clear it when
     // switching back to a device target unless the caller explicitly sets a
     // new parent afterwards.
-    if message.header.index == TcHeader::TCM_IFINDEX_MAGIC_BLOCK as i32 {
+    if message.header.index == TcHeader::TCM_IFINDEX_MAGIC_BLOCK {
         message.header.parent = TcHandle::UNSPEC;
     }
     message.header.index = ifindex as i32;
 }
 
 pub(crate) fn set_block(message: &mut TcMessage, block: u32) {
-    message.header.index = TcHeader::TCM_IFINDEX_MAGIC_BLOCK as i32;
+    message.header.index = TcHeader::TCM_IFINDEX_MAGIC_BLOCK;
     message.header.parent = block.into();
 }
 
@@ -52,7 +52,7 @@ pub(crate) fn set_parent(message: &mut TcMessage, parent: TcHandle) {
     // `tcm_block_index` is an alias of `tcm_parent`. Setting a parent
     // therefore cancels a previous block target and falls back to an
     // all-device dump if no device was selected.
-    if message.header.index == TcHeader::TCM_IFINDEX_MAGIC_BLOCK as i32 {
+    if message.header.index == TcHeader::TCM_IFINDEX_MAGIC_BLOCK {
         message.header.index = 0;
     }
     message.header.parent = parent;
