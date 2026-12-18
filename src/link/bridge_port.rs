@@ -92,13 +92,13 @@ impl LinkMessageBuilder<LinkBridgePort> {
     /// This is equivalent to
     /// `ip link set name NAME type bridge_slave proxy_arp { on | off }`.
     pub fn proxy_arp(self, v: bool) -> Self {
-        self.append_info_data(InfoBridgePort::ProxyARP(v))
+        self.append_info_data(InfoBridgePort::ProxyArp(v))
     }
 
     /// This is equivalent to
     /// `ip link set name NAME type bridge_slave proxy_arp_wifi { on | off }`.
     pub fn proxy_arp_wifi(self, v: bool) -> Self {
-        self.append_info_data(InfoBridgePort::ProxyARPWifi(v))
+        self.append_info_data(InfoBridgePort::ProxyArpWifi(v))
     }
 
     /// This is equivalent to
@@ -142,7 +142,7 @@ impl LinkMessageBuilder<LinkBridgePort> {
     /// This is equivalent to
     /// `ip link set name NAME type bridge_slave neigh_suppress { on | off }`.
     pub fn neigh_suppress(self, v: bool) -> Self {
-        self.append_info_data(InfoBridgePort::NeighSupress(v))
+        self.append_info_data(InfoBridgePort::NeighSuppress(v))
     }
 
     /// This is equivalent to

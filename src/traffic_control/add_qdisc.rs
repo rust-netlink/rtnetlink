@@ -49,9 +49,8 @@ impl QDiscNewRequest {
             flags,
         } = self;
 
-        let mut req = NetlinkMessage::from(
-            RouteNetlinkMessage::NewQueueDiscipline(message),
-        );
+        let mut req =
+            NetlinkMessage::from(RouteNetlinkMessage::NewQdisc(message));
         req.header.flags = flags;
 
         let mut response = handle.request(req)?;

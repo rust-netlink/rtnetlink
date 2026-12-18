@@ -4,8 +4,8 @@ use std::net::Ipv6Addr;
 
 use crate::{
     packet_route::link::{
-        ErSpanDir, GreEncapFlags, GreEncapType, GreIOFlags, InfoData, InfoGre6,
-        InfoKind,
+        ErSpanDir, ErSpanVersion, GreIoFlags, InfoData, InfoGre6, InfoKind,
+        TunnelEncapFlags, TunnelEncapType,
     },
     LinkMessageBuilder,
 };
@@ -87,14 +87,14 @@ impl LinkMessageBuilder<LinkGre6> {
     }
 
     pub fn fwmark(self, mark: u32) -> Self {
-        self.append_info_data(InfoGre6::FwMask(mark))
+        self.append_info_data(InfoGre6::FwMark(mark))
     }
 
     pub fn erspan_index(self, index: u32) -> Self {
         self.append_info_data(InfoGre6::ErSpanIndex(index))
     }
 
-    pub fn erspan_ver(self, ver: u8) -> Self {
+    pub fn erspan_ver(self, ver: ErSpanVersion) -> Self {
         self.append_info_data(InfoGre6::ErSpanVer(ver))
     }
 
@@ -106,11 +106,11 @@ impl LinkMessageBuilder<LinkGre6> {
         self.append_info_data(InfoGre6::ErSpanHwId(hwid))
     }
 
-    pub fn iflags(self, flags: GreIOFlags) -> Self {
+    pub fn iflags(self, flags: GreIoFlags) -> Self {
         self.append_info_data(InfoGre6::IFlags(flags))
     }
 
-    pub fn oflags(self, flags: GreIOFlags) -> Self {
+    pub fn oflags(self, flags: GreIoFlags) -> Self {
         self.append_info_data(InfoGre6::OFlags(flags))
     }
 
@@ -127,10 +127,10 @@ impl LinkMessageBuilder<LinkGre6> {
     }
 
     pub fn flowlabel(self, label: u32) -> Self {
-        self.append_info_data(InfoGre6::FlowLabel(label))
+        self.append_info_data(InfoGre6::FlowInfo(label))
     }
 
-    pub fn encap_type(self, encap_type: GreEncapType) -> Self {
+    pub fn encap_type(self, encap_type: TunnelEncapType) -> Self {
         self.append_info_data(InfoGre6::EncapType(encap_type))
     }
 
@@ -142,7 +142,7 @@ impl LinkMessageBuilder<LinkGre6> {
         self.append_info_data(InfoGre6::DestinationPort(port))
     }
 
-    pub fn encap_flags(self, flags: GreEncapFlags) -> Self {
+    pub fn encap_flags(self, flags: TunnelEncapFlags) -> Self {
         self.append_info_data(InfoGre6::EncapFlags(flags))
     }
 }

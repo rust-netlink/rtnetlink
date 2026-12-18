@@ -3,6 +3,7 @@
 use crate::{
     packet_route::link::{
         InfoData, InfoKind, InfoVxlan, VxlanDf, VxlanLabelPolicy,
+        VxlanPortRange,
     },
     LinkMessageBuilder,
 };
@@ -195,7 +196,9 @@ impl LinkMessageBuilder<LinkVxlan> {
     /// to use as UDP source ports to communicate to the
     /// remote VXLAN tunnel endpoint.
     pub fn port_range(self, min: u16, max: u16) -> Self {
-        self.append_info_data(InfoVxlan::PortRange((min, max)))
+        self.append_info_data(InfoVxlan::PortRange(VxlanPortRange::new(
+            min, max,
+        )))
     }
 
     /// Adds the `proxy` attribute to the VXLAN
@@ -237,7 +240,7 @@ impl LinkMessageBuilder<LinkVxlan> {
     /// [no]localbypass`. \[no\]localbypass - specifies if the VXLAN
     /// localbypass mode is turned on.
     pub fn localbypass(self, localbypass: bool) -> Self {
-        self.append_info_data(InfoVxlan::Localbypass(localbypass))
+        self.append_info_data(InfoVxlan::LocalBypass(localbypass))
     }
 
     // Adds the `udp_csum` attribute to the VXLAN
@@ -245,7 +248,7 @@ impl LinkMessageBuilder<LinkVxlan> {
     /// [no]udp_csum`. \[no\]udpcsum - specifies if UDP checksum is
     /// calculated for transmitted packets over IPv4.
     pub fn udp_csum(self, udp_csum: bool) -> Self {
-        self.append_info_data(InfoVxlan::UDPCsum(udp_csum))
+        self.append_info_data(InfoVxlan::UdpCsum(udp_csum))
     }
 
     /// Sets the IPv6 flow label policy.
@@ -281,31 +284,31 @@ impl LinkMessageBuilder<LinkVxlan> {
     /// ttl inherit`. ttl inherit - specifies to inherit TTL from
     /// the inner packet.
     pub fn ttl_inherit(self) -> Self {
-        self.append_info_data(InfoVxlan::TtlInheritFlag)
+        self.append_info_data(InfoVxlan::TtlInheritRequest)
     }
 
     /// Adds the `udp_zero_csum6_tx` attribute to the VXLAN
     /// This is equivalent to `ip link add name NAME type vxlan id VNI
     /// [no]udp6zerocsumtx`.
     pub fn udp_zero_csum6_tx(self, v: bool) -> Self {
-        self.append_info_data(InfoVxlan::UDPZeroCsumTX(v))
+        self.append_info_data(InfoVxlan::UdpZeroCsumTx(v))
     }
 
     /// Adds the `udp_zero_csum6_rx` attribute to the VXLAN
     /// This is equivalent to `ip link add name NAME type vxlan id VNI
     /// [no]udp6zerocsumrx`.
     pub fn udp_zero_csum6_rx(self, v: bool) -> Self {
-        self.append_info_data(InfoVxlan::UDPZeroCsumRX(v))
+        self.append_info_data(InfoVxlan::UdpZeroCsumRx(v))
     }
 
     /// Adds the `remcsum_tx` attribute to the VXLAN
     pub fn remcsum_tx(self, v: bool) -> Self {
-        self.append_info_data(InfoVxlan::RemCsumTX(v))
+        self.append_info_data(InfoVxlan::RemCsumTx(v))
     }
 
     /// Adds the `remcsum_rx` attribute to the VXLAN
     pub fn remcsum_rx(self, v: bool) -> Self {
-        self.append_info_data(InfoVxlan::RemCsumRX(v))
+        self.append_info_data(InfoVxlan::RemCsumRx(v))
     }
 
     /// Adds the `gbp` flag to the VXLAN (VXLAN-GBP)
@@ -334,6 +337,6 @@ impl LinkMessageBuilder<LinkVxlan> {
     /// This is equivalent to `ip link add name NAME type vxlan id VNI
     /// [no]vnifilter`. \[no\]vnifilter - specifies VNI filtering.
     pub fn vnifilter(self, v: bool) -> Self {
-        self.append_info_data(InfoVxlan::Vnifilter(v))
+        self.append_info_data(InfoVxlan::VniFilter(v))
     }
 }

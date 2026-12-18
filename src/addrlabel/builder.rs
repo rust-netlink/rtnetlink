@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::net::{IpAddr, Ipv6Addr};
+use std::net::Ipv6Addr;
 
 use netlink_packet_route::{
     addrlabel::{AddrLabelAttribute, AddrLabelMessage},
@@ -36,7 +36,7 @@ impl AddrLabelMessageBuilder {
     pub fn address(mut self, address: Ipv6Addr) -> Self {
         self.message
             .attributes
-            .push(AddrLabelAttribute::Address(IpAddr::V6(address)));
+            .push(AddrLabelAttribute::Address(address));
         self
     }
 
@@ -89,7 +89,7 @@ mod tests {
         assert_eq!(message.header.family, AddressFamily::Inet6);
         assert_eq!(
             message.attributes,
-            vec![AddrLabelAttribute::Address(IpAddr::V6(address))]
+            vec![AddrLabelAttribute::Address(address)]
         );
     }
 }

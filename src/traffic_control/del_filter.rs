@@ -36,9 +36,8 @@ impl TrafficFilterDelRequest {
             flags,
         } = self;
 
-        let mut req = NetlinkMessage::from(
-            RouteNetlinkMessage::DelTrafficFilter(message),
-        );
+        let mut req =
+            NetlinkMessage::from(RouteNetlinkMessage::DelFilter(message));
         req.header.flags = flags;
 
         let mut response = handle.request(req)?;

@@ -25,9 +25,8 @@ impl QDiscDelRequest {
             message,
         } = self;
 
-        let mut req = NetlinkMessage::from(
-            RouteNetlinkMessage::DelQueueDiscipline(message),
-        );
+        let mut req =
+            NetlinkMessage::from(RouteNetlinkMessage::DelQdisc(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_ACK;
 
         let mut response = handle.request(req)?;

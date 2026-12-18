@@ -3,7 +3,7 @@
 use crate::{
     packet_route::{
         link::{
-            AfSpecBridge, BridgeFlag, BridgeVlanInfo, BridgeVlanInfoFlags,
+            AfSpecBridge, BridgeFlags, BridgeVlanInfo, BridgeVlanInfoFlags,
             LinkAttribute,
         },
         AddressFamily,
@@ -63,6 +63,6 @@ impl LinkMessageBuilder<LinkBridgeVlan> {
     /// Change VLAN of bridge itself
     /// Equal to the `self` argument in `bridge vlan add dev br0 vid 11 self`
     pub fn bridge_self(self) -> Self {
-        self.append_af_spec(AfSpecBridge::Flags(BridgeFlag::LowerDev))
+        self.append_af_spec(AfSpecBridge::Flags(BridgeFlags::LowerDev))
     }
 }

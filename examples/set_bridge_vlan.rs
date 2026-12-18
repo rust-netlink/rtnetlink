@@ -4,7 +4,7 @@ use futures_util::stream::TryStreamExt;
 use rtnetlink::{
     new_connection,
     packet_route::{
-        link::{BridgeVlanInfoFlags, LinkAttribute, LinkExtentMask},
+        link::{BridgeVlanInfoFlags, LinkAttribute, LinkExtMask},
         AddressFamily,
     },
     Handle, LinkBridge, LinkBridgeVlan, LinkDummy, LinkUnspec,
@@ -102,10 +102,7 @@ async fn dump_bridge_vlan(
     let mut dump_link = handle
         .link()
         .dump()
-        .set_filter_mask(
-            AddressFamily::Bridge,
-            vec![LinkExtentMask::BrvlanCompressed],
-        )
+        .set_filter_mask(AddressFamily::Bridge, LinkExtMask::BrVlanCompressed)
         .execute();
     while let Some(link_msg) = dump_link.try_next().await? {
         // A request can match only one name. Keep one dump for both links and

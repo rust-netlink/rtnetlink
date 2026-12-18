@@ -67,7 +67,7 @@ impl LinkMessageBuilder<LinkIpoib> {
         self.append_info_data(InfoIpoib::Mode(mode))
     }
 
-    pub fn umcast(self, umcast: u16) -> Self {
+    pub fn umcast(self, umcast: bool) -> Self {
         self.append_info_data(InfoIpoib::UmCast(umcast))
     }
 }

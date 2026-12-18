@@ -2,7 +2,7 @@
 
 use futures_util::stream::TryStreamExt;
 use netlink_packet_route::{
-    link::{LinkAttribute, LinkExtentMask},
+    link::{LinkAttribute, LinkExtMask},
     AddressFamily,
 };
 #[cfg(not(target_os = "freebsd"))]
@@ -101,7 +101,7 @@ async fn dump_bridge_filter_info(handle: Handle) -> Result<(), Error> {
     let mut links = handle
         .link()
         .dump()
-        .set_filter_mask(AddressFamily::Bridge, vec![LinkExtentMask::Brvlan])
+        .set_filter_mask(AddressFamily::Bridge, LinkExtMask::BrVlan)
         .execute();
     'outer: while let Some(msg) = links.try_next().await? {
         for nla in msg.attributes.into_iter() {

@@ -181,13 +181,15 @@ fn address_builder_accepts_common_attributes() {
     use std::net::IpAddr;
 
     use rtnetlink::{
-        packet_route::address::{AddressAttribute, AddressProtocol, CacheInfo},
+        packet_route::address::{
+            AddressAttribute, AddressCacheInfo, AddressProtocol,
+        },
         AddressMessageBuilder,
     };
 
     let message = AddressMessageBuilder::<IpAddr>::new()
         .protocol(AddressProtocol::Other(42))
-        .cache_info(CacheInfo::default())
+        .cache_info(AddressCacheInfo::default())
         .build();
 
     assert!(matches!(

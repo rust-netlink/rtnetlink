@@ -9,17 +9,18 @@ use std::{
 use netlink_packet_route::route::{MplsLabel, RouteMplsIpTunnel};
 #[cfg(not(target_os = "android"))]
 use netlink_packet_route::route::{
-    RouteIoam6Tunnel, RouteIp6Tunnel, RouteIpTunnel, RouteLwEnCapType,
+    RouteIoam6Tunnel, RouteIp6Tunnel, RouteIpTunnel, RouteLwEncapType,
     RouteLwTunnelEncap, RouteRplIpTunnel, RouteSeg6IpTunnel,
     RouteSeg6LocalTunnel, RouteXfrmTunnel, Seg6Header, Seg6Mode,
 };
 use netlink_packet_route::{
     route::{
         RouteAddress, RouteAttribute, RouteFlags, RouteHeader, RouteMessage,
-        RouteMplsTtlPropagation, RouteNextHop, RouteNextHopFlags,
-        RouteProtocol, RouteRealm, RouteScope, RouteType, RouteVia,
+        RouteMplsTtlPropagation, RouteNextHop, RouteNextHopAttribute,
+        RouteNextHopFlags, RouteProtocol, RouteRealm, RouteScope, RouteType,
+        RouteVia,
     },
-    AddressFamily,
+    AddressFamily, IpProtocol,
 };
 
 #[derive(Debug, Clone)]
@@ -70,10 +71,10 @@ impl<T> RouteMessageBuilder<T> {
 
     /// Sets the IP protocol (`RTA_IP_PROTO`) of the packet to match when
     /// looking up a route.
-    pub fn ip_protocol(mut self, protocol: u8) -> Self {
+    pub fn ip_protocol(mut self, protocol: IpProtocol) -> Self {
         self.message
             .attributes
-            .push(RouteAttribute::IpProto(protocol));
+            .push(RouteAttribute::IpProtocol(protocol));
         self
     }
 
@@ -96,7 +97,7 @@ impl<T> RouteMessageBuilder<T> {
     pub fn flowlabel(mut self, flowlabel: u32) -> Self {
         self.message
             .attributes
-            .push(RouteAttribute::Flowlabel(flowlabel));
+            .push(RouteAttribute::FlowLabel(flowlabel));
         self
     }
 
@@ -109,11 +110,11 @@ impl<T> RouteMessageBuilder<T> {
         if self.message.header.address_family == AddressFamily::Mpls {
             self.message
                 .attributes
-                .push(RouteAttribute::NewDestination(labels));
+                .push(RouteAttribute::NewDestinationLabels(labels));
         } else {
             self.message
                 .attributes
-                .push(RouteAttribute::EncapType(RouteLwEnCapType::Mpls));
+                .push(RouteAttribute::EncapType(RouteLwEncapType::Mpls));
             let encap = RouteLwTunnelEncap::Mpls(
                 RouteMplsIpTunnel::Destination(labels),
             );
@@ -136,10 +137,12 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Seg6));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Seg6));
 
         let mut header = Seg6Header::default();
         header.mode = mode;
+        header.segments_left =
+            u8::try_from(segments.len() - 1).unwrap_or(u8::MAX);
         header.segments = segments;
 
         let encap = RouteLwTunnelEncap::Seg6(RouteSeg6IpTunnel::Seg6(header));
@@ -161,7 +164,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Seg6));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Seg6));
         let encap: Vec<RouteLwTunnelEncap> =
             tunnel.into_iter().map(RouteLwTunnelEncap::Seg6).collect();
         self.message.attributes.push(RouteAttribute::Encap(encap));
@@ -176,7 +179,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Ip));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Ip));
         let encap: Vec<RouteLwTunnelEncap> =
             tunnel.into_iter().map(RouteLwTunnelEncap::Ip).collect();
         self.message.attributes.push(RouteAttribute::Encap(encap));
@@ -191,7 +194,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Ip6));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Ip6));
         let encap: Vec<RouteLwTunnelEncap> =
             tunnel.into_iter().map(RouteLwTunnelEncap::Ip6).collect();
         self.message.attributes.push(RouteAttribute::Encap(encap));
@@ -206,7 +209,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Xfrm));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Xfrm));
         let encap: Vec<RouteLwTunnelEncap> =
             tunnel.into_iter().map(RouteLwTunnelEncap::Xfrm).collect();
         self.message.attributes.push(RouteAttribute::Encap(encap));
@@ -224,7 +227,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Seg6Local));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Seg6Local));
         let encap: Vec<RouteLwTunnelEncap> = tunnel
             .into_iter()
             .map(RouteLwTunnelEncap::Seg6Local)
@@ -241,7 +244,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Rpl));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Rpl));
         let encap: Vec<RouteLwTunnelEncap> =
             tunnel.into_iter().map(RouteLwTunnelEncap::Rpl).collect();
         self.message.attributes.push(RouteAttribute::Encap(encap));
@@ -256,7 +259,7 @@ impl<T> RouteMessageBuilder<T> {
         }
         self.message
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Ioam6));
+            .push(RouteAttribute::EncapType(RouteLwEncapType::Ioam6));
         let encap: Vec<RouteLwTunnelEncap> =
             tunnel.into_iter().map(RouteLwTunnelEncap::Ioam6).collect();
         self.message.attributes.push(RouteAttribute::Encap(encap));
@@ -376,7 +379,7 @@ impl<T> RouteMessageBuilder<T> {
     /// Indicates that the next hop is reachable without passing through a
     /// connected subnet.
     pub fn onlink(mut self) -> Self {
-        self.message.header.flags.insert(RouteFlags::Onlink);
+        self.message.header.flags.insert(RouteFlags::OnLink);
         self
     }
 
@@ -733,6 +736,19 @@ fn gateway_attribute(
     }
 }
 
+fn nexthop_gateway_attribute(
+    address_family: AddressFamily,
+    address: IpAddr,
+) -> RouteNextHopAttribute {
+    match (address_family, address) {
+        (AddressFamily::Inet, IpAddr::V4(_))
+        | (AddressFamily::Inet6, IpAddr::V6(_)) => {
+            RouteNextHopAttribute::Gateway(address.into())
+        }
+        _ => RouteNextHopAttribute::Via(address.into()),
+    }
+}
+
 impl RouteNextHopBuilder {
     /// Create default RouteNexthop for a route with the given address family.
     ///
@@ -774,7 +790,7 @@ impl RouteNextHopBuilder {
     pub fn via(mut self, addr: IpAddr) -> Self {
         self.nexthop
             .attributes
-            .push(gateway_attribute(self.address_family, addr));
+            .push(nexthop_gateway_attribute(self.address_family, addr));
         self
     }
 
@@ -783,7 +799,7 @@ impl RouteNextHopBuilder {
     /// Indicates that the nexthop is reachable without passing through a
     /// connected subnet.
     pub fn onlink(mut self) -> Self {
-        self.nexthop.flags.insert(RouteNextHopFlags::Onlink);
+        self.nexthop.flags.insert(RouteNextHopFlags::OnLink);
         self
     }
 
@@ -796,17 +812,17 @@ impl RouteNextHopBuilder {
         if self.address_family == AddressFamily::Mpls {
             self.nexthop
                 .attributes
-                .push(RouteAttribute::NewDestination(labels));
+                .push(RouteNextHopAttribute::NewDestinationLabels(labels));
         } else {
             self.nexthop
                 .attributes
-                .push(RouteAttribute::EncapType(RouteLwEnCapType::Mpls));
+                .push(RouteNextHopAttribute::EncapType(RouteLwEncapType::Mpls));
             let encap = RouteLwTunnelEncap::Mpls(
                 RouteMplsIpTunnel::Destination(labels),
             );
             self.nexthop
                 .attributes
-                .push(RouteAttribute::Encap(vec![encap]));
+                .push(RouteNextHopAttribute::Encap(vec![encap]));
         }
         self
     }
@@ -820,15 +836,17 @@ impl RouteNextHopBuilder {
 
         let mut header = Seg6Header::default();
         header.mode = mode;
+        header.segments_left =
+            u8::try_from(segments.len() - 1).unwrap_or(u8::MAX);
         header.segments = segments;
 
         self.nexthop
             .attributes
-            .push(RouteAttribute::EncapType(RouteLwEnCapType::Seg6));
+            .push(RouteNextHopAttribute::EncapType(RouteLwEncapType::Seg6));
         let encap = RouteLwTunnelEncap::Seg6(RouteSeg6IpTunnel::Seg6(header));
         self.nexthop
             .attributes
-            .push(RouteAttribute::Encap(vec![encap]));
+            .push(RouteNextHopAttribute::Encap(vec![encap]));
 
         self
     }
@@ -951,6 +969,56 @@ mod tests {
         assert_eq!(message.attributes, vec![RouteAttribute::Table(u32::MAX)]);
     }
 
+    #[cfg(not(target_os = "android"))]
+    #[test]
+    fn seg6_builders_set_segments_left_to_last_segment() {
+        let segments = vec![
+            Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1),
+            Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 2),
+        ];
+        let message = RouteMessageBuilder::<Ipv6Addr>::new()
+            .output_seg6(Seg6Mode::Encap, segments.clone())
+            .build();
+        let header = message
+            .attributes
+            .iter()
+            .find_map(|attribute| match attribute {
+                RouteAttribute::Encap(encap) => {
+                    encap.iter().find_map(|encap| match encap {
+                        RouteLwTunnelEncap::Seg6(RouteSeg6IpTunnel::Seg6(
+                            header,
+                        )) => Some(header),
+                        _ => None,
+                    })
+                }
+                _ => None,
+            })
+            .expect("missing SRv6 header");
+        assert_eq!(header.segments_left, 1);
+        assert_eq!(header.segments, segments);
+
+        let nexthop = RouteNextHopBuilder::new_ipv6()
+            .seg6(Seg6Mode::Encap, segments.clone())
+            .build();
+        let header = nexthop
+            .attributes
+            .iter()
+            .find_map(|attribute| match attribute {
+                RouteNextHopAttribute::Encap(encap) => {
+                    encap.iter().find_map(|encap| match encap {
+                        RouteLwTunnelEncap::Seg6(RouteSeg6IpTunnel::Seg6(
+                            header,
+                        )) => Some(header),
+                        _ => None,
+                    })
+                }
+                _ => None,
+            })
+            .expect("missing SRv6 header");
+        assert_eq!(header.segments_left, 1);
+        assert_eq!(header.segments, segments);
+    }
+
     #[test]
     fn runtime_builder_matches_concrete_builders() {
         let address_v4 = Ipv4Addr::new(192, 0, 2, 1);
@@ -1008,7 +1076,9 @@ mod tests {
             .build();
         assert_eq!(
             nexthop.attributes,
-            vec![RouteAttribute::Gateway(RouteAddress::Inet(address_v4))]
+            vec![RouteNextHopAttribute::Gateway(RouteAddress::Inet(
+                address_v4
+            ))]
         );
 
         let nexthop = RouteNextHopBuilder::new_ipv4()
@@ -1016,7 +1086,7 @@ mod tests {
             .build();
         assert_eq!(
             nexthop.attributes,
-            vec![RouteAttribute::Via(RouteVia::Inet6(address_v6))]
+            vec![RouteNextHopAttribute::Via(RouteVia::Inet6(address_v6))]
         );
 
         let nexthop = RouteNextHopBuilder::new_ipv6()
@@ -1024,7 +1094,9 @@ mod tests {
             .build();
         assert_eq!(
             nexthop.attributes,
-            vec![RouteAttribute::Gateway(RouteAddress::Inet6(address_v6))]
+            vec![RouteNextHopAttribute::Gateway(RouteAddress::Inet6(
+                address_v6
+            ))]
         );
 
         let nexthop = RouteNextHopBuilder::new_ipv6()
@@ -1032,7 +1104,7 @@ mod tests {
             .build();
         assert_eq!(
             nexthop.attributes,
-            vec![RouteAttribute::Via(RouteVia::Inet(address_v4))]
+            vec![RouteNextHopAttribute::Via(RouteVia::Inet(address_v4))]
         );
     }
 }

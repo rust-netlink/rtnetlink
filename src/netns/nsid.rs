@@ -7,7 +7,7 @@ use netlink_packet_core::{
     NetlinkPayload, NLM_F_ACK, NLM_F_ECHO, NLM_F_REQUEST,
 };
 use netlink_packet_route::{
-    nsid::{NsidAttribute, NsidHeader, NsidMessage},
+    nsid::{NsIdAttribute, NsIdHeader, NsIdMessage},
     RouteNetlinkMessage,
 };
 
@@ -89,9 +89,9 @@ impl NetnsGetNsidRequest {
         let file = open_named_netns(&self.name)?;
         let fd = file.as_raw_fd();
 
-        let mut msg = NsidMessage::default();
-        msg.header = NsidHeader::default();
-        msg.attributes = vec![NsidAttribute::Fd(fd as u32)];
+        let mut msg = NsIdMessage::default();
+        msg.header = NsIdHeader::default();
+        msg.attributes = vec![NsIdAttribute::Fd(fd as u32)];
 
         let mut req = netlink_packet_core::NetlinkMessage::from(
             RouteNetlinkMessage::GetNsId(msg),
@@ -161,11 +161,11 @@ impl NetnsAssignNsidRequest {
         let file = open_named_netns(&name)?;
         let fd = file.as_raw_fd();
 
-        let mut msg = NsidMessage::default();
-        msg.header = NsidHeader::default();
+        let mut msg = NsIdMessage::default();
+        msg.header = NsIdHeader::default();
         msg.attributes = vec![
-            NsidAttribute::Fd(fd as u32),
-            NsidAttribute::Id(requested_nsid),
+            NsIdAttribute::Fd(fd as u32),
+            NsIdAttribute::Id(requested_nsid),
         ];
 
         let mut req = netlink_packet_core::NetlinkMessage::from(
@@ -196,9 +196,9 @@ impl NetnsAssignNsidRequest {
     }
 }
 
-fn nsid_from_message(msg: NsidMessage) -> Option<u32> {
+fn nsid_from_message(msg: NsIdMessage) -> Option<u32> {
     msg.attributes.into_iter().find_map(|attr| match attr {
-        NsidAttribute::Id(nsid) => u32::try_from(nsid).ok(),
+        NsIdAttribute::Id(nsid) => u32::try_from(nsid).ok(),
         _ => None,
     })
 }

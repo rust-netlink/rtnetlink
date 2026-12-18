@@ -2,7 +2,8 @@
 
 use crate::{
     packet_route::link::{
-        InfoData, InfoKind, InfoVlan, VlanFlags, VlanProtocol, VlanQosMapping,
+        InfoData, InfoKind, InfoVlan, InfoVlanFlags, VlanFlags, VlanProtocol,
+        VlanQosMapping, VlanQosMappingEntry,
     },
     LinkMessageBuilder,
 };
@@ -31,7 +32,7 @@ impl From<(u32, u32)> for QosMapping {
 
 impl From<QosMapping> for VlanQosMapping {
     fn from(QosMapping { from, to }: QosMapping) -> Self {
-        Self::Mapping(from, to)
+        Self::Mapping(VlanQosMappingEntry::new(from, to))
     }
 }
 
@@ -104,7 +105,7 @@ impl LinkMessageBuilder<LinkVlan> {
 
     /// VLAN flags
     pub fn flags(self, flags: VlanFlags, mask: VlanFlags) -> Self {
-        self.append_info_data(InfoVlan::Flags((flags, mask)))
+        self.append_info_data(InfoVlan::Flags(InfoVlanFlags::new(flags, mask)))
     }
 
     /// ingress QoS and egress QoS

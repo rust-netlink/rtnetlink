@@ -50,7 +50,7 @@ impl LinkMessageBuilder<LinkVxcan> {
         let peer_msg =
             LinkMessageBuilder::<LinkUnspec>::new().name(peer).build();
 
-        self.info_data = Some(InfoData::Vxcan(InfoVxcan::Peer(peer_msg)));
+        self.info_data = Some(InfoData::Vxcan(vec![InfoVxcan::Peer(peer_msg)]));
         self
     }
 }

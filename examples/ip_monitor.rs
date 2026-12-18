@@ -13,7 +13,7 @@ async fn main() -> Result<(), String> {
     // handle - `Handle` to the `Connection`. Used to send/recv netlink
     // messages. `handle.closed()` tells us why the connection stopped.
     //
-    // messages - A channel receiver.
+    // messages - A stream of unsolicited messages.
     let (conn, handle, mut messages) = new_multicast_connection(&[
         MulticastGroup::Link,
         MulticastGroup::Ipv4Ifaddr,
@@ -58,9 +58,9 @@ async fn main() -> Result<(), String> {
     Ok(())
 }
 
-fn report(error: Option<std::sync::Arc<NetlinkProtoError>>) {
-    match error {
-        Some(error) => eprintln!("connection closed: {error}"),
-        None => eprintln!("connection closed"),
+fn report(result: Result<(), std::sync::Arc<NetlinkProtoError>>) {
+    match result {
+        Ok(()) => eprintln!("connection closed"),
+        Err(error) => eprintln!("connection closed: {error}"),
     }
 }

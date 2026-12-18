@@ -50,7 +50,7 @@ impl LinkMessageBuilder<LinkVeth> {
         let peer_msg =
             LinkMessageBuilder::<LinkUnspec>::new().name(peer).build();
 
-        self.info_data = Some(InfoData::Veth(InfoVeth::Peer(peer_msg)));
+        self.info_data = Some(InfoData::Veth(vec![InfoVeth::Peer(peer_msg)]));
         self
     }
 }

@@ -154,11 +154,11 @@ impl<T> LinkMessageBuilder<T> {
     pub fn arp(self, enable: bool) -> Self {
         let mut ret = self;
         if enable {
-            ret.header.flags.remove(LinkFlags::Noarp);
+            ret.header.flags.remove(LinkFlags::NoArp);
         } else {
-            ret.header.flags |= LinkFlags::Noarp;
+            ret.header.flags |= LinkFlags::NoArp;
         }
-        ret.header.change_mask |= LinkFlags::Noarp;
+        ret.header.change_mask |= LinkFlags::NoArp;
         ret
     }
 
@@ -180,11 +180,11 @@ impl<T> LinkMessageBuilder<T> {
     pub fn allmulticast(self, enable: bool) -> Self {
         let mut ret = self;
         if enable {
-            ret.header.flags |= LinkFlags::Allmulti;
+            ret.header.flags |= LinkFlags::AllMulti;
         } else {
-            ret.header.flags.remove(LinkFlags::Allmulti);
+            ret.header.flags.remove(LinkFlags::AllMulti);
         }
-        ret.header.change_mask |= LinkFlags::Allmulti;
+        ret.header.change_mask |= LinkFlags::AllMulti;
         ret
     }
 
@@ -206,11 +206,11 @@ impl<T> LinkMessageBuilder<T> {
     pub fn notrailers(self, enable: bool) -> Self {
         let mut ret = self;
         if enable {
-            ret.header.flags.remove(LinkFlags::Notrailers);
+            ret.header.flags.remove(LinkFlags::NoTrailers);
         } else {
-            ret.header.flags |= LinkFlags::Notrailers;
+            ret.header.flags |= LinkFlags::NoTrailers;
         }
-        ret.header.change_mask |= LinkFlags::Notrailers;
+        ret.header.change_mask |= LinkFlags::NoTrailers;
         ret
     }
 

@@ -61,9 +61,8 @@ impl TrafficFilterNewRequest {
             flags,
         } = self;
 
-        let mut req = NetlinkMessage::from(
-            RouteNetlinkMessage::NewTrafficFilter(message),
-        );
+        let mut req =
+            NetlinkMessage::from(RouteNetlinkMessage::NewFilter(message));
         req.header.flags = flags;
 
         let mut response = handle.request(req)?;
@@ -272,7 +271,6 @@ mod test {
                     .iter()
                     .any(|attr| matches!(attr, TcAttribute::Chain(_))));
                 assert_eq!(selector.flags, TcU32SelectorFlags::Terminal);
-                assert_eq!(selector.nkeys, 1);
                 assert_eq!(selector.keys.len(), 1);
                 assert_eq!(selector.keys[0], TcU32Key::default());
                 found = true;

@@ -20,9 +20,9 @@ use super::named::{
 };
 use crate::Error;
 
-// if "only" smol or smol+tokio were enabled, we use smol because
+// if "only" async_io or async_io+tokio was enabled, we use async_io because
 // it doesn't require an active tokio runtime - just to be sure.
-#[cfg(feature = "smol_socket")]
+#[cfg(feature = "async_io_socket")]
 async fn try_spawn_blocking<F, R>(fut: F) -> R
 where
     F: FnOnce() -> R + Send + 'static,
@@ -32,7 +32,7 @@ where
 }
 
 // only tokio enabled, so use tokio
-#[cfg(all(not(feature = "smol_socket"), feature = "tokio_socket"))]
+#[cfg(all(not(feature = "async_io_socket"), feature = "tokio_socket"))]
 async fn try_spawn_blocking<F, R>(fut: F) -> R
 where
     F: FnOnce() -> R + Send + 'static,
@@ -46,9 +46,9 @@ where
     }
 }
 
-// neither smol nor tokio - just run blocking op directly.
+// neither async_io nor tokio - just run blocking op directly.
 // hopefully not too blocking...
-#[cfg(all(not(feature = "smol_socket"), not(feature = "tokio_socket")))]
+#[cfg(all(not(feature = "async_io_socket"), not(feature = "tokio_socket")))]
 async fn try_spawn_blocking<F, R>(fut: F) -> R
 where
     F: FnOnce() -> R + Send + 'static,

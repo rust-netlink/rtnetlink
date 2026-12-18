@@ -48,7 +48,7 @@ impl Handle {
     /// enabling
     /// `NETLINK_GET_STRICT_CHK` on the underlying socket (accessible through
     /// `connection.socket_ref().socket_ref()`) with
-    /// `set_netlink_get_strict_chk(true)`.
+    /// `set_netlink_strict_chk(true)`.
     ///
     /// `new_connection_with_strict_check()` and
     /// `from_socket_with_strict_check()` call this automatically. Callers that
@@ -84,12 +84,13 @@ impl Handle {
 
     /// Resolves once the underlying connection has terminated.
     ///
-    /// Yields the terminal error when one is known, or `None` for a clean
-    /// shutdown. This is the way to learn why the unsolicited messages stream
-    /// returned by `rtnetlink::new_multicast_connection()` ended.
+    /// Yields `Ok(())` after a clean shutdown, or the terminal error that
+    /// stopped the connection. This is the way to learn why the unsolicited
+    /// messages stream returned by `rtnetlink::new_multicast_connection()`
+    /// ended.
     pub fn closed(
         &self,
-    ) -> impl Future<Output = Option<Arc<NetlinkProtoError>>>
+    ) -> impl Future<Output = Result<(), Arc<NetlinkProtoError>>>
            + Send
            // `use<>` captures no generic parameters or lifetimes, so the
            // returned future does not borrow `self`.
