@@ -20,10 +20,7 @@ impl RuleDelRequest {
 
     /// Execute the request
     pub async fn execute(self) -> Result<(), Error> {
-        let RuleDelRequest {
-            mut handle,
-            message,
-        } = self;
+        let RuleDelRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::DelRule(message));

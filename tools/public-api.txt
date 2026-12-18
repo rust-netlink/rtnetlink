@@ -253,9 +253,9 @@ pub fn rtnetlink::Handle::link(&self) -> rtnetlink::LinkHandle
 pub fn rtnetlink::Handle::mark_has_kernel_dump_filter(&mut self)
 pub fn rtnetlink::Handle::neighbour(&self) -> rtnetlink::NeighbourHandle
 pub fn rtnetlink::Handle::netns(&self) -> rtnetlink::NetnsHandle
-pub fn rtnetlink::Handle::notify(&mut self, netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>) -> core::result::Result<(), rtnetlink::Error>
+pub fn rtnetlink::Handle::notify(&self, netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>) -> core::result::Result<(), rtnetlink::Error>
 pub fn rtnetlink::Handle::qdisc(&self) -> rtnetlink::QDiscHandle
-pub fn rtnetlink::Handle::request(&mut self, netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>) -> core::result::Result<impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Error>> + core::marker::Send + use<>, rtnetlink::Error>
+pub fn rtnetlink::Handle::request(&self, netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>) -> core::result::Result<impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_core::message::NetlinkMessage<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Error>> + core::marker::Send + use<>, rtnetlink::Error>
 pub fn rtnetlink::Handle::route(&self) -> rtnetlink::RouteHandle
 pub fn rtnetlink::Handle::rule(&self) -> rtnetlink::RuleHandle
 pub fn rtnetlink::Handle::traffic_chain(&self) -> rtnetlink::TrafficChainHandle

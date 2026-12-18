@@ -38,7 +38,7 @@ impl AddrLabelNewRequest {
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
         let AddrLabelNewRequest {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

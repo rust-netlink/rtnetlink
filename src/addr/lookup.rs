@@ -53,10 +53,7 @@ impl AddressLookupRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<AddressMessage, Error>> + Send {
-        let AddressLookupRequest {
-            mut handle,
-            message,
-        } = self;
+        let AddressLookupRequest { handle, message } = self;
 
         let req = request(message);
 

@@ -35,7 +35,7 @@ impl LinkNewPropRequest {
     /// Execute the request
     pub async fn execute(self) -> Result<(), Error> {
         let LinkNewPropRequest {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

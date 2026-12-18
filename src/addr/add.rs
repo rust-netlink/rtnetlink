@@ -40,7 +40,7 @@ impl AddressNewRequest {
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
         let AddressNewRequest {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

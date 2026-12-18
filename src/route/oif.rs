@@ -29,7 +29,7 @@ impl OifMatcher {
 
     pub(crate) async fn resolve_l3mdev(
         &mut self,
-        handle: &mut Handle,
+        handle: &Handle,
     ) -> Result<(), Error> {
         let mut links =
             handle.link().dump().match_ifindex(self.ifindex).execute();

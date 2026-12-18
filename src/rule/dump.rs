@@ -54,10 +54,7 @@ impl RuleDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RuleMessage, Error>> + Send {
-        let RuleDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let RuleDumpRequest { handle, message } = self;
 
         let req = request(message);
 

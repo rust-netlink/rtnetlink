@@ -42,10 +42,7 @@ impl AfstatsRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<StatsMessage, Error>> + Send {
-        let AfstatsRequest {
-            mut handle,
-            message,
-        } = self;
+        let AfstatsRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::GetStats(message));

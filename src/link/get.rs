@@ -106,7 +106,7 @@ impl LinkGetRequest {
         self,
     ) -> impl Stream<Item = Result<LinkMessage, Error>> + Send {
         let LinkGetRequest {
-            mut handle,
+            handle,
             mut message,
             dump,
         } = self;

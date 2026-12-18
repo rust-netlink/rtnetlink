@@ -38,7 +38,7 @@ pub(crate) struct NexthopTable {
 }
 
 impl NexthopTable {
-    pub(crate) async fn dump(handle: &mut Handle) -> Result<Self, Error> {
+    pub(crate) async fn dump(handle: &Handle) -> Result<Self, Error> {
         // `netlink-packet-route` does not model nexthop messages yet, so the
         // dump is sent and parsed as an opaque route-netlink message.
         let mut response = handle.request(request())?;

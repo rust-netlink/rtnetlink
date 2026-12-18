@@ -85,7 +85,7 @@ impl NetnsGetNsidRequest {
     ///
     /// Returns `Some(nsid)` if the namespace has an nsid assigned, or `None`
     /// if it does not (`NETNSA_NSID_NOT_ASSIGNED`).
-    pub async fn execute(mut self) -> Result<Option<u32>, Error> {
+    pub async fn execute(self) -> Result<Option<u32>, Error> {
         let file = open_named_netns(&self.name)?;
         let fd = file.as_raw_fd();
 
@@ -152,7 +152,7 @@ impl NetnsAssignNsidRequest {
     /// Execute the request and return the assigned nsid.
     pub async fn execute(self) -> Result<u32, Error> {
         let Self {
-            mut handle,
+            handle,
             name,
             assignment,
             flags,

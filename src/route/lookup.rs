@@ -49,10 +49,7 @@ impl RouteLookupRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {
-        let RouteLookupRequest {
-            mut handle,
-            message,
-        } = self;
+        let RouteLookupRequest { handle, message } = self;
 
         match validate_lookup_message(&message) {
             Err(e) => Either::Left(

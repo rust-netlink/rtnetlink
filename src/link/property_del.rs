@@ -22,10 +22,7 @@ impl LinkDelPropRequest {
 
     /// Execute the request
     pub async fn execute(self) -> Result<(), Error> {
-        let LinkDelPropRequest {
-            mut handle,
-            message,
-        } = self;
+        let LinkDelPropRequest { handle, message } = self;
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::DelLinkProp(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_ACK;

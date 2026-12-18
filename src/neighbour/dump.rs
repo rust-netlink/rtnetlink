@@ -75,10 +75,7 @@ impl NeighbourDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<NeighbourMessage, Error>> + Send {
-        let NeighbourDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let NeighbourDumpRequest { handle, message } = self;
 
         let req = request(message);
 

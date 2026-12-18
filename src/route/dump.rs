@@ -110,10 +110,7 @@ impl RouteDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {
-        let RouteDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let RouteDumpRequest { handle, message } = self;
 
         let mut filter = if handle.has_kernel_dump_filter() {
             None
@@ -127,9 +124,9 @@ impl RouteDumpRequest {
                 let mut filter = filter;
                 let mut matcher =
                     OifMatcher::new(filter.oif.expect("checked above"));
-                matcher.resolve_l3mdev(&mut handle).await?;
+                matcher.resolve_l3mdev(&handle).await?;
                 filter.oif_matcher = Some(matcher);
-                filter.nexthops = Some(NexthopTable::dump(&mut handle).await?);
+                filter.nexthops = Some(NexthopTable::dump(&handle).await?);
                 Ok::<_, Error>(request_and_filter(
                     handle,
                     message,
@@ -144,7 +141,7 @@ impl RouteDumpRequest {
 }
 
 fn request_and_filter(
-    mut handle: Handle,
+    handle: Handle,
     message: RouteMessage,
     filter: Option<RouteDumpFilter>,
 ) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {
