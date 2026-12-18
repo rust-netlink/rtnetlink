@@ -35,9 +35,9 @@ pub struct LinkBridge {
 }
 
 impl LinkBridge {
-    /// Equal to `LinkMessageBuilder::<LinkBridge>::new().up()`
+    /// Equal to `LinkMessageBuilder::<LinkBridge>::new()`
     pub fn new(name: impl Into<String>) -> LinkMessageBuilder<Self> {
-        LinkMessageBuilder::<LinkBridge>::new(name).up()
+        LinkMessageBuilder::<LinkBridge>::new(name)
     }
 
     pub(crate) fn pre_build_info_data_process(
@@ -270,5 +270,19 @@ impl LinkMessageBuilder<LinkBridge> {
             BridgeBooleanOptionFlags::MdbOffloadFailNotif,
             value,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::packet_route::link::LinkFlags;
+
+    #[test]
+    fn new_does_not_set_link_up() {
+        let message = LinkBridge::new("br0").build();
+
+        assert!(!message.header.flags.contains(LinkFlags::Up));
+        assert!(!message.header.change_mask.contains(LinkFlags::Up));
     }
 }
