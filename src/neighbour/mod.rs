@@ -12,6 +12,3 @@ pub use self::{
     del::NeighbourDelRequest, dump::NeighbourDumpRequest,
     handle::NeighbourHandle, lookup::NeighbourLookupRequest,
 };
-
-/// Historical name for the neighbour dump request.
-pub type NeighbourGetRequest = NeighbourDumpRequest;

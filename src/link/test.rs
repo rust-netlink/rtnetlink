@@ -129,7 +129,7 @@ async fn _get_iface(
     handle: &mut LinkHandle,
     iface_name: impl Into<String>,
 ) -> Result<LinkMessage, Error> {
-    let mut links = handle.get().match_name(iface_name).execute();
+    let mut links = handle.dump().match_name(iface_name).execute();
     let msg = links.try_next().await?;
     msg.ok_or(Error::RequestFailed)
 }

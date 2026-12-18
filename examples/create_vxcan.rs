@@ -30,7 +30,7 @@ async fn main() -> Result<(), String> {
 }
 
 async fn set_link_up(handle: &Handle, name: &str) -> Result<(), Error> {
-    let mut links = handle.link().get().match_name(name.to_string()).execute();
+    let mut links = handle.link().dump().match_name(name.to_string()).execute();
     if let Some(link) = links.try_next().await? {
         handle
             .link()

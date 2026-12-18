@@ -44,7 +44,7 @@ async fn do_it(rt: &tokio::runtime::Runtime) -> Result<(), ()> {
 }
 
 async fn get_link_by_index(handle: Handle, index: u32) -> Result<(), Error> {
-    let mut links = handle.link().get().match_ifindex(index).execute();
+    let mut links = handle.link().dump().match_ifindex(index).execute();
     let msg = if let Some(msg) = links.try_next().await? {
         msg
     } else {
@@ -71,7 +71,7 @@ async fn get_link_by_name(
     name: impl Into<String>,
 ) -> Result<(), Error> {
     let name = name.into();
-    let mut links = handle.link().get().match_name(&name).execute();
+    let mut links = handle.link().dump().match_name(&name).execute();
     if (links.try_next().await?).is_some() {
         println!("found link {name}");
         // We should only have one link with that name

@@ -34,10 +34,10 @@ async fn dump_bond_port_settings(
     link_name: impl Into<String>,
 ) -> Result<(), Error> {
     let link_name = link_name.into();
-    let mut links = handle.link().get().match_name(&link_name).execute();
+    let mut links = handle.link().dump().match_name(&link_name).execute();
     if let Some(_link) = links.try_next().await? {
         let mut link_messgage =
-            handle.link().get().match_name(link_name).execute();
+            handle.link().dump().match_name(link_name).execute();
         while let Some(msg) = link_messgage.try_next().await? {
             for nla in msg.attributes {
                 if let LinkAttribute::LinkInfo(i) = &nla {

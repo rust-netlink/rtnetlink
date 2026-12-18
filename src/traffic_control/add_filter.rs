@@ -160,13 +160,13 @@ mod test {
 
         let mut links = handle
             .link()
-            .get()
+            .dump()
             .match_name(TEST_VETH_1.to_string())
             .execute();
         let link1 = links.try_next().await.unwrap();
         links = handle
             .link()
-            .get()
+            .dump()
             .match_name(TEST_VETH_2.to_string())
             .execute();
         let link2 = links.try_next().await.unwrap();

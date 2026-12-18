@@ -31,11 +31,10 @@
 //!
 //! # Query requests
 //!
-//! Route queries use the explicit `dump()` and `lookup()` methods. The
-//! historical route-specific `get()` method has been removed.
-//! Link queries use [`LinkGetRequest`] for both dumps and exact lookups.
-//! Rule queries use [`RuleHandle::dump()`]; [`RuleHandle::get()`] remains as a
-//! compatibility alias for the same dump operation.
+//! Route queries use the explicit `dump()` and `lookup()` methods. Link
+//! queries use [`LinkGetRequest`] for both dumps and exact lookups. Address,
+//! neighbour, and rule queries use explicit `dump()` methods; address and
+//! neighbour queries also provide `lookup()`.
 //!
 //! # Dump filtering
 //!
@@ -115,9 +114,8 @@ pub use crate::traffic_control::{
 };
 pub use crate::{
     addr::{
-        AddressDelRequest, AddressDumpRequest, AddressGetRequest,
-        AddressHandle, AddressLookupRequest, AddressMessageBuilder,
-        AddressNewRequest,
+        AddressDelRequest, AddressDumpRequest, AddressHandle,
+        AddressLookupRequest, AddressMessageBuilder, AddressNewRequest,
     },
     addrlabel::{
         AddrLabelDelRequest, AddrLabelGetRequest, AddrLabelHandle,
@@ -143,16 +141,15 @@ pub use crate::{
     },
     multicast::MulticastGroup,
     neighbour::{
-        NeighbourDelRequest, NeighbourDumpRequest, NeighbourGetRequest,
-        NeighbourHandle, NeighbourLookupRequest, NeighbourMessageBuilder,
-        NeighbourNewRequest,
+        NeighbourDelRequest, NeighbourDumpRequest, NeighbourHandle,
+        NeighbourLookupRequest, NeighbourMessageBuilder, NeighbourNewRequest,
     },
     route::{
         RouteDelRequest, RouteDumpRequest, RouteHandle, RouteLookupRequest,
         RouteMessageBuilder, RouteNewRequest, RouteNextHopBuilder,
     },
     rule::{
-        RuleDelRequest, RuleDumpRequest, RuleGetRequest, RuleHandle,
-        RuleMessageBuilder, RuleNewRequest,
+        RuleDelRequest, RuleDumpRequest, RuleHandle, RuleMessageBuilder,
+        RuleNewRequest,
     },
 };

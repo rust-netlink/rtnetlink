@@ -5,8 +5,8 @@ use std::net::{IpAddr, Ipv6Addr};
 use netlink_packet_route::address::AddressMessage;
 
 use super::{
-    AddressDelRequest, AddressDumpRequest, AddressGetRequest,
-    AddressLookupRequest, AddressNewRequest,
+    AddressDelRequest, AddressDumpRequest, AddressLookupRequest,
+    AddressNewRequest,
 };
 use crate::{
     flags::{replacement_flags, DEFAULT_NEW_FLAGS},
@@ -19,13 +19,6 @@ pub struct AddressHandle(Handle);
 impl AddressHandle {
     pub fn new(handle: Handle) -> Self {
         AddressHandle(handle)
-    }
-
-    /// Dump addresses (equivalent to `ip addr show`).
-    ///
-    /// This is the historical `get()` operation and preserves its behavior.
-    pub fn get(&self) -> AddressGetRequest {
-        AddressDumpRequest::new(self.0.clone())
     }
 
     /// Dump addresses (equivalent to `ip addr show`).

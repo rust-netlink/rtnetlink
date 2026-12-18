@@ -45,7 +45,7 @@ async fn add_route(
     let iface = iface.into();
     let iface_idx = handle
         .link()
-        .get()
+        .dump()
         .match_name(iface)
         .execute()
         .try_next()

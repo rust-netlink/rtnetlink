@@ -29,7 +29,7 @@ async fn flush_addresses(
     link: impl Into<String>,
 ) -> Result<(), Error> {
     let link = link.into();
-    let mut links = handle.link().get().match_name(&link).execute();
+    let mut links = handle.link().dump().match_name(&link).execute();
     if let Some(link) = links.try_next().await? {
         // We should have received only one message
         assert!(links.try_next().await?.is_none());

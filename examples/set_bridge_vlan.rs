@@ -25,7 +25,7 @@ async fn create_bridge_and_get_index(handle: &Handle) -> Result<u32, String> {
 
     let mut bridge_links = handle
         .link()
-        .get()
+        .dump()
         .match_name("my-bridge0".to_string())
         .execute();
     if let Some(bridge_link) =
@@ -60,7 +60,7 @@ async fn create_dummy_and_attach_to_bridge(
 
     let mut dummy_links = handle
         .link()
-        .get()
+        .dump()
         .match_name("my-dummy0".to_string())
         .execute();
     if let Some(dummy_link) = dummy_links.try_next().await? {

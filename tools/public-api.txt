@@ -179,7 +179,6 @@ pub fn rtnetlink::AddressHandle::add_ip(&self, u32, core::net::ip_addr::IpAddr, 
 pub fn rtnetlink::AddressHandle::del(&self, netlink_packet_route::address::message::AddressMessage) -> rtnetlink::AddressDelRequest
 pub fn rtnetlink::AddressHandle::del_ip(&self, u32, core::net::ip_addr::IpAddr, u8) -> rtnetlink::AddressDelRequest
 pub fn rtnetlink::AddressHandle::dump(&self) -> rtnetlink::AddressDumpRequest
-pub fn rtnetlink::AddressHandle::get(&self) -> rtnetlink::AddressGetRequest
 pub fn rtnetlink::AddressHandle::lookup(&self, core::net::ip_addr::Ipv6Addr) -> rtnetlink::AddressLookupRequest
 pub fn rtnetlink::AddressHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::AddressHandle::replace(&self, netlink_packet_route::address::message::AddressMessage) -> rtnetlink::AddressNewRequest
@@ -442,7 +441,6 @@ pub fn rtnetlink::LinkHandle::change(&self, netlink_packet_route::link::message:
 pub fn rtnetlink::LinkHandle::del(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkDelRequest
 pub fn rtnetlink::LinkHandle::del_ifindex(&self, u32) -> rtnetlink::LinkDelRequest
 pub fn rtnetlink::LinkHandle::dump(&self) -> rtnetlink::LinkGetRequest
-pub fn rtnetlink::LinkHandle::get(&self) -> rtnetlink::LinkGetRequest
 pub fn rtnetlink::LinkHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::LinkHandle::property_add(&self, netlink_packet_route::link::message::LinkMessage) -> rtnetlink::LinkNewPropRequest
 pub fn rtnetlink::LinkHandle::property_add_altname(&self, u32, impl core::iter::traits::collect::IntoIterator<Item = impl core::convert::AsRef<str>>) -> rtnetlink::LinkNewPropRequest
@@ -1280,7 +1278,6 @@ pub fn rtnetlink::NeighbourHandle::del(&self, netlink_packet_route::neighbour::m
 pub fn rtnetlink::NeighbourHandle::del_fdb(&self, u32, &[u8]) -> rtnetlink::NeighbourDelRequest
 pub fn rtnetlink::NeighbourHandle::del_neigh(&self, u32, core::net::ip_addr::IpAddr) -> rtnetlink::NeighbourDelRequest
 pub fn rtnetlink::NeighbourHandle::dump(&self) -> rtnetlink::NeighbourDumpRequest
-pub fn rtnetlink::NeighbourHandle::get(&self) -> rtnetlink::NeighbourGetRequest
 pub fn rtnetlink::NeighbourHandle::lookup(&self, u32, core::net::ip_addr::IpAddr) -> rtnetlink::NeighbourLookupRequest
 pub fn rtnetlink::NeighbourHandle::lookup_proxy(&self, core::net::ip_addr::IpAddr) -> rtnetlink::NeighbourLookupRequest
 pub fn rtnetlink::NeighbourHandle::new(rtnetlink::Handle) -> Self
@@ -1582,7 +1579,6 @@ impl rtnetlink::RuleHandle
 pub fn rtnetlink::RuleHandle::add(&self, netlink_packet_route::rule::message::RuleMessage) -> rtnetlink::RuleNewRequest
 pub fn rtnetlink::RuleHandle::del(&self, netlink_packet_route::rule::message::RuleMessage) -> rtnetlink::RuleDelRequest
 pub fn rtnetlink::RuleHandle::dump(&self) -> rtnetlink::RuleDumpRequest
-pub fn rtnetlink::RuleHandle::get(&self) -> rtnetlink::RuleGetRequest
 pub fn rtnetlink::RuleHandle::new(rtnetlink::Handle) -> Self
 impl core::clone::Clone for rtnetlink::RuleHandle
 pub fn rtnetlink::RuleHandle::clone(&self) -> Self
@@ -1771,6 +1767,3 @@ pub fn rtnetlink::new_connection_with_socket<S>() -> core::io::error::Result<(ne
 pub fn rtnetlink::new_connection_with_strict_check() -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)>
 pub fn rtnetlink::new_multicast_connection(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)>
 pub fn rtnetlink::new_multicast_connection_with_socket<S>(&[rtnetlink::MulticastGroup]) -> core::io::error::Result<(netlink_proto::connection::Connection<netlink_packet_route::message::RouteNetlinkMessage, S>, rtnetlink::Handle, netlink_proto::stream::NetlinkUnsolicitedStream<netlink_packet_route::message::RouteNetlinkMessage>)> where S: netlink_sys::async_socket::AsyncSocket
-pub type rtnetlink::AddressGetRequest = rtnetlink::AddressDumpRequest
-pub type rtnetlink::NeighbourGetRequest = rtnetlink::NeighbourDumpRequest
-pub type rtnetlink::RuleGetRequest = rtnetlink::RuleDumpRequest

@@ -36,7 +36,7 @@ async fn add_address(
 ) -> Result<(), Error> {
     let mut links = handle
         .link()
-        .get()
+        .dump()
         .match_name(link_name.to_string())
         .execute();
     if let Some(link) = links.try_next().await? {

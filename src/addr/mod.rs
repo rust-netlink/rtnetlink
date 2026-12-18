@@ -12,6 +12,3 @@ pub use self::{
     del::AddressDelRequest, dump::AddressDumpRequest, handle::AddressHandle,
     lookup::AddressLookupRequest,
 };
-
-/// Historical name for the address dump request.
-pub type AddressGetRequest = AddressDumpRequest;
