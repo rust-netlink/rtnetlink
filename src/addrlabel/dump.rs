@@ -35,10 +35,7 @@ impl AddrLabelDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<AddrLabelMessage, Error>> + Send {
-        let AddrLabelDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let AddrLabelDumpRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::GetAddrLabel(message));

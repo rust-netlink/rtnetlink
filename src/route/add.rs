@@ -55,7 +55,7 @@ impl RouteNewRequest {
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
         let RouteNewRequest {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

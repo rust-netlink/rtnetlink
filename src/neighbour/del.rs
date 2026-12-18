@@ -22,10 +22,7 @@ impl NeighbourDelRequest {
 
     /// Execute the request
     pub async fn execute(self) -> Result<(), Error> {
-        let NeighbourDelRequest {
-            mut handle,
-            message,
-        } = self;
+        let NeighbourDelRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::DelNeighbour(message));

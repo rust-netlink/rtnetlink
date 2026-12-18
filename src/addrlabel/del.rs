@@ -22,10 +22,7 @@ impl AddrLabelDelRequest {
 
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
-        let AddrLabelDelRequest {
-            mut handle,
-            message,
-        } = self;
+        let AddrLabelDelRequest { handle, message } = self;
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::DelAddrLabel(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_ACK;

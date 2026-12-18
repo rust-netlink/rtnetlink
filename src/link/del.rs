@@ -20,10 +20,7 @@ impl LinkDelRequest {
 
     /// Execute the request
     pub async fn execute(self) -> Result<(), Error> {
-        let LinkDelRequest {
-            mut handle,
-            message,
-        } = self;
+        let LinkDelRequest { handle, message } = self;
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::DelLink(message));
         req.header.flags = NLM_F_REQUEST | NLM_F_ACK;

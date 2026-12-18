@@ -56,7 +56,7 @@ impl TrafficFilterNewRequest {
     /// Execute the request
     pub async fn execute(self) -> Result<(), Error> {
         let Self {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

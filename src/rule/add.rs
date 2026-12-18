@@ -40,7 +40,7 @@ impl RuleNewRequest {
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
         let RuleNewRequest {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

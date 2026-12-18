@@ -65,7 +65,7 @@ impl Handle {
     }
 
     pub fn request(
-        &mut self,
+        &self,
         message: NetlinkMessage<RouteNetlinkMessage>,
     ) -> Result<
         impl Stream<Item = Result<NetlinkMessage<RouteNetlinkMessage>, Error>>
@@ -100,7 +100,7 @@ impl Handle {
     }
 
     pub fn notify(
-        &mut self,
+        &self,
         msg: NetlinkMessage<RouteNetlinkMessage>,
     ) -> Result<(), Error> {
         self.connection

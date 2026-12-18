@@ -54,10 +54,7 @@ impl NeighbourLookupRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<NeighbourMessage, Error>> + Send {
-        let NeighbourLookupRequest {
-            mut handle,
-            message,
-        } = self;
+        let NeighbourLookupRequest { handle, message } = self;
 
         let req = request(message);
 

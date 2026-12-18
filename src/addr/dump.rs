@@ -68,10 +68,7 @@ impl AddressDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<AddressMessage, Error>> + Send {
-        let AddressDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let AddressDumpRequest { handle, message } = self;
 
         let filter = if handle.has_kernel_dump_filter() {
             None

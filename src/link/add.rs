@@ -43,7 +43,7 @@ impl LinkNewRequest {
     /// Execute the request.
     pub async fn execute(self) -> Result<(), Error> {
         let LinkNewRequest {
-            mut handle,
+            handle,
             message,
             flags,
         } = self;

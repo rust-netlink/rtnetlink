@@ -38,10 +38,7 @@ impl QDiscDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let QDiscDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let QDiscDumpRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::GetQdisc(message));
@@ -113,10 +110,7 @@ impl TrafficClassDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let TrafficClassDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let TrafficClassDumpRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::GetClass(message));
@@ -182,10 +176,7 @@ impl TrafficFilterDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let TrafficFilterDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let TrafficFilterDumpRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::GetFilter(message));
@@ -278,10 +269,7 @@ impl TrafficChainDumpRequest {
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
-        let TrafficChainDumpRequest {
-            mut handle,
-            message,
-        } = self;
+        let TrafficChainDumpRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::GetChain(message));

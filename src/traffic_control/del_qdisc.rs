@@ -20,10 +20,7 @@ impl QDiscDelRequest {
 
     // Execute the request
     pub async fn execute(self) -> Result<(), Error> {
-        let QDiscDelRequest {
-            mut handle,
-            message,
-        } = self;
+        let QDiscDelRequest { handle, message } = self;
 
         let mut req =
             NetlinkMessage::from(RouteNetlinkMessage::DelQdisc(message));
