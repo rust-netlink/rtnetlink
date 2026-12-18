@@ -1,6 +1,6 @@
 [package]
 name = "rtnetlink"
-version = "1.0.0-rc1"
+version = "1.0.0-rc2"
 authors = ["Corentin Henry <corentinhenry@gmail.com>"]
 edition = "2024"
 keywords = ["netlink", "ip", "linux"]
