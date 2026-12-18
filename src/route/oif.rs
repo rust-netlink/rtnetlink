@@ -32,7 +32,7 @@ impl OifMatcher {
         handle: &mut Handle,
     ) -> Result<(), Error> {
         let mut links =
-            handle.link().get().match_ifindex(self.ifindex).execute();
+            handle.link().dump().match_ifindex(self.ifindex).execute();
         let link = match links.next().await {
             Some(Ok(link)) => link,
             // An invalid interface index should produce no matches, not fail

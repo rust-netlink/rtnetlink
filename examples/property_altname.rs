@@ -109,7 +109,7 @@ async fn get_link(
 ) -> Result<LinkMessage, Error> {
     let mut links = handle
         .link()
-        .get()
+        .dump()
         .match_name(link_name.to_string())
         .execute();
 

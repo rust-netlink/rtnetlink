@@ -22,7 +22,7 @@ async fn create_bond_and_get_index(handle: &Handle) -> Result<u32, String> {
 
     let mut bond_links = handle
         .link()
-        .get()
+        .dump()
         .match_name("my-bond0".to_string())
         .execute();
     if let Some(bond_link) =
@@ -59,7 +59,7 @@ async fn create_dummy_and_attach_to_bond(
 
     let mut dummy_links = handle
         .link()
-        .get()
+        .dump()
         .match_name("my-dummy0".to_string())
         .execute();
     if let Some(dummy_link) =
@@ -98,7 +98,7 @@ async fn main() -> Result<(), String> {
 
     let mut dummy_links = handle
         .link()
-        .get()
+        .dump()
         .match_name("my-dummy0".to_string())
         .execute();
     if let Some(dummy_link) =

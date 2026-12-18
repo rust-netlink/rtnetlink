@@ -23,7 +23,7 @@ async fn dump_addresses(
     link: impl Into<String>,
 ) -> Result<(), Error> {
     let link = link.into();
-    let mut links = handle.link().get().match_name(&link).execute();
+    let mut links = handle.link().dump().match_name(&link).execute();
     if let Some(link) = links.try_next().await? {
         let mut addresses = handle
             .address()

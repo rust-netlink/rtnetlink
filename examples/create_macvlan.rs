@@ -39,7 +39,8 @@ async fn create_macvlan(
     mac_address: Option<Vec<u8>>,
 ) -> Result<(), Error> {
     let link_name = link_name.into();
-    let mut parent_links = handle.link().get().match_name(&link_name).execute();
+    let mut parent_links =
+        handle.link().dump().match_name(&link_name).execute();
     if let Some(parent) = parent_links.try_next().await? {
         let mut builder = LinkMacVlan::new(
             "my-macvlan",

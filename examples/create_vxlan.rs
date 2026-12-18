@@ -27,7 +27,7 @@ async fn create_vxlan(
     name: impl Into<String>,
 ) -> Result<(), Error> {
     let name = name.into();
-    let mut links = handle.link().get().match_name(&name).execute();
+    let mut links = handle.link().dump().match_name(&name).execute();
     if let Some(link) = links.try_next().await? {
         let message = LinkVxlan::new("vxlan0", 10)
             .dev(link.header.index)

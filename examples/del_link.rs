@@ -28,7 +28,7 @@ async fn del_link(
     name: impl Into<String>,
 ) -> Result<(), Error> {
     let name = name.into();
-    let mut links = handle.link().get().match_name(&name).execute();
+    let mut links = handle.link().dump().match_name(&name).execute();
     if let Some(link) = links.try_next().await? {
         handle.link().del_ifindex(link.header.index).execute().await
     } else {

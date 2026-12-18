@@ -6,8 +6,8 @@ use netlink_packet_route::neighbour::NeighbourMessage;
 
 use crate::{
     flags::{replacement_flags, DEFAULT_NEW_FLAGS},
-    Handle, NeighbourDelRequest, NeighbourDumpRequest, NeighbourGetRequest,
-    NeighbourLookupRequest, NeighbourMessageBuilder, NeighbourNewRequest,
+    Handle, NeighbourDelRequest, NeighbourDumpRequest, NeighbourLookupRequest,
+    NeighbourMessageBuilder, NeighbourNewRequest,
 };
 
 #[derive(Debug, Clone)]
@@ -16,13 +16,6 @@ pub struct NeighbourHandle(Handle);
 impl NeighbourHandle {
     pub fn new(handle: Handle) -> Self {
         NeighbourHandle(handle)
-    }
-
-    /// Dump neighbour entries (equivalent to `ip neighbour show`).
-    ///
-    /// This is the historical `get()` operation and preserves its behavior.
-    pub fn get(&self) -> NeighbourGetRequest {
-        NeighbourDumpRequest::new(self.0.clone())
     }
 
     /// Dump neighbour entries (equivalent to `ip neighbour show`).

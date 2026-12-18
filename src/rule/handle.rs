@@ -2,9 +2,7 @@
 
 use netlink_packet_route::rule::RuleMessage;
 
-use crate::{
-    Handle, RuleDelRequest, RuleDumpRequest, RuleGetRequest, RuleNewRequest,
-};
+use crate::{Handle, RuleDelRequest, RuleDumpRequest, RuleNewRequest};
 
 #[derive(Debug, Clone)]
 pub struct RuleHandle(Handle);
@@ -12,13 +10,6 @@ pub struct RuleHandle(Handle);
 impl RuleHandle {
     pub fn new(handle: Handle) -> Self {
         RuleHandle(handle)
-    }
-
-    /// Dump route rule entries (equivalent to `ip rule show`).
-    ///
-    /// This is the historical `get()` operation and preserves its behavior.
-    pub fn get(&self) -> RuleGetRequest {
-        RuleDumpRequest::new(self.0.clone())
     }
 
     /// Dump route rule entries (equivalent to `ip rule show`).

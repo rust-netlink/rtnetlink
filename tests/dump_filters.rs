@@ -315,7 +315,7 @@ async fn route_dump_oif_filter_resolves_nexthop_id_without_strict_check() {
 
     let links = handle
         .link()
-        .get()
+        .dump()
         .match_name(fixture.dummy_name.clone())
         .execute()
         .try_collect::<Vec<_>>()
@@ -329,7 +329,7 @@ async fn route_dump_oif_filter_resolves_nexthop_id_without_strict_check() {
 
     let links = handle
         .link()
-        .get()
+        .dump()
         .match_name(fixture.vrf_name.clone())
         .execute()
         .try_collect::<Vec<_>>()

@@ -141,7 +141,7 @@ mod test {
             .unwrap();
         let mut links = handle
             .link()
-            .get()
+            .dump()
             .match_name(TEST_DUMMY.to_string())
             .execute();
         let link = links.try_next().await.unwrap();
