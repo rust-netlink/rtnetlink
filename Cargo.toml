@@ -14,7 +14,6 @@ rust-version = "1.85"
 test_as_root = []
 default = ["tokio_socket"]
 tokio_socket = ["netlink-proto/tokio_socket", "tokio"]
-smol_socket = ["async_io_socket"]
 async_io_socket = ["netlink-proto/async_io_socket", "async-global-executor"]
 # Forward the `pre-6.15` IPv6 statistics wire layout feature to
 # `netlink-packet-route`. This is opt-in and not part of `default`.
