@@ -8,7 +8,8 @@ use futures_util::{
 use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
 use netlink_packet_route::{
     route::{
-        RouteAttribute, RouteHeader, RouteMessage, RouteProtocol, RouteType,
+        RouteAttribute, RouteHeader, RouteMessage, RouteProtocol, RouteScope,
+        RouteType,
     },
     AddressFamily, RouteNetlinkMessage,
 };
@@ -26,9 +27,12 @@ use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
 /// userspace before yielding messages.
 ///
 /// Scope, destination, source, and TOS cannot be used as strict route dump
-/// filters. They are intentionally not exposed by this request. Filter those
-/// fields on the returned [`RouteMessage`] values yourself, preferably before
-/// converting them into another type. With strict checking, do not reapply
+/// filters. Destination, source, and TOS are intentionally not exposed by
+/// this request; filter those fields on the returned [`RouteMessage`] values
+/// yourself, preferably before converting them into another type. Scope
+/// filtering is available through the userspace-only [`Self::filter_scope`]
+/// helper, which is separate from the kernel/userspace `match_*` design and
+/// always filters in [`Self::execute`]. With strict checking, do not reapply
 /// the selectors already handled by the `match_*` methods; the kernel results
 /// are authoritative.
 #[derive(Debug, Clone)]
@@ -36,6 +40,7 @@ use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
 pub struct RouteDumpRequest {
     handle: Handle,
     message: RouteMessage,
+    userspace_scope: Option<RouteScope>,
 }
 
 impl RouteDumpRequest {
@@ -43,6 +48,7 @@ impl RouteDumpRequest {
         RouteDumpRequest {
             handle,
             message: RouteMessage::default(),
+            userspace_scope: None,
         }
     }
 
@@ -96,6 +102,20 @@ impl RouteDumpRequest {
         self
     }
 
+    /// Restrict the returned routes to those with the given scope in
+    /// userspace.
+    ///
+    /// The kernel does not support scope as a route dump filter, so this is a
+    /// userspace-only helper and is not part of the kernel/userspace unified
+    /// `match_*` filtering design. It does not modify the netlink request
+    /// message and is always applied by [`Self::execute`], including when
+    /// kernel-side dump filtering is enabled. Calling it again replaces the
+    /// previous scope filter.
+    pub fn filter_scope(mut self, scope: RouteScope) -> Self {
+        self.userspace_scope = Some(scope);
+        self
+    }
+
     /// Return a mutable reference to the dump request message.
     pub fn message_mut(&mut self) -> &mut RouteMessage {
         &mut self.message
@@ -103,20 +123,29 @@ impl RouteDumpRequest {
 
     /// Execute the dump request.
     ///
-    /// When kernel dump filtering is enabled on the handle, this yields only
-    /// routes matching every selector set on this request and performs no
-    /// userspace post-filtering. Otherwise, the selectors are applied in
-    /// userspace.
+    /// When kernel dump filtering is enabled on the handle, the kernel applies
+    /// every `match_*` selector set on this request and this performs no
+    /// userspace post-filtering for them. Otherwise, those selectors are
+    /// applied in userspace. Filters added with [`Self::filter_scope`] are
+    /// always applied in userspace.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {
-        let RouteDumpRequest { handle, message } = self;
+        let RouteDumpRequest {
+            handle,
+            message,
+            userspace_scope,
+        } = self;
 
         let mut filter = if handle.has_kernel_dump_filter() {
             None
         } else {
             RouteDumpFilter::from_message(&message)
         };
+        if let Some(scope) = userspace_scope {
+            filter.get_or_insert_with(RouteDumpFilter::default).scope =
+                Some(scope);
+        }
 
         if filter.as_ref().is_some_and(|filter| filter.oif.is_some()) {
             let filter = filter.take().expect("checked above");
@@ -175,7 +204,7 @@ fn request(message: RouteMessage) -> NetlinkMessage<RouteNetlinkMessage> {
     req
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 struct RouteDumpFilter {
     family: Option<AddressFamily>,
     table: Option<u32>,
@@ -184,6 +213,7 @@ struct RouteDumpFilter {
     oif: Option<u32>,
     oif_matcher: Option<OifMatcher>,
     nexthops: Option<NexthopTable>,
+    scope: Option<RouteScope>,
 }
 
 impl RouteDumpFilter {
@@ -216,12 +246,19 @@ impl RouteDumpFilter {
             oif,
             oif_matcher: None,
             nexthops: None,
+            scope: None,
         })
     }
 
     fn matches(&self, message: &RouteMessage) -> Result<bool, Error> {
         if let Some(family) = self.family {
             if message.header.address_family != family {
+                return Ok(false);
+            }
+        }
+
+        if let Some(scope) = self.scope {
+            if message.header.scope != scope {
                 return Ok(false);
             }
         }
@@ -398,6 +435,21 @@ mod tests {
         assert!(filter.matches(&matching).unwrap());
 
         matching.attributes = vec![RouteAttribute::Table(255)];
+        assert!(!filter.matches(&matching).unwrap());
+    }
+
+    #[test]
+    fn route_filter_matches_userspace_scope() {
+        let filter = RouteDumpFilter {
+            scope: Some(RouteScope::Link),
+            ..Default::default()
+        };
+
+        let mut matching = RouteMessage::default();
+        matching.header.scope = RouteScope::Link;
+        assert!(filter.matches(&matching).unwrap());
+
+        matching.header.scope = RouteScope::Universe;
         assert!(!filter.matches(&matching).unwrap());
     }
 

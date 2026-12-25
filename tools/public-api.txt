@@ -1427,6 +1427,7 @@ pub fn rtnetlink::RouteDelRequest::fmt(&self, &mut core::fmt::Formatter<'_>) -> 
 pub struct rtnetlink::RouteDumpRequest
 impl rtnetlink::RouteDumpRequest
 pub fn rtnetlink::RouteDumpRequest::execute(self) -> impl futures_core::stream::Stream<Item = core::result::Result<netlink_packet_route::route::message::RouteMessage, rtnetlink::Error>> + core::marker::Send
+pub fn rtnetlink::RouteDumpRequest::filter_scope(self, netlink_packet_route::route::header::RouteScope) -> Self
 pub fn rtnetlink::RouteDumpRequest::match_family(self, netlink_packet_route::address_family_linux::AddressFamily) -> Self
 pub fn rtnetlink::RouteDumpRequest::match_kind(self, netlink_packet_route::route::header::RouteType) -> Self
 pub fn rtnetlink::RouteDumpRequest::match_oif(self, u32) -> Self

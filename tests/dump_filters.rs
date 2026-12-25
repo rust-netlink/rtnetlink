@@ -9,7 +9,7 @@ use rtnetlink::{
     new_connection, new_connection_with_strict_check,
     packet_route::{
         link::InfoKind,
-        route::{RouteAttribute, RouteMessage},
+        route::{RouteAttribute, RouteMessage, RouteScope},
         AddressFamily,
     },
     Handle,
@@ -241,6 +241,42 @@ async fn assert_address_filter(handle: Handle) {
         .all(|address| address.header.index == ifindex));
 }
 
+async fn assert_route_scope_filter(handle: Handle) {
+    const LOCAL_TABLE: u32 = 255;
+
+    let all_routes = handle
+        .route()
+        .dump()
+        .match_family(AddressFamily::Inet)
+        .match_table(LOCAL_TABLE)
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("route dump failed");
+    let expected = all_routes
+        .iter()
+        .filter(|route| route.header.scope == RouteScope::Host)
+        .cloned()
+        .collect::<Vec<_>>();
+    assert!(!expected.is_empty());
+    assert!(all_routes
+        .iter()
+        .any(|route| route.header.scope != RouteScope::Host));
+
+    let routes = handle
+        .route()
+        .dump()
+        .match_family(AddressFamily::Inet)
+        .match_table(LOCAL_TABLE)
+        .filter_scope(RouteScope::Host)
+        .execute()
+        .try_collect::<Vec<_>>()
+        .await
+        .expect("scope-filtered route dump failed");
+
+    assert_eq!(routes, expected);
+}
+
 fn route_table(message: &RouteMessage) -> Option<u32> {
     message
         .attributes
@@ -278,6 +314,20 @@ async fn address_dump_filter_is_enforced_with_strict_check() {
     let (connection, handle, _) = new_connection_with_strict_check().unwrap();
     tokio::spawn(connection);
     assert_address_filter(handle).await;
+}
+
+#[tokio::test]
+async fn route_dump_scope_filter_is_enforced_without_strict_check() {
+    let (connection, handle, _) = new_connection().unwrap();
+    tokio::spawn(connection);
+    assert_route_scope_filter(handle).await;
+}
+
+#[tokio::test]
+async fn route_dump_scope_filter_is_enforced_with_strict_check() {
+    let (connection, handle, _) = new_connection_with_strict_check().unwrap();
+    tokio::spawn(connection);
+    assert_route_scope_filter(handle).await;
 }
 
 #[tokio::test]

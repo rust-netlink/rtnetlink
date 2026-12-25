@@ -48,8 +48,11 @@
 //! With strict checking, the kernel supports route dump filtering only by
 //! address family, protocol, route type, routing table, and output interface.
 //! Scope, destination, source, and TOS are not supported as strict route dump
-//! filters and are therefore intentionally not exposed by
-//! [`RouteDumpRequest`]. Callers that need those criteria must filter the
+//! filters and are therefore not exposed as `match_*()` methods on
+//! [`RouteDumpRequest`]. Scope filtering is available as a userspace-only
+//! helper, [`RouteDumpRequest::filter_scope()`], which is separate from the
+//! kernel/userspace `match_*()` design and always filters in `execute()`.
+//! Callers that need destination, source, or TOS filtering must filter the
 //! returned route messages themselves, preferably before converting them into
 //! another type. Callers using strict checking should not reapply
 //! kernel-supported `match_*()` filters to the results.
