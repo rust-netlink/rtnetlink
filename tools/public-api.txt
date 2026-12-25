@@ -182,6 +182,7 @@ pub fn rtnetlink::AddressHandle::dump(&self) -> rtnetlink::AddressDumpRequest
 pub fn rtnetlink::AddressHandle::lookup(&self, core::net::ip_addr::Ipv6Addr) -> rtnetlink::AddressLookupRequest
 pub fn rtnetlink::AddressHandle::new(rtnetlink::Handle) -> Self
 pub fn rtnetlink::AddressHandle::replace(&self, netlink_packet_route::address::message::AddressMessage) -> rtnetlink::AddressNewRequest
+pub fn rtnetlink::AddressHandle::replace_ip(&self, u32, core::net::ip_addr::IpAddr, u8) -> rtnetlink::AddressNewRequest
 impl core::clone::Clone for rtnetlink::AddressHandle
 pub fn rtnetlink::AddressHandle::clone(&self) -> Self
 impl core::fmt::Debug for rtnetlink::AddressHandle

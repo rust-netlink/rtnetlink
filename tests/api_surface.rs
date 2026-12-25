@@ -51,6 +51,8 @@ fn crate_root_types_are_nameable() {
 
 #[test]
 fn replacement_is_selected_on_resource_handles() {
+    use std::net::IpAddr;
+
     use rtnetlink::{
         packet_route::{address::AddressMessage, neighbour::NeighbourMessage},
         AddressHandle, AddressNewRequest, NeighbourHandle, NeighbourNewRequest,
@@ -58,6 +60,8 @@ fn replacement_is_selected_on_resource_handles() {
 
     let _: fn(&AddressHandle, AddressMessage) -> AddressNewRequest =
         AddressHandle::replace;
+    let _: fn(&AddressHandle, u32, IpAddr, u8) -> AddressNewRequest =
+        AddressHandle::replace_ip;
     let _: fn(&NeighbourHandle, NeighbourMessage) -> NeighbourNewRequest =
         NeighbourHandle::replace;
 }

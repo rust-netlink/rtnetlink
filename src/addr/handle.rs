@@ -70,6 +70,19 @@ impl AddressHandle {
         self.add(build_address_message(ifindex, address, prefix_len))
     }
 
+    /// Replace an existing matching IP address, or create it if none exists
+    /// (equivalent to `ip addr replace`).
+    ///
+    /// This builds an [AddressMessage] with [AddressMessageBuilder].
+    pub fn replace_ip(
+        &self,
+        ifindex: u32,
+        address: IpAddr,
+        prefix_len: u8,
+    ) -> AddressNewRequest {
+        self.replace(build_address_message(ifindex, address, prefix_len))
+    }
+
     /// Delete the given address
     pub fn del(&self, address: AddressMessage) -> AddressDelRequest {
         AddressDelRequest::new(self.0.clone(), address)
