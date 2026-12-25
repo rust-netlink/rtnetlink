@@ -23,8 +23,9 @@ const NETLINK_ROUTE: i32 = 0;
 /// disabled. Use
 /// [`new_connection_with_strict_check()`] when kernel-side route and address
 /// dump filtering or strict request validation is desired. Route dump
-/// criteria not exposed by [`crate::RouteDumpRequest`], such as scope,
-/// destination, source, and TOS, must be filtered by the caller.
+/// criteria not exposed by [`crate::RouteDumpRequest`], such as destination,
+/// source, and TOS, must be filtered by the caller; scope can be filtered in
+/// userspace with [`crate::RouteDumpRequest::filter_scope()`].
 ///
 /// Extended ACK reporting (`NETLINK_EXT_ACK`) is enabled on a best-effort
 /// basis. On kernels that support it, errors returned by the handle include
@@ -47,11 +48,14 @@ pub fn new_connection() -> io::Result<(
 /// Route and address dump requests created from the returned handle use
 /// kernel-side filtering instead of the userspace fallback. In strict mode
 /// every selector set through [`crate::RouteDumpRequest`] is applied by the
-/// kernel and `execute()` performs no userspace post-filtering. Criteria the
-/// kernel cannot use as route dump filters, such as scope, destination, source,
-/// and TOS, are not exposed by [`crate::RouteDumpRequest`] and remain the
-/// caller's responsibility. Link master and kind dump filters are already
-/// applied by the kernel; name and interface index selectors use exact lookups.
+/// kernel and `execute()` performs no userspace post-filtering for them.
+/// Criteria the kernel cannot use as route dump filters, such as scope,
+/// destination, source, and TOS, are not exposed as `match_*` methods on
+/// [`crate::RouteDumpRequest`]. Scope can still be filtered in userspace with
+/// [`crate::RouteDumpRequest::filter_scope()`]; destination, source, and TOS
+/// remain the caller's responsibility. Link master and kind dump filters are
+/// already applied by the kernel; name and interface index selectors use exact
+/// lookups.
 /// Neighbour and rule dump requests already rely on kernel-side filtering.
 ///
 /// The handle records this configuration. Do not disable
@@ -186,12 +190,14 @@ where
 /// (`NETLINK_EXT_ACK`) is enabled on the supplied socket on a best-effort
 /// basis, just like with [`from_socket()`]. In strict mode every selector set
 /// through [`crate::RouteDumpRequest`] is applied by the kernel and `execute()`
-/// performs no userspace post-filtering. Criteria the kernel cannot use as
-/// route dump filters, such as scope, destination, source, and TOS, are not
-/// exposed by [`crate::RouteDumpRequest`] and remain the caller's
-/// responsibility. Link name and interface-index selectors use exact lookups,
-/// while link, neighbour, and rule dump filters otherwise rely on kernel-side
-/// filtering.
+/// performs no userspace post-filtering for them. Criteria the kernel cannot
+/// use as route dump filters, such as scope, destination, source, and TOS, are
+/// not exposed as `match_*` methods on [`crate::RouteDumpRequest`]. Scope can
+/// still be filtered in userspace with
+/// [`crate::RouteDumpRequest::filter_scope()`]; destination, source, and TOS
+/// remain the caller's responsibility. Link name and interface-index
+/// selectors use exact lookups, while link, neighbour, and rule dump filters
+/// otherwise rely on kernel-side filtering.
 ///
 /// The handle records this configuration. Do not disable
 /// `NETLINK_GET_STRICT_CHK` on the underlying socket after this function
