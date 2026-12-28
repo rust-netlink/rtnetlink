@@ -67,6 +67,14 @@
 //! and address filtering as well as strict request validation. Callers that
 //! already have a socket can use `rtnetlink::from_socket_with_strict_check()`
 //! instead.
+//!
+//! # Dump consistency
+//!
+//! Dump request streams check every reply header for `NLM_F_DUMP_INTR` and
+//! report `NLMSG_OVERRUN` replies as [`Error::IncompleteDump`]. Because the
+//! kernel may set `NLM_F_DUMP_INTR` only on the final `NLMSG_DONE` message,
+//! entries can be yielded before the error. Discard entries from a stream
+//! that yields [`Error::IncompleteDump`] and retry the dump.
 
 #![allow(clippy::module_inception)]
 
@@ -79,6 +87,7 @@ mod addr;
 mod addrlabel;
 mod connection;
 mod dump_filter;
+mod dump_stream;
 mod errors;
 mod flags;
 mod handle;

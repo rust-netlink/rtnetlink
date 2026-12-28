@@ -13,7 +13,7 @@ use netlink_packet_core::{
 use netlink_packet_route::{DefaultMessage, RouteNetlinkMessage};
 
 use super::oif::OifMatcher;
-use crate::{Error, Handle};
+use crate::{dump_stream::parse_dump_stream, Error, Handle};
 
 const RTM_NEWNEXTHOP: u16 = 104;
 const RTM_GETNEXTHOP: u16 = 106;
@@ -41,7 +41,7 @@ impl NexthopTable {
     pub(crate) async fn dump(handle: &Handle) -> Result<Self, Error> {
         // `netlink-packet-route` does not model nexthop messages yet, so the
         // dump is sent and parsed as an opaque route-netlink message.
-        let mut response = handle.request(request())?;
+        let mut response = parse_dump_stream(handle.request(request())?);
         let mut table = Self::default();
 
         while let Some(message) = response.next().await {
@@ -61,14 +61,6 @@ impl NexthopTable {
                 )) if message.message_type() == RTM_NEWNEXTHOP => {
                     let (id, entry) = parse_nexthop(message)?;
                     table.entries.insert(id, entry);
-                }
-                NetlinkPayload::Error(err)
-                    if err.to_io().kind() == ErrorKind::Unsupported =>
-                {
-                    return Ok(Self::default());
-                }
-                NetlinkPayload::Error(err) => {
-                    return Err(Error::NetlinkError(err));
                 }
                 payload => {
                     return Err(Error::UnexpectedMessage(NetlinkMessage::new(

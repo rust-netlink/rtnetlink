@@ -10,8 +10,8 @@ use netlink_proto::{sys::SocketAddr, ConnectionHandle, NetlinkProtoError};
 #[cfg(not(target_os = "freebsd"))]
 use crate::NetnsHandle;
 use crate::{
-    AddrLabelHandle, AddressHandle, Error, LinkHandle, NeighbourHandle,
-    RouteHandle, RuleHandle,
+    dump_stream::normalize_response_stream, AddrLabelHandle, AddressHandle,
+    Error, LinkHandle, NeighbourHandle, RouteHandle, RuleHandle,
 };
 #[cfg(not(target_os = "freebsd"))]
 use crate::{
@@ -57,7 +57,9 @@ impl Handle {
             .connection
             .request(message, SocketAddr::new(0, 0))
             .map_err(Error::NetlinkProtoError)?;
-        Ok(response.map(|item| item.map_err(Error::NetlinkProtoError)))
+        Ok(normalize_response_stream(
+            response.map(|item| item.map_err(Error::NetlinkProtoError)),
+        ))
     }
 
     /// Resolves once the underlying connection has terminated.

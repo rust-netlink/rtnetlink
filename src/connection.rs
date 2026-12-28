@@ -112,9 +112,13 @@ pub fn new_connection_with_socket<S>() -> io::Result<(
 where
     S: AsyncSocket,
 {
-    let (conn, handle, messages) =
+    let (mut conn, handle, messages) =
         netlink_proto::new_connection_with_socket(NETLINK_ROUTE)
             .map_err(io::Error::other)?;
+    // The kernel reports an interrupted or failed dump in NLMSG_DONE;
+    // forward successful Done messages too so dump streams can inspect the
+    // header flags before ending.
+    conn.set_forward_done(true);
     try_enable_ext_ack(&conn);
     Ok((conn, Handle::new(handle), messages))
 }
@@ -131,11 +135,14 @@ pub fn new_multicast_connection_with_socket<S>(
 where
     S: AsyncSocket,
 {
-    let (conn, handle, messages) = netlink_proto::new_connection_with_socket::<
-        RouteNetlinkMessage,
-        S,
-    >(NETLINK_ROUTE)
-    .map_err(io::Error::other)?;
+    let (mut conn, handle, messages) =
+        netlink_proto::new_connection_with_socket::<RouteNetlinkMessage, S>(
+            NETLINK_ROUTE,
+        )
+        .map_err(io::Error::other)?;
+    // See `new_connection_with_socket`: dump termination messages must be
+    // forwarded to inspect `NLM_F_DUMP_INTR`.
+    conn.set_forward_done(true);
     try_enable_ext_ack(&conn);
     let mut all_groups: u32 = 0;
     for group in groups.iter().filter(|g| !g.need_via_add_membership()) {
@@ -175,7 +182,10 @@ pub fn from_socket<S>(
 where
     S: AsyncSocket,
 {
-    let (conn, handle, messages) = netlink_proto::from_socket(socket);
+    let (mut conn, handle, messages) = netlink_proto::from_socket(socket);
+    // See `new_connection_with_socket`: dump termination messages must be
+    // forwarded to inspect `NLM_F_DUMP_INTR`.
+    conn.set_forward_done(true);
     try_enable_ext_ack(&conn);
     (conn, Handle::new(handle), messages)
 }

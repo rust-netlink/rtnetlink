@@ -10,7 +10,7 @@ use netlink_packet_route::{
     addrlabel::AddrLabelMessage, AddressFamily, RouteNetlinkMessage,
 };
 
-use crate::{try_rtnl, Error, Handle};
+use crate::{dump_stream::parse_dump_stream, try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
 #[must_use]
@@ -32,6 +32,11 @@ impl AddrLabelDumpRequest {
     }
 
     /// Execute the request
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<AddrLabelMessage, Error>> + Send {
@@ -42,9 +47,11 @@ impl AddrLabelDumpRequest {
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewAddrLabel))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewAddrLabel))
+                }))
+            }
             Err(e) => Either::Right(
                 future::err::<AddrLabelMessage, Error>(e).into_stream(),
             ),

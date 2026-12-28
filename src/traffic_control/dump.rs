@@ -12,7 +12,7 @@ use netlink_packet_route::{
 };
 
 use super::target::{set_chain, set_parent, TcTarget};
-use crate::{try_rtnl, Error, Handle};
+use crate::{dump_stream::parse_dump_stream, try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
 #[must_use]
@@ -35,6 +35,11 @@ impl QDiscDumpRequest {
     }
 
     /// Execute the request
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
@@ -45,9 +50,11 @@ impl QDiscDumpRequest {
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewQdisc))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewQdisc))
+                }))
+            }
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
             }
@@ -107,6 +114,11 @@ impl TrafficClassDumpRequest {
     }
 
     /// Execute the request
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
@@ -117,9 +129,11 @@ impl TrafficClassDumpRequest {
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewClass))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewClass))
+                }))
+            }
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
             }
@@ -173,6 +187,11 @@ impl TrafficFilterDumpRequest {
     }
 
     /// Execute the request
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
@@ -183,9 +202,11 @@ impl TrafficFilterDumpRequest {
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewFilter))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewFilter))
+                }))
+            }
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
             }
@@ -266,6 +287,11 @@ impl TrafficChainDumpRequest {
     }
 
     /// Execute the request
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<TcMessage, Error>> + Send {
@@ -276,9 +302,11 @@ impl TrafficChainDumpRequest {
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewChain))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewChain))
+                }))
+            }
             Err(e) => {
                 Either::Right(future::err::<TcMessage, Error>(e).into_stream())
             }
