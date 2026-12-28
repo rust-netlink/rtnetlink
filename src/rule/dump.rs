@@ -12,7 +12,7 @@ use netlink_packet_route::{
     AddressFamily, RouteNetlinkMessage,
 };
 
-use crate::{try_rtnl, Error, Handle};
+use crate::{dump_stream::parse_dump_stream, try_rtnl, Error, Handle};
 
 /// A request to dump route rules using `RTM_GETRULE` with `NLM_F_DUMP`.
 ///
@@ -51,6 +51,11 @@ impl RuleDumpRequest {
     }
 
     /// Execute the dump request.
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RuleMessage, Error>> + Send {
@@ -59,9 +64,11 @@ impl RuleDumpRequest {
         let req = request(message);
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewRule))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewRule))
+                }))
+            }
             Err(e) => Either::Right(
                 future::err::<RuleMessage, Error>(e).into_stream(),
             ),

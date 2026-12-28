@@ -15,7 +15,10 @@ use netlink_packet_route::{
 };
 
 use super::{nexthop::NexthopTable, oif::OifMatcher};
-use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
+use crate::{
+    dump_filter::FilterDump, dump_stream::parse_dump_stream, try_rtnl, Error,
+    Handle,
+};
 
 /// A request to dump routes using `RTM_GETROUTE` with `NLM_F_DUMP`.
 ///
@@ -128,6 +131,11 @@ impl RouteDumpRequest {
     /// userspace post-filtering for them. Otherwise, those selectors are
     /// applied in userspace. Filters added with [`Self::filter_scope`] are
     /// always applied in userspace.
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<RouteMessage, Error>> + Send {
@@ -178,7 +186,7 @@ fn request_and_filter(
 
     match handle.request(req) {
         Ok(response) => {
-            let response = response.map(|msg| {
+            let response = parse_dump_stream(response).map(|msg| {
                 Ok::<RouteMessage, Error>(try_rtnl!(
                     msg,
                     RouteNetlinkMessage::NewRoute

@@ -11,7 +11,10 @@ use netlink_packet_route::{
     AddressFamily, RouteNetlinkMessage,
 };
 
-use crate::{dump_filter::FilterDump, try_rtnl, Error, Handle};
+use crate::{
+    dump_filter::FilterDump, dump_stream::parse_dump_stream, try_rtnl, Error,
+    Handle,
+};
 
 /// A general `RTM_GETLINK` request.
 ///
@@ -102,6 +105,11 @@ impl LinkGetRequest {
     }
 
     /// Execute the request.
+    ///
+    /// For dumps, if the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<LinkMessage, Error>> + Send {
@@ -123,7 +131,7 @@ impl LinkGetRequest {
 
         match handle.request(req) {
             Ok(response) => {
-                let response = response.map(|msg| {
+                let response = parse_dump_stream(response).map(|msg| {
                     Ok::<LinkMessage, Error>(try_rtnl!(
                         msg,
                         RouteNetlinkMessage::NewLink

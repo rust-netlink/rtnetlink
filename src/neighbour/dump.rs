@@ -5,15 +5,13 @@ use futures_util::{
     stream::{Stream, StreamExt},
     FutureExt,
 };
-use netlink_packet_core::{
-    NetlinkMessage, NetlinkPayload, NLM_F_DUMP, NLM_F_REQUEST,
-};
+use netlink_packet_core::{NetlinkMessage, NLM_F_DUMP, NLM_F_REQUEST};
 use netlink_packet_route::{
     neighbour::{NeighbourAttribute, NeighbourFlags, NeighbourMessage},
     AddressFamily, RouteNetlinkMessage,
 };
 
-use crate::{Error, Handle};
+use crate::{dump_stream::parse_dump_stream, try_rtnl, Error, Handle};
 
 /// A request to dump neighbours using `RTM_GETNEIGH` with `NLM_F_DUMP`.
 ///
@@ -72,6 +70,11 @@ impl NeighbourDumpRequest {
     }
 
     /// Execute the dump request.
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<NeighbourMessage, Error>> + Send {
@@ -80,19 +83,11 @@ impl NeighbourDumpRequest {
         let req = request(message);
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                let msg = msg?;
-                let (header, payload) = msg.into_parts();
-                match payload {
-                    NetlinkPayload::InnerMessage(
-                        RouteNetlinkMessage::NewNeighbour(msg),
-                    ) => Ok(msg),
-                    NetlinkPayload::Error(err) => Err(Error::NetlinkError(err)),
-                    _ => Err(Error::UnexpectedMessage(NetlinkMessage::new(
-                        header, payload,
-                    ))),
-                }
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewNeighbour))
+                }))
+            }
             Err(e) => Either::Right(
                 future::err::<NeighbourMessage, Error>(e).into_stream(),
             ),

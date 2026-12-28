@@ -15,6 +15,10 @@ pub enum Error {
 
     NetlinkProtoError(NetlinkProtoError),
 
+    /// The netlink dump was incomplete because messages were lost or the
+    /// dump was inconsistent; the operation can be retried.
+    IncompleteDump,
+
     RequestFailed,
 
     NamespaceError(String),
@@ -46,6 +50,10 @@ impl fmt::Display for Error {
             Self::NetlinkProtoError(err) => {
                 write!(f, "Netlink protocol error: {err}")
             }
+            Self::IncompleteDump => write!(
+                f,
+                "Netlink dump was incomplete or interrupted; retry the dump"
+            ),
             Self::RequestFailed => write!(f, "A netlink request failed"),
             Self::NamespaceError(err) => {
                 write!(f, "Namespace error: {err}")
@@ -167,6 +175,12 @@ mod tests {
             .to_string(),
             "Invalid route lookup: table must be unset for a route lookup"
         );
+    }
+
+    #[test]
+    fn display_names_incomplete_dump_correctly() {
+        let error = Error::IncompleteDump;
+        assert!(error.to_string().contains("retry"));
     }
 
     #[test]

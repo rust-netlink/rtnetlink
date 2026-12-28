@@ -11,7 +11,7 @@ use netlink_packet_route::{
     RouteNetlinkMessage,
 };
 
-use crate::{try_rtnl, Error, Handle};
+use crate::{dump_stream::parse_dump_stream, try_rtnl, Error, Handle};
 
 #[derive(Debug, Clone)]
 #[must_use]
@@ -39,6 +39,11 @@ impl AfstatsRequest {
     }
 
     /// Execute the request and return a stream of stats messages
+    ///
+    /// If the kernel reports an interrupted or inconsistent dump
+    /// (`NLM_F_DUMP_INTR`) or messages are lost (`NLMSG_OVERRUN`), the stream
+    /// yields [`Error::IncompleteDump`]. Discard any entries already yielded
+    /// and retry the dump.
     pub fn execute(
         self,
     ) -> impl Stream<Item = Result<StatsMessage, Error>> + Send {
@@ -49,9 +54,11 @@ impl AfstatsRequest {
         req.header.flags = NLM_F_REQUEST | NLM_F_DUMP;
 
         match handle.request(req) {
-            Ok(response) => Either::Left(response.map(move |msg| {
-                Ok(try_rtnl!(msg, RouteNetlinkMessage::NewStats))
-            })),
+            Ok(response) => {
+                Either::Left(parse_dump_stream(response).map(move |msg| {
+                    Ok(try_rtnl!(msg, RouteNetlinkMessage::NewStats))
+                }))
+            }
             Err(e) => Either::Right(
                 future::err::<StatsMessage, Error>(e).into_stream(),
             ),
